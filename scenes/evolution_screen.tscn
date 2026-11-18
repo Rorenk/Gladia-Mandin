@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://765yrwd2ykjx" path="res://scripts/scenes/evolution_screen.gd" id="1_si12h"]
 [ext_resource type="Script" uid="uid://bagn4t83tpxsp" path="res://scripts/affects/evolution_effect.gd" id="2_1xh4j"]
 [ext_resource type="Resource" uid="uid://c3nep64qoxivf" path="res://resources/creatures/Cebolita.tres" id="3_8i8vs"]
-[ext_resource type="Resource" uid="uid://b7asfg5neuyil" path="res://resources/creatures/Micanga.tres" id="3_tqs4r"]
+[ext_resource type="Resource" uid="uid://d3n5cpio08xjv" path="res://resources/creatures/Micanga.tres" id="3_tqs4r"]
 [ext_resource type="Shader" uid="uid://b0sbmth18nswe" path="res://scripts/ui/evolution_screen.gdshader" id="4_8i8vs"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_otrat"]
@@ -21,8 +21,8 @@ shader_parameter/vertical = false
 
 [node name="EvolutionScreen" type="Node2D" unique_id=1439223510]
 script = ExtResource("1_si12h")
-criatura_pre = ExtResource("3_tqs4r")
-criatura_pos = ExtResource("3_8i8vs")
+criatura_pre = ExtResource("3_8i8vs")
+criatura_pos = ExtResource("3_tqs4r")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=607924295]
 offset_left = -42.0

@@ -22,7 +22,7 @@ func create_visuals() -> void:
 	add_child(card_frame)
 	add_child(card_art)
 	
-	card_frame.size = Vector2(256, 96)
+	card_frame.size = Vector2(288, 128)
 	
 	card_art.position = Vector2(14, 12)
 	card_art.size = Vector2(32, 32)
@@ -36,7 +36,7 @@ func create_visuals() -> void:
 	card_title.position = Vector2(54, 12)
 	card_title.size = Vector2(32, 32)
 	
-	card_description.position = Vector2(128, 12)
+	card_description.position = Vector2(150, 12)
 	card_description.size = Vector2(128, 128)
 	
 	card_price.text = str(card_stats.card_price)

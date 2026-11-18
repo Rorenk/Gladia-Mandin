@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://0sv8ryphwaid"]
 
 [ext_resource type="Script" uid="uid://m38cnulxkinc" path="res://scripts/scenes/loja_mandinhos.gd" id="1_61eif"]
-[ext_resource type="Texture2D" uid="uid://dfu3fhd55io2u" path="res://assets/sprites/tilesets/floorplaceholder.png" id="1_p5kyd"]
+[ext_resource type="Texture2D" uid="uid://cdjcuiw5oswp1" path="res://assets/sprites/backgrounds/ShopBackground.png" id="2_61eif"]
 [ext_resource type="Script" uid="uid://3ji41cx6a8mb" path="res://scripts/scenes/card.gd" id="3_vo52g"]
 [ext_resource type="Resource" uid="uid://l56l266p286y" path="res://resources/cards/cards_mandinhos/card_cebolita.tres" id="4_61eif"]
 
@@ -11,7 +11,7 @@ script = ExtResource("1_61eif")
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1004778031]
 position = Vector2(322.5, 182.00002)
 scale = Vector2(2.5195313, 1.4218751)
-texture = ExtResource("1_p5kyd")
+texture = ExtResource("2_61eif")
 
 [node name="Card_1" type="Node2D" parent="." unique_id=1655681852]
 position = Vector2(33, 92)
@@ -26,7 +26,7 @@ card_stats = ExtResource("4_61eif")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
 [node name="Card_3" type="Node2D" parent="." unique_id=945763090]
-position = Vector2(189, 208)
+position = Vector2(188, 226)
 script = ExtResource("3_vo52g")
 card_stats = ExtResource("4_61eif")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
