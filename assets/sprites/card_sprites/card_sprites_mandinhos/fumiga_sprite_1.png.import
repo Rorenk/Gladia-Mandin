@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://w0do0xgang06"
-path="res://.godot/imported/micanga_sprite_1.png-537d2ff8479c40d587bac2b9a53fb3d9.ctex"
+uid="uid://b33aplpfs6rqg"
+path="res://.godot/imported/fumiga_sprite_1.png-a2fdcc72f3ac4786d079b1a882051aaa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/card_sprites/micanga_sprite_1.png"
-dest_files=["res://.godot/imported/micanga_sprite_1.png-537d2ff8479c40d587bac2b9a53fb3d9.ctex"]
+source_file="res://assets/sprites/card_sprites/card_sprites_mandinhos/fumiga_sprite_1.png"
+dest_files=["res://.godot/imported/fumiga_sprite_1.png-a2fdcc72f3ac4786d079b1a882051aaa.ctex"]
 
 [params]
 

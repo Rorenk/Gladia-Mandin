@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b33aplpfs6rqg"
-path="res://.godot/imported/fumiga_sprite_1.png-2230f03de019898e4eb44fcf2b721895.ctex"
+uid="uid://51vn7v6tjgnb"
+path="res://.godot/imported/pocao_raiva.png-92e00eb3718f81269bebd89e348f264a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/card_sprites/fumiga_sprite_1.png"
-dest_files=["res://.godot/imported/fumiga_sprite_1.png-2230f03de019898e4eb44fcf2b721895.ctex"]
+source_file="res://assets/sprites/card_sprites/card_sprites_itens/pocao_raiva.png"
+dest_files=["res://.godot/imported/pocao_raiva.png-92e00eb3718f81269bebd89e348f264a.ctex"]
 
 [params]
 

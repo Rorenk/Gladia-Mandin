@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ty2ux4pb3an2"]
 
-[ext_resource type="Script" uid="uid://brgomhxyu67ax" path="res://scripts/scenes/loja.gd" id="1_ojhsc"]
+[ext_resource type="Script" uid="uid://brgomhxyu67ax" path="res://scripts/scenes/loja_itens.gd" id="1_ojhsc"]
 [ext_resource type="Texture2D" uid="uid://dfu3fhd55io2u" path="res://assets/sprites/tilesets/floorplaceholder.png" id="2_lb3si"]
 [ext_resource type="Script" uid="uid://3ji41cx6a8mb" path="res://scripts/scenes/card.gd" id="3_j2ngk"]
 [ext_resource type="Resource" uid="uid://l56l266p286y" path="res://resources/cards/cards_mandinhos/card_cebolita.tres" id="4_xh0hu"]

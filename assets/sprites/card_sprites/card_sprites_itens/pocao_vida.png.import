@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chrv1ew0rcsws"
-path="res://.godot/imported/serafim_sprite_1.png-6661d0e17f3551525a83ced6d8408f9e.ctex"
+uid="uid://bvxt24uc05ei2"
+path="res://.godot/imported/pocao_vida.png-904efbc6c706d6c1363b8d215c9ce3d3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/card_sprites/serafim_sprite_1.png"
-dest_files=["res://.godot/imported/serafim_sprite_1.png-6661d0e17f3551525a83ced6d8408f9e.ctex"]
+source_file="res://assets/sprites/card_sprites/card_sprites_itens/pocao_vida.png"
+dest_files=["res://.godot/imported/pocao_vida.png-904efbc6c706d6c1363b8d215c9ce3d3.ctex"]
 
 [params]
 

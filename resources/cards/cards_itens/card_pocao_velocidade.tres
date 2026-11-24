@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://bvvrxyn0v261s"]
+
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="1_a68og"]
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_ki60a"]
+[ext_resource type="Texture2D" uid="uid://bcjlywupk2c1n" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_velocidade.png" id="2_itwkf"]
+
+[resource]
+script = ExtResource("1_ki60a")
+card_art = ExtResource("2_itwkf")
+card_frame = ExtResource("1_a68og")
+card_name = "POCAO DE VELOCIDADE"
+card_description = "UM ITEM QUE AUMENTA A VELOCIDADE DE MOVIMENTO DO SEU MANDINHO EM 10%"
+card_rarity = 1
+card_price = 20
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

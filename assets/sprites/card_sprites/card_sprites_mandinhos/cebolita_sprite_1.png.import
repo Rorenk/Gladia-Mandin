@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2ldty5o8g0d0"
-path="res://.godot/imported/querubim_sprite_1.png-1ffec2948494d376e55f97932266ae97.ctex"
+uid="uid://bogadmyqoiwbj"
+path="res://.godot/imported/cebolita_sprite_1.png-d382405b3299b18b5c1db7121947df66.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/card_sprites/querubim_sprite_1.png"
-dest_files=["res://.godot/imported/querubim_sprite_1.png-1ffec2948494d376e55f97932266ae97.ctex"]
+source_file="res://assets/sprites/card_sprites/card_sprites_mandinhos/cebolita_sprite_1.png"
+dest_files=["res://.godot/imported/cebolita_sprite_1.png-d382405b3299b18b5c1db7121947df66.ctex"]
 
 [params]
 

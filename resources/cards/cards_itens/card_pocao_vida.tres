@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://6x4gmu6s03xx"]
+
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_gt5v2"]
+[ext_resource type="Texture2D" uid="uid://bvxt24uc05ei2" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_vida.png" id="1_l4mwy"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_og6di"]
+
+[resource]
+script = ExtResource("1_gt5v2")
+card_art = ExtResource("1_l4mwy")
+card_frame = ExtResource("2_og6di")
+card_name = "POCAO DE VIDA"
+card_description = "UM ITEM QUE AUMENTA A VIDA DE SEU MANDINHO EM 10%"
+card_rarity = 1
+card_price = 10
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"
