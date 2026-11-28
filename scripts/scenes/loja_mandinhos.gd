@@ -2,13 +2,15 @@ extends Node2D
 
 var card_sorteada: Array[CardResource] = []
 var card_rarity_sort = 1
+var dinheiro:= str(GameState.dinheiro)
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	$Label_dinheiro.text = "$ " + dinheiro
 	var all_cards = _pegar_lista_de_cartas()
 	var sorteadas = _sortear_tres(all_cards)
-
+	
 	for card in sorteadas:
 		card_sorteada.append(card)
 	$Card_1.card_stats = card_sorteada[0]

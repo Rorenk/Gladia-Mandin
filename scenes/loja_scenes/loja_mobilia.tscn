@@ -55,6 +55,12 @@ offset_bottom = 78.0
 mouse_default_cursor_shape = 2
 text = "MOBILIA"
 
+[node name="Label_dinheiro" type="Label" parent="." unique_id=1634259607]
+offset_left = 17.0
+offset_top = 279.0
+offset_right = 57.0
+offset_bottom = 302.0
+
 [connection signal="pressed" from="Botao_mandinho" to="." method="_on_botao_mandinho_pressed"]
 [connection signal="pressed" from="Botao_itens" to="." method="_on_botao_itens_pressed"]
 [connection signal="pressed" from="Botao_mobilia" to="." method="_on_botao_mobilia_pressed"]

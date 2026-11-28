@@ -1,11 +1,11 @@
 extends Node2D
 
-const MODO_TRAILER := true   # false = desliga tudo
 
 const RECOMPENSA_VITORIA := 100
 @onready var tela_derrota: CanvasLayer = $TelaDerrota
 var batalha_encerrada := false
 
+const MODO_TRAILER := false   # false = desliga tudo
 const FONTE_ANUNCIO: Font = preload("res://assets/sprites/effects/fonteff.png")
 const SHEET_FUMIGA: Texture2D = preload("res://assets/sprites/creatures/fumiga.png")    
 const FUMIGA_LARGURA := 64
@@ -105,10 +105,14 @@ func _parar_criaturas() -> void:
 func _vitoria() -> void:
 	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
 	await get_tree().create_timer(1.5).timeout
-	get_tree().change_scene_to_file("res://scenes/training.tscn")
+	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _derrota() -> void:
-	tela_derrota.visible = true
+	#tela_derrota.visible = true
+	#get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
+	await get_tree().create_timer(1.5).timeout
+	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _on_botao_menu_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")

@@ -89,8 +89,3 @@ func _draw() -> void:
 
 		var color: Color = particle.c0.lerp(particle.c1, smoothstep(0.25, 0.75, progress))
 		draw_rect(Rect2(position, Vector2.ONE * _pixel_size), color)
-
-
-
-
-
