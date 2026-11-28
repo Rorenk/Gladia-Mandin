@@ -1,6 +1,11 @@
 extends Node2D
 
 const MODO_TRAILER := true   # false = desliga tudo
+
+const RECOMPENSA_VITORIA := 100
+@onready var tela_derrota: CanvasLayer = $TelaDerrota
+var batalha_encerrada := false
+
 const FONTE_ANUNCIO: Font = preload("res://assets/sprites/effects/fonteff.png")
 const SHEET_FUMIGA: Texture2D = preload("res://assets/sprites/creatures/fumiga.png")    
 const FUMIGA_LARGURA := 64
@@ -31,6 +36,9 @@ func _ready() -> void:
 	$CreatureCpuUm.alvo = $CreaturePlayerUm
 	$CreaturePlayerUm.definir_time(time_player, [time_cpu])
 	$CreatureCpuUm.definir_time(time_cpu, [time_player])
+
+	$CreaturePlayerUm.creature_defeated.connect(_on_creature_defeated)
+	$CreatureCpuUm.creature_defeated.connect(_on_creature_defeated)
 
 	$Camera2D.definir_mapa(mapa.limites)
 	$Camera2D.definir_alvos([$CreaturePlayerUm, $CreatureCpuUm])
@@ -78,6 +86,32 @@ func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	cam.liberar()
 	for c in [player, cpu]:
 		c.process_mode = Node.PROCESS_MODE_INHERIT
+
+func _on_creature_defeated(criatura: CreatureBattleTemplate) -> void:
+	if batalha_encerrada:
+		return
+	batalha_encerrada = true
+	_parar_criaturas()
+	if criatura == $CreaturePlayerUm:
+		_derrota()
+	else:
+		_vitoria()
+
+func _parar_criaturas() -> void:
+	for c in [$CreaturePlayerUm, $CreatureCpuUm]:
+		c.velocity = Vector2.ZERO
+		c.process_mode = Node.PROCESS_MODE_DISABLED
+
+func _vitoria() -> void:
+	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
+	await get_tree().create_timer(1.5).timeout
+	get_tree().change_scene_to_file("res://scenes/training.tscn")
+
+func _derrota() -> void:
+	tela_derrota.visible = true
+
+func _on_botao_menu_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 func _spawnar(c: Node2D) -> void:
 	var escala_original: Vector2 = c.scale

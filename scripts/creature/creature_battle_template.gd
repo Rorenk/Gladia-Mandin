@@ -1,6 +1,9 @@
 extends CharacterBody2D
 class_name CreatureBattleTemplate
 
+signal creature_defeated(criatura: CreatureBattleTemplate)
+
+
 @onready var sprite: AnimatedSprite2D = $CreatureBattleTemplateAnimatedSprite2D
 @onready var nav_agent: NavigationAgent2D = $CreatureNavigationAgent2D
 @onready var life_bar: ProgressBar = $CreatureProgressBar
@@ -40,6 +43,7 @@ func _carregar_creature_data(dados: CreatureResource) -> void:
 	creature_dados = dados
 	creature_dados.inicializar()
 	creature_dados.hp_changed.connect(update_life_bar)
+	creature_dados.defeated.connect(_on_defeated)
 	attack_manager.inicializar(creature_dados.special_skill, creature_dados.basic_attack)
 	sprite.sprite_frames = dados.creature_sprite_sheet
 	print("Criatura carregada: ", creature_dados.creature_name)
@@ -50,6 +54,8 @@ func update_life_bar() -> void:
 		life_bar.max_value = creature_dados.creature_max_hp
 		life_bar.value = creature_dados.creature_current_hp
 
+func _on_defeated() -> void:
+	creature_defeated.emit(self)
 
 func _ready() -> void:
 	_sprite_pos_base = sprite.position
