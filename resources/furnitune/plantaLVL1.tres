@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://0ymqgeg6aen3"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_8xv2u"]
+[ext_resource type="Texture2D" uid="uid://ccrpvvr1inshg" path="res://assets/sprites/furniture/plantaLVL1.png" id="2_8xv2u"]
+
+[resource]
+script = ExtResource("1_8xv2u")
+id = &"plantaLVL1"
+nome = "Plantinha"
+categoria = &"planta"
+textura = ExtResource("2_8xv2u")
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

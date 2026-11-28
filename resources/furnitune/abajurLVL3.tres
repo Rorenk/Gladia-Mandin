@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://d0sto8orwxni6"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_47bb5"]
+[ext_resource type="Texture2D" uid="uid://bp67yo4naiogd" path="res://assets/sprites/mobilia/abajurLVL3.png" id="2_47bb5"]
+
+[resource]
+script = ExtResource("1_47bb5")
+id = &"abajurLVL3"
+nome = "Abajur Chique"
+categoria = &"luz"
+textura = ExtResource("2_47bb5")
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

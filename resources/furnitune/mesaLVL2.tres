@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://chrmdgldcya2v"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_mid0s"]
+[ext_resource type="Texture2D" uid="uid://c1do8pmmf6qe7" path="res://assets/sprites/furniture/mesaLVL1.png" id="2_mid0s"]
+
+[resource]
+script = ExtResource("1_mid0s")
+id = &"mesaLVL2"
+nome = "Mesa de Carvalho"
+categoria = &"mesa"
+textura = ExtResource("2_mid0s")
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

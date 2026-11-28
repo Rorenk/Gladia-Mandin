@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3y8vlb01yton"
-path="res://.godot/imported/water-witch-studio-passing-time-bedroom-by-water-witch-rpg-studio.jpg-b60f4bd0c37fadb9ee739ad369df2d57.ctex"
+uid="uid://d0v7fjx0lhmoq"
+path="res://.godot/imported/floorswalls_LRK.png-51af1047c5a11a4cf75a48cbe2ef16ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/backgrounds/water-witch-studio-passing-time-bedroom-by-water-witch-rpg-studio.jpg"
-dest_files=["res://.godot/imported/water-witch-studio-passing-time-bedroom-by-water-witch-rpg-studio.jpg-b60f4bd0c37fadb9ee739ad369df2d57.ctex"]
+source_file="res://assets/sprites/training/floorswalls_LRK.png"
+dest_files=["res://.godot/imported/floorswalls_LRK.png-51af1047c5a11a4cf75a48cbe2ef16ed.ctex"]
 
 [params]
 

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://8bfrs0s6te48"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_t1gtt"]
+[ext_resource type="Texture2D" uid="uid://hf86mv4rjhls" path="res://assets/sprites/furniture/halterLVL1.png" id="2_t1gtt"]
+
+[resource]
+script = ExtResource("1_t1gtt")
+id = &"halterLVL1"
+nome = "Frangalhos"
+categoria = &"halter"
+textura = ExtResource("2_t1gtt")
+atributo_treino = "Força"
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

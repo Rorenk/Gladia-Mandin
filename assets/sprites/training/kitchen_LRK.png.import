@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwgmk5rycvxjm"
-path="res://.godot/imported/cenario_editado.png-6d3632176e5038425b04752d3b1efeba.ctex"
+uid="uid://b447yes7sf2dp"
+path="res://.godot/imported/kitchen_LRK.png-53f7f87adaf136d4cf3789b9d53349a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/backgrounds/cenario_editado.png"
-dest_files=["res://.godot/imported/cenario_editado.png-6d3632176e5038425b04752d3b1efeba.ctex"]
+source_file="res://assets/sprites/training/kitchen_LRK.png"
+dest_files=["res://.godot/imported/kitchen_LRK.png-53f7f87adaf136d4cf3789b9d53349a0.ctex"]
 
 [params]
 

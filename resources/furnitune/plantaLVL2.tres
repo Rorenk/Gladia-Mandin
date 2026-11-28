@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://dm1nodvgeqshi"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_hljkj"]
+[ext_resource type="Texture2D" uid="uid://blojgi1buqbnx" path="res://assets/sprites/furniture/plantaLVL2.png" id="2_hljkj"]
+
+[resource]
+script = ExtResource("1_hljkj")
+id = &"plantaLVL2"
+nome = "Samambaia"
+categoria = &"planta"
+textura = ExtResource("2_hljkj")
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

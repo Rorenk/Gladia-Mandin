@@ -1,40 +1,84 @@
 [gd_scene format=3 uid="uid://bq3v3d2r5pj37"]
 
 [ext_resource type="Script" uid="uid://dlw50wwk26al" path="res://scripts/scenes/training.gd" id="1_p87tf"]
-[ext_resource type="Texture2D" uid="uid://d3y8vlb01yton" path="res://assets/sprites/backgrounds/water-witch-studio-passing-time-bedroom-by-water-witch-rpg-studio.jpg" id="3_j5vqi"]
+[ext_resource type="Texture2D" uid="uid://c3cuoex6ddhmy" path="res://assets/sprites/backgrounds/sala_treinamento.png" id="2_ooikh"]
 [ext_resource type="PackedScene" uid="uid://bdrakfc7hh5kf" path="res://scenes/creature_battle_template.tscn" id="3_v2b7k"]
 [ext_resource type="Script" uid="uid://e2teovvu2hkq" path="res://scripts/scenes/change_sprites.gd" id="4_oxk6x"]
+[ext_resource type="Texture2D" uid="uid://bfoe1ufbg2r6g" path="res://assets/icons/shopIcon.png" id="5_nvloa"]
+[ext_resource type="Texture2D" uid="uid://bjch8h84ceq2l" path="res://assets/icons/inventoryIcon.png" id="6_c5wwr"]
+[ext_resource type="Script" uid="uid://bmwj0nu6u3hcp" path="res://scripts/scenes/inventario_ui.gd" id="7_c5wwr"]
+[ext_resource type="Script" uid="uid://bvme4ek8e5sqs" path="res://scripts/scenes/slot_mobilia.gd" id="8_nvloa"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4mnnu"]
+size = Vector2(17.75, 397)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w3yf8"]
+size = Vector2(672.15625, 19)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1i4hq"]
+size = Vector2(17.25, 382.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hajsk"]
+size = Vector2(673, 18.25)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_4mnnu"]
 radius = 14.000061
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_oxk6x"]
-load_path = "res://.godot/imported/water-witch-studio-passing-time-bedroom-by-water-witch-rpg-studio.jpg-b60f4bd0c37fadb9ee739ad369df2d57.ctex"
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ooikh"]
-load_path = "res://.godot/imported/cenario_editado.png-6d3632176e5038425b04752d3b1efeba.ctex"
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_vf4ef"]
-radius = 43.07898
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4mnnu"]
-size = Vector2(40, 1114)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_w3yf8"]
-size = Vector2(3020.5, 14)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1i4hq"]
-size = Vector2(36, 1094)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hajsk"]
-size = Vector2(3015, 56)
-
 [node name="Training" type="Node2D" unique_id=925857319]
+y_sort_enabled = true
 script = ExtResource("1_p87tf")
+quarto = null
+escala_longe = null
+escala_perto = null
+intensidade_squash = null
+velocidade_squash = null
+intensidade_achatamento = null
+velocidade_transicao_escala = null
+
+[node name="Fundo" type="Sprite2D" parent="." unique_id=1958072296]
+z_index = -10
+position = Vector2(318.75, 178.06252)
+scale = Vector2(1.0539062, 1.0996528)
+texture = ExtResource("2_ooikh")
+script = ExtResource("4_oxk6x")
+textura_normal = ExtResource("2_ooikh")
+texto_hover = "Treinamento da mente, + 1 de sexo"
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=866512015 groups=["limite"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2108445036]
+position = Vector2(-9, 179)
+shape = SubResource("RectangleShape2D_4mnnu")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=2093301448 groups=["limite"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=769067387]
+position = Vector2(318, -11)
+shape = SubResource("RectangleShape2D_w3yf8")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="." unique_id=1709424133 groups=["limite"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3" unique_id=1827057771]
+position = Vector2(647.375, 172.25)
+shape = SubResource("RectangleShape2D_1i4hq")
+
+[node name="StaticBody2D4" type="StaticBody2D" parent="." unique_id=1409325428 groups=["limite"]]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4" unique_id=1973951542]
+position = Vector2(318.5, 367.125)
+shape = SubResource("RectangleShape2D_hajsk")
 
 [node name="CreaturePlayerUm" parent="." unique_id=2000662877 instance=ExtResource("3_v2b7k")]
 top_level = true
-position = Vector2(349.99994, 548.99994)
+position = Vector2(207, 247.00008)
 scale = Vector2(0.99999994, 0.99999994)
 collision_mask = 3
 wall_min_slide_angle = 0.20594884
@@ -43,63 +87,70 @@ wall_min_slide_angle = 0.20594884
 shape = SubResource("CircleShape2D_4mnnu")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2129786751]
-position = Vector2(960, 540)
+position = Vector2(318, 177)
 
-[node name="BackgroundPT1" type="Sprite2D" parent="." unique_id=1958072296]
-position = Vector2(1500.4999, 540)
-scale = Vector2(2.344531, 1.5)
-texture = ExtResource("3_j5vqi")
-script = ExtResource("4_oxk6x")
-textura_normal = SubResource("CompressedTexture2D_oxk6x")
-textura_hover = SubResource("CompressedTexture2D_ooikh")
-texto_hover = "Treinamento da mente, + 1 de sexo"
+[node name="UI" type="CanvasLayer" parent="." unique_id=120488396]
 
-[node name="Area2D" type="Area2D" parent="BackgroundPT1" unique_id=298013884]
-position = Vector2(296.64783, 69.33333)
+[node name="Barra" type="HBoxContainer" parent="UI" unique_id=689125457]
+offset_left = 1.0
+offset_top = -15.0
+offset_right = 58.0
+offset_bottom = 43.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BackgroundPT1/Area2D" unique_id=1503928207]
-position = Vector2(-4.6917586, 7.333353)
-scale = Vector2(1, 0.99999994)
-shape = SubResource("CircleShape2D_vf4ef")
+[node name="BotaoLoja" type="TextureButton" parent="UI/Barra" unique_id=1026681892]
+custom_minimum_size = Vector2(25, 25)
+layout_mode = 2
+texture_normal = ExtResource("5_nvloa")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="Label" type="Label" parent="BackgroundPT1" unique_id=516839794]
-offset_left = 198.1207
-offset_top = -41.999996
-offset_right = 373.12073
-offset_bottom = -18.999996
-text = "a"
+[node name="BotaoInventario" type="TextureButton" parent="UI/Barra" unique_id=1244020557]
+custom_minimum_size = Vector2(28, 58)
+layout_mode = 2
+texture_normal = ExtResource("6_c5wwr")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=866512015 groups=["limite"]]
-collision_layer = 2
-collision_mask = 0
+[node name="PanelInventory" type="PanelContainer" parent="UI" unique_id=1377560658]
+offset_left = 234.0
+offset_top = 28.0
+offset_right = 402.0
+offset_bottom = 82.0
+script = ExtResource("7_c5wwr")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2108445036]
-position = Vector2(-21, 522)
-shape = SubResource("RectangleShape2D_4mnnu")
+[node name="SlotMobilia" type="Node2D" parent="." unique_id=50838019]
+position = Vector2(502, 111)
+script = ExtResource("8_nvloa")
+tamanho = Vector2(50, 50)
+categorias_aceitas = Array[StringName]([&"luz", &"planta"])
 
-[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=2093301448 groups=["limite"]]
-collision_layer = 2
-collision_mask = 0
+[node name="SlotMobilia2" type="Node2D" parent="." unique_id=1015104212]
+position = Vector2(209, 114)
+script = ExtResource("8_nvloa")
+id_slot = "slot_2"
+tamanho = Vector2(50, 50)
+categorias_aceitas = Array[StringName]([&"luz", &"planta"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=769067387]
-position = Vector2(1495, -8)
-shape = SubResource("RectangleShape2D_w3yf8")
+[node name="SlotMobilia3" type="Node2D" parent="." unique_id=1683371971]
+position = Vector2(143, 256)
+scale = Vector2(1.0539062, 1.0996528)
+script = ExtResource("8_nvloa")
+id_slot = "slot_2"
+tamanho = Vector2(50, 50)
+categorias_aceitas = Array[StringName]([&"Sofá"])
 
-[node name="StaticBody2D3" type="StaticBody2D" parent="." unique_id=1709424133 groups=["limite"]]
-collision_layer = 2
-collision_mask = 0
+[node name="SlotMobilia4" type="Node2D" parent="." unique_id=1339435662]
+position = Vector2(535.00006, 249)
+scale = Vector2(1.0539062, 1.0996528)
+script = ExtResource("8_nvloa")
+id_slot = "slot_2"
+tamanho = Vector2(50, 50)
+categorias_aceitas = Array[StringName]([&"mesa"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3" unique_id=1827057771]
-position = Vector2(3019, 541)
-shape = SubResource("RectangleShape2D_1i4hq")
-
-[node name="StaticBody2D4" type="StaticBody2D" parent="." unique_id=1409325428 groups=["limite"]]
-collision_layer = 2
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4" unique_id=1973951542]
-position = Vector2(1501, 1107)
-shape = SubResource("RectangleShape2D_hajsk")
-
-[connection signal="body_entered" from="BackgroundPT1/Area2D" to="BackgroundPT1" method="_on_area_2d_body_entered"]
-[connection signal="body_exited" from="BackgroundPT1/Area2D" to="BackgroundPT1" method="_on_area_2d_body_exited"]
+[node name="SlotMobilia5" type="Node2D" parent="." unique_id=959606600]
+position = Vector2(314, 281.00003)
+scale = Vector2(1.0539062, 1.0996528)
+script = ExtResource("8_nvloa")
+id_slot = "slot_2"
+tamanho = Vector2(50, 50)
+categorias_aceitas = Array[StringName]([&"halter"])

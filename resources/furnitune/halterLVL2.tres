@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://g00s5uum78vu"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_7whas"]
+[ext_resource type="Texture2D" uid="uid://bpayqlfh5408n" path="res://assets/sprites/furniture/halterLVL2.png" id="2_7whas"]
+
+[resource]
+script = ExtResource("1_7whas")
+id = &"halterLVL2"
+nome = "Bifalhos"
+categoria = &"halter"
+textura = ExtResource("2_7whas")
+chance_ruim = 30
+chance_bom = 45
+chance_excelente = 25
+atributo_treino = "Força"
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

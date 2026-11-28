@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://2y5rwquyt836"]
 
 [ext_resource type="Script" uid="uid://dgtw6g5qo6uwi" path="res://scripts/scenes/main_menu.gd" id="1_l6cm7"]
-[ext_resource type="FontFile" uid="uid://b4w84537u8r5w" path="res://assets/sprites/effects/fonteff.png" id="2_ekxnf"]
+[ext_resource type="FontFile" uid="uid://cp0yxgg0at3gg" path="res://assets/sprites/effects/fonteff.png" id="2_ekxnf"]
 
 [node name="MainMenu" type="Node2D" unique_id=1735975358]
 script = ExtResource("1_l6cm7")

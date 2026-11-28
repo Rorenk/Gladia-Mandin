@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://curphdq45se0d"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_c606n"]
+[ext_resource type="Texture2D" uid="uid://b3w5tev2ll4l7" path="res://assets/sprites/furniture/abajurLVL1.png" id="2_i4glk"]
+
+[resource]
+script = ExtResource("1_c606n")
+id = &"abajurLVL1"
+nome = "Abajur Simples"
+categoria = &"luz"
+textura = ExtResource("2_i4glk")
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

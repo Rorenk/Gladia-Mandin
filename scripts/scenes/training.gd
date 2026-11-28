@@ -1,157 +1,241 @@
 extends Node2D
 
-#Camera e limite de mapa
-@export var velocidade_camera: float = 300.0
-@export var margem_borda: float = 60.0
-@export var limite_esquerdo: float = 0.0
-@export var limite_direito: float = 3000.0
+const CENA_LOJA := "res://scenes/loja_scenes/loja_mobilia.tscn"
 
-#Centro do passeio do mandinho (para onde ele volta ao bater na parede)
-var centro_passeio: Vector2
-
-#Estados de animacao e do arrasto
+@export var quarto := Rect2(0, 0, 640, 360)
+@export var escala_longe := 2.0
+@export var escala_perto := 2.0
+@export var intensidade_squash := 0.15
+@export var velocidade_squash := 8.0
+@export var intensidade_achatamento := 0.3
+@export var velocidade_transicao_escala := 12.0
+@onready var cam: Camera2D = $Camera2D
+@onready var criatura: CreatureBattleTemplate = $CreaturePlayerUm
+@onready var botao_loja: BaseButton = $UI/Barra/BotaoLoja
+@onready var botao_inventario: BaseButton = $UI/Barra/BotaoInventario
+@onready var inventario: InventarioUI = $UI/PanelInventory
+var painel_treino: TrainingPanel
+var preso_no_slot: SlotMobilia = null
 var tempo_animacao := 0.0
 var arrastando := false
-
-#Ficar preso em áreas especificas
-var preso := false
-@onready var livro: Sprite2D = $BackgroundPT1
-
-#Efeito de Profundidade, Achatamento e quando arrasta eles
-@export var y_longe: float = 250.0
-@export var y_perto: float = 650.0
-@export var escala_longe: float = 0.4
-@export var escala_perto: float = 1.0
-
-@export var intensidade_squash: float = 0.15
-@export var velocidade_squash: float = 8.0
-@export var intensidade_achatamento: float = 0.3
-@export var velocidade_transicao_escala: float = 12.0
+var _arrastando_mobilia := false
+var label_dias: Label
 
 func _ready() -> void:
-	$CreaturePlayerUm._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
+	criatura._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
+	criatura.set_physics_process(false)
 
-	var tamanho_tela := get_viewport().get_visible_rect().size
-	$Camera2D.position = Vector2(limite_esquerdo + tamanho_tela.x / 2.0, tamanho_tela.y / 2.0)
-	$CreaturePlayerUm.set_physics_process(false)
+	_ajustar_camera()
+	get_viewport().size_changed.connect(_ajustar_camera)
 
-	# O centro do passeio é onde o mandinho nasce
-	centro_passeio = $CreaturePlayerUm.global_position
+	botao_loja.pressed.connect(_abrir_loja)
+	botao_inventario.pressed.connect(_alternar_inventario)
+	inventario.hide()
+	inventario.arrasto_iniciado.connect(_ao_iniciar_arrasto_mobilia)
+	inventario.arrasto_terminado.connect(_ao_soltar_mobilia)
+	inventario.visibility_changed.connect(_atualizar_guias)
 
-func _process(delta: float) -> void:
-	_mover_camera(delta)
+	painel_treino = TrainingPanel.new()
+	$UI.add_child(painel_treino)
+	painel_treino.confirmado.connect(_ao_confirmar_treino)
+	painel_treino.cancelado.connect(_ao_cancelar_treino)
+	_criar_hud_dias()
+
+func _ajustar_camera() -> void:
+	var tela := get_viewport_rect().size
+	var z := minf(tela.x / quarto.size.x, tela.y / quarto.size.y)
+	cam.zoom = Vector2(z, z)
+	cam.position = quarto.get_center()
+
+func _abrir_loja() -> void:
+	get_tree().change_scene_to_file(CENA_LOJA)
+
+func _alternar_inventario() -> void:
+	inventario.visible = not inventario.visible
+	if not inventario.visible:
+		for slot in _slots():
+			slot.limpar_destaque()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if preso_no_slot != null:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if not criatura.pode_andar:
+			arrastando = true
+			criatura.set_meta("sendo_arrastado", true)
+
+func _soltar() -> void:
+	arrastando = false
+	criatura.set_meta("sendo_arrastado", false)
+	_checar_treino()
+
 
 func _physics_process(delta: float) -> void:
+	if arrastando and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_soltar()
+
+	if preso_no_slot != null:
+		_manter_preso(delta)
+		return
+
 	if arrastando:
 		_arrastar_criatura(delta)
-	elif preso:
-		_manter_presa(delta)
 	else:
 		_mover_criatura(delta)
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			if not $CreaturePlayerUm.pode_andar:
-				arrastando = true
-				preso = false
-				$CreaturePlayerUm.set_meta("sendo_arrastado", true)
-		else:
-			# Se soltar o mandinho dentro da área ela fica presa
-			if arrastando and livro.tem_criatura_em_cima():
-				preso = true
-				$CreaturePlayerUm.global_position = livro.posicao_prender()
-				$CreaturePlayerUm.velocity = Vector2.ZERO
-			arrastando = false
-			$CreaturePlayerUm.set_meta("sendo_arrastado", false)
-
-# Segurando o mandinho
 func _arrastar_criatura(delta: float) -> void:
-	var destino := get_global_mouse_position()
-	destino.x = clampf(destino.x, limite_esquerdo, limite_direito)
-	$CreaturePlayerUm.global_position = destino
-	$CreaturePlayerUm.velocity = Vector2.ZERO
+	var destino := get_global_mouse_position().clamp(quarto.position, quarto.end)
+	criatura.global_position = destino
+	criatura.velocity = Vector2.ZERO
 
 	tempo_animacao += delta * velocidade_squash
-	var onda: float = sin(tempo_animacao)
+	var onda := sin(tempo_animacao)
 	var escala_achatada := Vector2(
 		_escala_atual() * (1.0 + intensidade_achatamento + onda * intensidade_squash),
 		_escala_atual() * (1.0 - intensidade_achatamento - onda * intensidade_squash)
 	)
-	$CreaturePlayerUm.scale = $CreaturePlayerUm.scale.lerp(escala_achatada, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+	criatura.scale = criatura.scale.lerp(escala_achatada, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
-# Mandinho andando
 func _mover_criatura(delta: float) -> void:
-	if not $CreaturePlayerUm.pode_andar:
-		$CreaturePlayerUm.scale = $CreaturePlayerUm.scale.lerp(Vector2.ONE * _escala_atual(), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+	if not criatura.pode_andar:
+		criatura.scale = criatura.scale.lerp(Vector2.ONE * _escala_atual(), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 		return
 
-	$CreaturePlayerUm.velocity = $CreaturePlayerUm.direcao * $CreaturePlayerUm.creature_dados.creature_speed
+	criatura.velocity = criatura.direcao * criatura.creature_dados.creature_speed
 
-	if $CreaturePlayerUm.direcao.x < 0:
-		$CreaturePlayerUm.sprite.flip_h = true
-	elif $CreaturePlayerUm.direcao.x > 0:
-		$CreaturePlayerUm.sprite.flip_h = false
+	if criatura.direcao.x < 0:
+		criatura.sprite.flip_h = true
+	elif criatura.direcao.x > 0:
+		criatura.sprite.flip_h = false
 
-	# Animacao de "squash"
 	tempo_animacao += delta * velocidade_squash
-	var onda: float = sin(tempo_animacao)
+	var onda := sin(tempo_animacao)
 	var escala_squash := Vector2(
 		_escala_atual() * (1.0 + onda * intensidade_squash),
 		_escala_atual() * (1.0 - onda * intensidade_squash)
 	)
-	$CreaturePlayerUm.scale = $CreaturePlayerUm.scale.lerp(escala_squash, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+	criatura.scale = criatura.scale.lerp(escala_squash, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
-	$CreaturePlayerUm.trocar_direcao_timer -= delta
-	if $CreaturePlayerUm.trocar_direcao_timer <= 0:
-		$CreaturePlayerUm._sortear_nova_direcao()
+	criatura.trocar_direcao_timer -= delta
+	if criatura.trocar_direcao_timer <= 0:
+		criatura._sortear_nova_direcao()
 
-	$CreaturePlayerUm.move_and_slide()
-
-	# Se bater em uma parede (grupo "limite") volta pro centro
+	criatura.move_and_slide()
 	_checar_paredes()
 
-# Colisao com as paredes do passeio
 func _checar_paredes() -> void:
-	for i in $CreaturePlayerUm.get_slide_collision_count():
-		var colisao: KinematicCollision2D = $CreaturePlayerUm.get_slide_collision(i)
+	for i in criatura.get_slide_collision_count():
+		var colisao := criatura.get_slide_collision(i)
 		var objeto := colisao.get_collider() as Node
 		if objeto != null and objeto.is_in_group("limite"):
-			$CreaturePlayerUm.direcao = (centro_passeio - $CreaturePlayerUm.global_position).normalized()
+			criatura.direcao = (quarto.get_center() - criatura.global_position).normalized()
 			break
 
-# Mandinho preso na área
-func _manter_presa(delta: float) -> void:
-	$CreaturePlayerUm.velocity = Vector2.ZERO
-	$CreaturePlayerUm.global_position = livro.posicao_prender()
-	$CreaturePlayerUm.scale = $CreaturePlayerUm.scale.lerp(
-		Vector2.ONE * _escala_atual(),
-		clampf(delta * velocidade_transicao_escala, 0.0, 1.0)
-	)
-
-# Camera
-func _mover_camera(delta: float) -> void:
-	var viewport := get_viewport()
-	var largura := viewport.get_visible_rect().size.x
-	var mouse_x := viewport.get_mouse_position().x
-
-	var direcao := 0.0
-	if mouse_x < margem_borda:
-		direcao = -1.0
-	elif mouse_x > largura - margem_borda:
-		direcao = 1.0
-
-	if direcao == 0.0:
-		return
-
-	var x_min := limite_esquerdo + largura / 2.0
-	var x_max := limite_direito - largura / 2.0
-	$Camera2D.position.x = clampf($Camera2D.position.x + direcao * velocidade_camera * delta, x_min, x_max)
-
-# Efeito de Profundidade
-func _fator_profundidade() -> float:
-	var t := clampf(inverse_lerp(y_longe, y_perto, $CreaturePlayerUm.global_position.y), 0.0, 1.0)
-	return lerpf(escala_longe, escala_perto, t)
-
 func _escala_atual() -> float:
-	return $CreaturePlayerUm.escala_base * _fator_profundidade()
+	var t := clampf(inverse_lerp(quarto.position.y, quarto.end.y, criatura.global_position.y), 0.0, 1.0)
+	return criatura.escala_base * lerpf(escala_longe, escala_perto, t)
+
+func _slots() -> Array[SlotMobilia]:
+	var lista: Array[SlotMobilia] = []
+	for n in get_tree().get_nodes_in_group("slots_mobilia"):
+		lista.append(n as SlotMobilia)
+	return lista
+
+func _ao_iniciar_arrasto_mobilia(m: mobiliaRS) -> void:
+	_arrastando_mobilia = true
+	inventario.hide()
+	for slot in _slots():
+		slot.destacar(m)
+	_atualizar_guias()
+
+func _ao_soltar_mobilia(m: mobiliaRS) -> void:
+	_arrastando_mobilia = false
+	for slot in _slots():
+		slot.limpar_destaque()
+
+	var ponto := get_global_mouse_position()
+	for slot in _slots():
+		if slot.contem_ponto(ponto) and slot.colocar(m):
+			break
+
+	inventario.show()
+	_atualizar_guias()
+
+func _atualizar_guias() -> void:
+	var mostrar := inventario.visible or _arrastando_mobilia
+	for slot in _slots():
+		slot.mostrar_guia(mostrar)
+
+func _nome_criatura() -> String:
+	var n = criatura.creature_dados.get("creature_name")
+	return str(n) if n != null else "o mandinho"
+
+func _area_slot_tela(slot: SlotMobilia) -> Rect2:
+	var r := Rect2(slot.global_position + Vector2(-slot.tamanho.x / 2.0, 0), slot.tamanho)
+	var ct := get_viewport().get_canvas_transform()
+	var p0 := ct * r.position
+	var p1 := ct * r.end
+	return Rect2(p0, p1 - p0)
+
+func _manter_preso(delta: float) -> void:
+	criatura.global_position = _ponto_de_treino(preso_no_slot)
+	criatura.velocity = Vector2.ZERO
+	criatura.scale = criatura.scale.lerp(Vector2.ONE * _escala_atual(), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+
+func _ponto_de_treino(slot: SlotMobilia) -> Vector2:
+	return slot.global_position + Vector2(0, slot.tamanho.y / 2.0)
+
+func _checar_treino() -> void:
+	if GameState.dias_restantes <= 0:
+		return
+	for slot in _slots():
+		var atributo := slot.atributo_treino()
+		if atributo != "" and slot.contem_ponto(criatura.global_position):
+			preso_no_slot = slot
+			criatura.global_position = _ponto_de_treino(slot)
+			criatura.velocity = Vector2.ZERO
+			painel_treino.abrir(slot, _nome_criatura(), atributo, _area_slot_tela(slot))
+			return
+
+func _ao_confirmar_treino(slot: SlotMobilia, atributo: String) -> void:
+	var r := GameState.treinar(atributo, slot.mobilia, criatura.creature_dados)
+	if r.is_empty():
+		return
+	_atualizar_dias()
+
+	var pct := int(round(r["bonus"] * 100.0))
+	var texto := "Treino %s! %s +%d%% (%s → %s)" % [r["qualidade"], atributo, pct, _fmt(r["antes"]), _fmt(r["depois"])]
+	if GameState.dias_restantes <= 0:
+		texto += "\nOs dias acabaram!"
+	painel_treino.mostrar_resultado(texto, GameState.dias_restantes)
+
+func _ao_cancelar_treino() -> void:
+	preso_no_slot = null
+	if GameState.dias_restantes <= 0:
+		_abrir_loja()
+
+func _atualizar_dias() -> void:
+	label_dias.text = "Dias: %d" % GameState.dias_restantes
+
+func _fmt(v) -> String:
+	return str(v) if v is int else str(snappedf(v, 0.1))
+
+func _criar_hud_dias() -> void:
+	var caixa := PanelContainer.new()
+	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color("#110b28", 0.9)
+	estilo.border_color = Color("#9a7ba9")
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(6)
+	estilo.set_content_margin_all(6)
+	caixa.add_theme_stylebox_override("panel", estilo)
+
+	label_dias = Label.new()
+	label_dias.add_theme_color_override("font_color", Color("#ffc944"))
+	caixa.add_child(label_dias)
+
+	$UI.add_child(caixa)
+	caixa.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+	caixa.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_atualizar_dias()

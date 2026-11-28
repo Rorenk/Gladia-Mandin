@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://bdmbjqs48nink"]
+
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_6ibfe"]
+[ext_resource type="Texture2D" uid="uid://yn0l4a2puvk0" path="res://assets/sprites/furniture/abajurLVL2.png" id="2_6ibfe"]
+
+[resource]
+script = ExtResource("1_6ibfe")
+id = &"abajurLVL2"
+nome = "Abajur Rústico"
+categoria = &"luz"
+textura = ExtResource("2_6ibfe")
+chance_ruim = 40
+chance_excelente = 25
+metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

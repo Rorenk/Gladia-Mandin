@@ -1,0 +1,154 @@
+extends PanelContainer
+class_name InventarioUI
+
+signal arrasto_iniciado(mobilia: mobiliaRS)
+signal arrasto_terminado(mobilia: mobiliaRS)
+
+const TAM_SLOT := Vector2(35, 35)
+const COLUNAS := 4
+const SLOTS_MINIMOS := 8
+
+const PAL_ESCURO    := Color("#110b28")
+const PAL_ROXO_ESC  := Color("#3c2c43")
+const PAL_ROXO_MED  := Color("#5f446b")
+const PAL_LILAS     := Color("#9a7ba9")
+const PAL_CREME     := Color("#fddfb6")
+const PAL_DOURADO   := Color("#ffc944")
+
+const COR_PAINEL := Color(PAL_ESCURO, 0.96)
+const COR_BORDA := PAL_LILAS
+const COR_SLOT := PAL_ROXO_ESC
+const COR_SLOT_HOVER := PAL_ROXO_MED
+const COR_SLOT_PRESS := PAL_ESCURO
+const COR_SLOT_VAZIO := Color(PAL_ROXO_ESC, 0.55)
+const COR_BORDA_SLOT := PAL_ROXO_MED
+const COR_BORDA_HOVER := PAL_DOURADO
+const COR_TEXTO := PAL_CREME
+const COR_TEXTO_SUAVE := PAL_LILAS
+
+var _grade: GridContainer
+var _fantasma: TextureRect
+var _arrastando: mobiliaRS = null
+
+func _estilo(cor: Color, borda: Color, raio: int, esp_borda: int, margem: int = 0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = cor
+	s.border_color = borda
+	s.set_corner_radius_all(raio)
+	s.set_border_width_all(esp_borda)
+	if margem > 0:
+		s.set_content_margin_all(margem)
+	return s
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_theme_stylebox_override("panel", _estilo(COR_PAINEL, COR_BORDA, 10, 2, 12))
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	add_child(vbox)
+
+	var titulo := Label.new()
+	titulo.text = "Inventário"
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.add_theme_color_override("font_color", COR_TEXTO)
+	titulo.add_theme_font_size_override("font_size", 16)
+	vbox.add_child(titulo)
+
+	var sep := HSeparator.new()
+	sep.add_theme_stylebox_override("separator", _estilo(COR_BORDA_SLOT, COR_BORDA_SLOT, 0, 0))
+	sep.add_theme_constant_override("separation", 2)
+	vbox.add_child(sep)
+
+	_grade = GridContainer.new()
+	_grade.columns = COLUNAS
+	_grade.add_theme_constant_override("h_separation", 6)
+	_grade.add_theme_constant_override("v_separation", 6)
+	vbox.add_child(_grade)
+
+	var dica := Label.new()
+	dica.text = "Arraste um móvel para a sala"
+	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dica.add_theme_color_override("font_color", COR_TEXTO_SUAVE)
+	dica.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(dica)
+
+	var camada := CanvasLayer.new()
+	camada.layer = 50
+	add_child(camada)
+	_fantasma = TextureRect.new()
+	_fantasma.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fantasma.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fantasma.stretch_mode = TextureRect.STRETCH_SCALE
+	_fantasma.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fantasma.modulate = Color(1, 1, 1, 0.8)
+	_fantasma.visible = false
+	camada.add_child(_fantasma)
+
+	visibility_changed.connect(_ao_mudar_visibilidade)
+	atualizar()
+
+func _ao_mudar_visibilidade() -> void:
+	if visible:
+		atualizar()
+
+func atualizar() -> void:
+	if _grade == null:
+		return
+	for filho in _grade.get_children():
+		_grade.remove_child(filho)
+		filho.queue_free()
+
+	for m in GameState.inventario:
+		_grade.add_child(_criar_slot(m))
+
+	var total := maxi(SLOTS_MINIMOS, ceili(GameState.inventario.size() / float(COLUNAS)) * COLUNAS)
+	for i in range(GameState.inventario.size(), total):
+		_grade.add_child(_criar_slot_vazio())
+
+func _criar_slot(m: mobiliaRS) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = TAM_SLOT
+	b.icon = m.icone if m.icone else m.textura
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_theme_constant_override("icon_max_width", int(TAM_SLOT.x) - 16)
+	b.tooltip_text = m.nome
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_stylebox_override("normal", _estilo(COR_SLOT, COR_BORDA_SLOT, 6, 2, 8))
+	b.add_theme_stylebox_override("hover", _estilo(COR_SLOT_HOVER, COR_BORDA_HOVER, 6, 2, 8))
+	b.add_theme_stylebox_override("pressed", _estilo(COR_SLOT_PRESS, COR_BORDA_HOVER, 6, 2, 8))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.button_down.connect(_iniciar_arrasto.bind(m))
+	return b
+
+func _criar_slot_vazio() -> Panel:
+	var p := Panel.new()
+	p.custom_minimum_size = TAM_SLOT
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", _estilo(COR_SLOT_VAZIO, COR_BORDA_SLOT, 6, 1))
+	return p
+
+func _iniciar_arrasto(m: mobiliaRS) -> void:
+	_arrastando = m
+	_fantasma.texture = m.textura if m.textura else m.icone
+	var tam := Vector2(64, 64)
+	if _fantasma.texture:
+		tam = _fantasma.texture.get_size() * m.escala
+	var cam := get_viewport().get_camera_2d()
+	if cam:
+		tam *= cam.zoom
+	_fantasma.size = tam
+	_fantasma.visible = true
+	arrasto_iniciado.emit(m)
+
+func _process(_delta: float) -> void:
+	if _arrastando == null:
+		return
+	_fantasma.position = get_viewport().get_mouse_position() - _fantasma.size / 2.0
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		var m := _arrastando
+		_arrastando = null
+		_fantasma.visible = false
+		arrasto_terminado.emit(m)
