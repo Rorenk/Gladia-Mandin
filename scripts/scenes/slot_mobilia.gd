@@ -1,0 +1,107 @@
+@tool
+class_name SlotMobilia
+extends Node2D
+
+@export var id_slot: String = "slot_1"
+@export var tamanho: Vector2 = Vector2(133, 75):
+	set(v):
+		tamanho = v
+		queue_redraw()
+@export var espessura_borda: float = 1.0:
+	set(v):
+		espessura_borda = v
+		queue_redraw()
+@export var categorias_aceitas: Array[StringName] = []
+@export var sempre_visivel: bool = false
+
+var _guia: bool = false
+var mobilia: mobiliaRS = null
+var _sprite: Sprite2D
+var _destaque: int = 0
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	add_to_group("slots_mobilia")
+	_sprite = Sprite2D.new()
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_sprite)
+	var salva = GameState.mobilias_colocadas.get(id_slot)
+	if salva != null:
+		mobilia = salva
+		_mostrar(salva)
+
+func _esp() -> float:
+	var v: Variant = espessura_borda
+	return v if v is float else 1.0
+
+func _area_global() -> Rect2:
+	return Rect2(global_position + Vector2(-tamanho.x / 2.0, 0), tamanho)
+
+func contem_ponto(p: Vector2) -> bool:
+	return _area_global().has_point(p)
+
+func aceita(m: mobiliaRS) -> bool:
+	if mobilia != null:
+		return false
+	return categorias_aceitas.is_empty() or categorias_aceitas.has(m.categoria)
+
+func colocar(m: mobiliaRS) -> bool:
+	if not aceita(m):
+		return false
+	GameState.inventario.erase(m)
+	GameState.mobilias_colocadas[id_slot] = m
+	mobilia = m
+	_mostrar(m)
+	queue_redraw()
+	return true
+
+func remover() -> void:
+	if mobilia == null:
+		return
+	GameState.inventario.append(mobilia)
+	GameState.mobilias_colocadas.erase(id_slot)
+	mobilia = null
+	_sprite.texture = null
+	queue_redraw()
+
+func _mostrar(m: mobiliaRS) -> void:
+	_sprite.texture = m.textura
+	if m.textura == null:
+		return
+	_sprite.scale = m.escala
+	var altura := m.textura.get_height() * m.escala.y
+	_sprite.position = Vector2(0, tamanho.y - altura / 2.0)
+
+func destacar(m: mobiliaRS) -> void:
+	_destaque = 1 if aceita(m) else 2
+	queue_redraw()
+
+func limpar_destaque() -> void:
+	_destaque = 0
+	queue_redraw()
+
+func _draw() -> void:
+	var r := Rect2(Vector2(-tamanho.x / 2.0, 0), tamanho)
+	if Engine.is_editor_hint():
+		draw_rect(r, Color(1, 1, 0, 0.15), true)
+		draw_rect(r, Color(1, 1, 0, 0.9), false, _esp())
+		return
+	if _destaque == 0:
+		if mobilia != null or not (_guia or sempre_visivel):
+			return
+		var neutra := Color("#fddfb6")
+		draw_rect(r, Color(neutra, 0.12), true)
+		draw_rect(r, Color(neutra, 0.7), false, _esp())
+		return
+	var cor := Color("#bff266") if _destaque == 1 else Color("#fd355c")
+	draw_rect(r, Color(cor, 0.25), true)
+	draw_rect(r, Color(cor, 0.9), false, _esp())
+
+func mostrar_guia(v: bool) -> void:
+	_guia = v
+
+func atributo_treino() -> String:
+	if mobilia == null or mobilia.atributo_treino == "Nenhum":
+		return ""
+	return mobilia.atributo_treino
