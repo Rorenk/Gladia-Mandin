@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bistelae2aeia"
-path="res://.godot/imported/fumiga_estagio_3.png-d6a5987313aa97047edec1a2d86a1ab2.ctex"
+uid="uid://8r2omhmtfx44"
+path="res://.godot/imported/Micanga.png-8f7caea51e01ab41bc132df4833c891b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/creatures/fumiga_estagio_3.png"
-dest_files=["res://.godot/imported/fumiga_estagio_3.png-d6a5987313aa97047edec1a2d86a1ab2.ctex"]
+source_file="res://assets/sprites/creatures/Micanga.png"
+dest_files=["res://.godot/imported/Micanga.png-8f7caea51e01ab41bc132df4833c891b.ctex"]
 
 [params]
 
