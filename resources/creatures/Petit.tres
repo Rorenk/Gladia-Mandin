@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://bkj7xktcbg3up"]
+
+[ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_m66jn"]
+[ext_resource type="Texture2D" uid="uid://b2c2xtmquvtpt" path="res://assets/sprites/creatures/petit.png" id="2_xptfy"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_5uppj"]
+[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_j8amj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f2p2y"]
+atlas = ExtResource("2_xptfy")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ya8oh"]
+atlas = ExtResource("2_xptfy")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rknfn"]
+atlas = ExtResource("2_xptfy")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3fhpo"]
+atlas = ExtResource("2_xptfy")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fpru0"]
+atlas = ExtResource("2_xptfy")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ve7mp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f2p2y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ya8oh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rknfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3fhpo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fpru0")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("3_5uppj")
+basic_attack = ExtResource("1_m66jn")
+special_skill = ExtResource("4_j8amj")
+creature_sprite_sheet = SubResource("SpriteFrames_ve7mp")
+creature_name = "PETIT"
+creature_max_hp = 100
+creature_attack = 8
+creature_defense = 4
+creature_special_attack = 2
+creature_special_defense = 2
+creature_speed = 5
+creature_luck = 10
+creature_form = 1
+metadata/_custom_type_script = "uid://cq26uefm0qhsr"
