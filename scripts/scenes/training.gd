@@ -1,6 +1,6 @@
 extends Node2D
 
-const CENA_LOJA := "res://scenes/loja_scenes/loja_mobilia.tscn"
+const CENA_LOJA := "res://scenes/loja_scenes/loja_mandinhos.tscn"
 
 @export var quarto := Rect2(0, 0, 640, 360)
 @export var escala_longe := 2.0

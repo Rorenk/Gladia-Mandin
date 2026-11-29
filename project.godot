@@ -25,6 +25,7 @@ MusicController="*uid://cvlall41eb1bj"
 SFXController="*uid://c32nq4wrq5gi2"
 GameState="*uid://dyqik257e83u5"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+LojaGlobal="*uid://dj0ggetwtg6yn"
 
 [display]
 

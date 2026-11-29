@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://do1m2tesqugc"]
+
+[ext_resource type="Texture2D" uid="uid://co33lt07gehfq" path="res://assets/sprites/furniture/mesaLVL2.png" id="1_4oppn"]
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_7l8ik"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_7fwn3"]
+
+[resource]
+script = ExtResource("1_7l8ik")
+card_art = ExtResource("1_4oppn")
+card_frame = ExtResource("2_7fwn3")
+card_name = "MESA 2"
+card_description = "Aumenta moderadamente a defesa de um mandinho"
+card_rarity = 2
+card_price = 100
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

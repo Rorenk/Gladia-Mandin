@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://bxjfuquinpci0"]
+
+[ext_resource type="Texture2D" uid="uid://hf86mv4rjhls" path="res://assets/sprites/furniture/halterLVL1.png" id="1_78cjj"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_w4avw"]
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="3_q34s3"]
+
+[resource]
+script = ExtResource("3_q34s3")
+card_art = ExtResource("1_78cjj")
+card_frame = ExtResource("2_w4avw")
+card_name = "HALTERE 1"
+card_description = "Aumanta levemente o ataque de um mandinho"
+card_rarity = 1
+card_price = 40
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"
