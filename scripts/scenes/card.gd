@@ -8,6 +8,7 @@ func _card_init(card_stats: CardResource = null) -> void:
 
 var card_frame: TextureRect = TextureRect.new()
 var card_art: TextureRect = TextureRect.new()	
+var card_vendido: TextureRect = TextureRect.new()
 
 var card_title: Label = Label.new()
 var card_description: RichTextLabel = RichTextLabel.new()
@@ -53,15 +54,33 @@ func create_visuals() -> void:
 	
 	add_child(card_button)
 	
-	card_button.size = Vector2(256, 96)
+	card_button.size = Vector2(288, 140)
 	card_button.flat = true
 	card_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	
+	if LojaGlobal.foi_comprada(card_stats):
+		_marcar_vendido()
+		
+		
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	create_visuals()
+	card_button.pressed.connect(_on_card_button_pressed)
 	
+
+func _on_card_button_pressed() -> void:
+	if LojaGlobal.comprar(card_stats):
+		_marcar_vendido()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+
+func _marcar_vendido() -> void:
+	card_vendido.texture = preload("res://assets/sprites/card_sprites/vendido_card.png")
+	card_vendido.size = card_frame.size
+	if card_vendido.get_parent() == null:
+		add_child(card_vendido)
+	card_button.disabled = true
+	
+	

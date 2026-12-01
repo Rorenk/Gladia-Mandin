@@ -104,13 +104,15 @@ func _parar_criaturas() -> void:
 
 func _vitoria() -> void:
 	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
+	LojaGlobal.sortear_loja()
 	await get_tree().create_timer(1.5).timeout
 	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _derrota() -> void:
 	#tela_derrota.visible = true
 	#get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
-	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
+	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA) #REMOVER DEPOIS QUANDO TIVER PRONTO
+	LojaGlobal.sortear_loja()
 	await get_tree().create_timer(1.5).timeout
 	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 

@@ -7,6 +7,7 @@ extends Resource
 @export var card_description: String
 @export var card_rarity: int
 @export var card_price: int
+@export var card_type: String
 
 
 # Called when the node enters the scene tree for the first time.

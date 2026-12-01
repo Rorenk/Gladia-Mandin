@@ -26,7 +26,7 @@ func _ready() -> void:
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	pass
+	$Label_dinheiro.text = "$ " + str(GameState.dinheiro)
 
 
 func _on_botao_mandinho_pressed() -> void:

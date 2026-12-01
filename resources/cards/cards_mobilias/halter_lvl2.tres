@@ -12,4 +12,5 @@ card_name = "HALTERE 2"
 card_description = "Aumenta moderadamente o ataque de um mandinho"
 card_rarity = 2
 card_price = 100
+card_type = "mobilia"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

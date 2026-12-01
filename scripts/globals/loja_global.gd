@@ -6,15 +6,35 @@ var card_itens_sorteada: Array[CardResource] = []
 var card_mobilias_sorteada: Array[CardResource] = []
 var card_rarity_sort = 1
 var dinheiro:= str(GameState.dinheiro)
+var cartas_compradas: Array[CardResource] = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	var all_cards = _pegar_lista_de_cartas_mandinhos()
-	card_mandinhos_sorteada = _sortear_tres_cartas(all_cards)
-	all_cards = _pegar_lista_de_cartas_itens()
-	card_itens_sorteada = _sortear_tres_cartas(all_cards)
-	all_cards = _pegar_lista_de_cartas_mobilias()
-	card_mobilias_sorteada = _sortear_tres_cartas(all_cards)
+	sortear_loja()
+
+
+## Sorteia novas cartas para as três lojas e libera todas as compras.
+## Chamado ao iniciar o jogo e ao fim de cada batalha.
+func sortear_loja() -> void:
+	card_mandinhos_sorteada = _sortear_tres_cartas(_pegar_lista_de_cartas_mandinhos())
+	card_itens_sorteada = _sortear_tres_cartas(_pegar_lista_de_cartas_itens())
+	card_mobilias_sorteada = _sortear_tres_cartas(_pegar_lista_de_cartas_mobilias())
+	cartas_compradas.clear()
+
+
+func foi_comprada(card: CardResource) -> bool:
+	return card in cartas_compradas
+
+
+## Tenta comprar a carta. Retorna true se a compra foi feita.
+func comprar(card: CardResource) -> bool:
+	if card == null or foi_comprada(card) or GameState.dinheiro < card.card_price:
+		return false
+	GameState.dinheiro -= card.card_price
+	cartas_compradas.append(card)
+	# TODO: entregar o item ao jogador quando os inventários de itens e
+	# mandinhos existirem no GameState (ex.: GameState.adicionar_item(card)).
+	return true
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -28,7 +48,7 @@ func _pegar_lista_de_cartas_mandinhos() -> Array[CardResource]:
 	for arquivo in arquivos:
 		if arquivo.ends_with(".tres"):
 			var card: CardResource = load("res://resources/cards/cards_mandinhos/" + arquivo)
-			if card.card_rarity == card_rarity_sort:
+			if card.card_rarity <= card_rarity_sort:
 				cards.append(card)
 	return cards
 	

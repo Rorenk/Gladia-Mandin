@@ -12,4 +12,5 @@ card_name = "PLANTA 1"
 card_description = "Aumenta levemente ataque especial de um mandinho"
 card_rarity = 1
 card_price = 40
+card_type = "mobilia"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

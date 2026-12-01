@@ -23,7 +23,7 @@ var treinamento: bool = false
 var mapa_escolhido: String = ""
 var inventario: Array[mobiliaRS] = []
 var mobilias_colocadas: Dictionary = {}	
-var dinheiro: int = 0
+var dinheiro: int = 100
 
 const QUALIDADES := [
 	{"nome": "ruim", "bonus": 0.10},
@@ -38,6 +38,7 @@ const STAT_POR_ATRIBUTO := {
 }
 
 func _ready() -> void:
+	'''
 	if inventario.is_empty() and mobilias_colocadas.is_empty():
 		inventario.append(SOFA)
 		inventario.append(ABAJUR1)
@@ -51,6 +52,7 @@ func _ready() -> void:
 		inventario.append(MESA2)
 		inventario.append(HALTER1)
 		inventario.append(HALTER2)
+		'''
 
 func adicionar_dinheiro(recompensa_dinheiro: int):
 	dinheiro += recompensa_dinheiro
