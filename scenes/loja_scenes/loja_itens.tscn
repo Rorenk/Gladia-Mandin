@@ -9,59 +9,60 @@
 [node name="Loja" type="Node2D" unique_id=1088900610]
 script = ExtResource("1_a1di6")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1004778031]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=593099665]
 position = Vector2(322.5, 182.00002)
 scale = Vector2(2.5195313, 1.4218751)
 texture = ExtResource("2_57hxs")
 
-[node name="Card_1" type="Node2D" parent="." unique_id=1655681852]
-position = Vector2(33, 92)
+[node name="Card_1" type="Node2D" parent="." unique_id=544625969]
+position = Vector2(33, 62)
 script = ExtResource("3_4so6h")
 card_stats = ExtResource("4_kh5lf")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
-[node name="Card_2" type="Node2D" parent="." unique_id=878235014]
-position = Vector2(348, 93)
+[node name="Card_2" type="Node2D" parent="." unique_id=611622053]
+position = Vector2(348, 62)
 script = ExtResource("3_4so6h")
 card_stats = ExtResource("4_kh5lf")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
-[node name="Card_3" type="Node2D" parent="." unique_id=945763090]
-position = Vector2(189, 208)
+[node name="Card_3" type="Node2D" parent="." unique_id=1531202312]
+position = Vector2(188, 212)
 script = ExtResource("3_4so6h")
 card_stats = ExtResource("4_kh5lf")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
-[node name="Botao_mandinho" type="Button" parent="." unique_id=1956657932]
+[node name="Botao_mandinho" type="Button" parent="." unique_id=2116307852]
 offset_left = 58.0
 offset_top = 1.0
 offset_right = 238.0
-offset_bottom = 76.0
+offset_bottom = 61.0
 mouse_default_cursor_shape = 2
 text = "MANDINHOS"
 
-[node name="Botao_itens" type="Button" parent="." unique_id=631846395]
+[node name="Botao_itens" type="Button" parent="." unique_id=1999572416]
 offset_left = 259.0
+offset_top = 1.0
 offset_right = 439.0
-offset_bottom = 75.0
+offset_bottom = 61.0
 mouse_default_cursor_shape = 2
 text = "ITENS"
 
-[node name="Botao_mobilia" type="Button" parent="." unique_id=288668992]
+[node name="Botao_mobilia" type="Button" parent="." unique_id=1298539003]
 offset_left = 459.0
 offset_top = 1.0
 offset_right = 639.0
-offset_bottom = 76.0
+offset_bottom = 61.0
 mouse_default_cursor_shape = 2
 text = "MOBILIA"
 
-[node name="Label_dinheiro" type="Label" parent="." unique_id=789294063]
+[node name="Label_dinheiro" type="Label" parent="." unique_id=625637539]
 offset_left = 17.0
 offset_top = 279.0
 offset_right = 57.0
 offset_bottom = 302.0
 
-[node name="botao_casa" type="Button" parent="." unique_id=925333911]
+[node name="botao_casa" type="Button" parent="." unique_id=818741758]
 offset_right = 40.0
 offset_bottom = 40.0
 scale = Vector2(1.5, 1.5)

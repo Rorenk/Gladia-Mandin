@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://60lckww5anrp"]
 
-[ext_resource type="Texture2D" uid="uid://w0do0xgang06" path="res://assets/sprites/card_sprites/micanga_sprite_1.png" id="1_1behd"]
+[ext_resource type="Texture2D" uid="uid://w0do0xgang06" path="res://assets/sprites/card_sprites/card_sprites_mandinhos/micanga_sprite_1.png" id="1_1behd"]
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_h62f0"]
 [ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_cjg5s"]
 

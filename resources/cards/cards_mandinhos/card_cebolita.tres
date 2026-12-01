@@ -10,6 +10,6 @@ card_art = ExtResource("1_lha4a")
 card_frame = ExtResource("2_ny0xe")
 card_name = "Cebolita"
 card_description = "UM MANDINHO COM ATAQUES À LONGA DISTÂNCIA"
-card_rarity = 1
+card_rarity = 2
 card_price = 10
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

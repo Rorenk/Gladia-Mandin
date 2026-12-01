@@ -22,10 +22,13 @@ func create_visuals() -> void:
 	add_child(card_frame)
 	add_child(card_art)
 	
-	card_frame.size = Vector2(288, 128)
+	card_frame.size = Vector2(288, 148)
 	
-	card_art.position = Vector2(14, 12)
+	card_art.position = Vector2(16, 17)
+	card_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card_art.custom_minimum_size = Vector2(32, 32)
 	card_art.size = Vector2(32, 32)
+	card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	
 	card_title.text = card_stats.card_name
 	card_description.text = card_stats.card_description
@@ -33,13 +36,15 @@ func create_visuals() -> void:
 	add_child(card_title)
 	add_child(card_description)
 	
-	card_title.position = Vector2(54, 12)
+	card_title.position = Vector2(54, 13)
 	card_title.size = Vector2(32, 32)
 	
-	card_description.position = Vector2(150, 12)
+	card_description.position = Vector2(20, 57)
 	card_description.size = Vector2(128, 128)
+	card_description.offset_bottom = 136
+	card_description.offset_right = 278
 	
-	card_price.text = str(card_stats.card_price)
+	card_price.text = "$: " + str(card_stats.card_price)
 	
 	add_child(card_price)
 	

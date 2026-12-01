@@ -15,19 +15,19 @@ scale = Vector2(2.5195313, 1.4218751)
 texture = ExtResource("2_61eif")
 
 [node name="Card_1" type="Node2D" parent="." unique_id=1655681852]
-position = Vector2(33, 92)
+position = Vector2(33, 62)
 script = ExtResource("3_vo52g")
 card_stats = ExtResource("4_61eif")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
 [node name="Card_2" type="Node2D" parent="." unique_id=878235014]
-position = Vector2(348, 93)
+position = Vector2(348, 62)
 script = ExtResource("3_vo52g")
 card_stats = ExtResource("4_61eif")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
 [node name="Card_3" type="Node2D" parent="." unique_id=945763090]
-position = Vector2(188, 226)
+position = Vector2(188, 212)
 script = ExtResource("3_vo52g")
 card_stats = ExtResource("4_61eif")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
@@ -36,7 +36,7 @@ metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 offset_left = 58.0
 offset_top = 1.0
 offset_right = 238.0
-offset_bottom = 76.0
+offset_bottom = 61.0
 mouse_default_cursor_shape = 2
 text = "MANDINHOS"
 
@@ -44,7 +44,7 @@ text = "MANDINHOS"
 offset_left = 259.0
 offset_top = 1.0
 offset_right = 439.0
-offset_bottom = 76.0
+offset_bottom = 61.0
 mouse_default_cursor_shape = 2
 text = "ITENS"
 
@@ -52,7 +52,7 @@ text = "ITENS"
 offset_left = 459.0
 offset_top = 1.0
 offset_right = 639.0
-offset_bottom = 76.0
+offset_bottom = 61.0
 mouse_default_cursor_shape = 2
 text = "MOBILIA"
 
