@@ -8,7 +8,7 @@
 script = ExtResource("1_8fyjw")
 card_art = ExtResource("1_oxkf4")
 card_frame = ExtResource("2_j0ftl")
-card_name = "PLANTA 2"
+card_name = "Samambaia"
 card_description = "Aumenta moderadamente ataque especial de um mandinho"
 card_rarity = 2
 card_price = 100

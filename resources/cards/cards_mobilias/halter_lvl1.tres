@@ -8,7 +8,7 @@
 script = ExtResource("3_q34s3")
 card_art = ExtResource("1_78cjj")
 card_frame = ExtResource("2_w4avw")
-card_name = "HALTERE 1"
+card_name = "Frangalhos"
 card_description = "Aumanta levemente o ataque de um mandinho"
 card_rarity = 1
 card_price = 40

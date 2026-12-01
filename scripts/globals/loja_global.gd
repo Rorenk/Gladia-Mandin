@@ -1,14 +1,18 @@
-extends Node2D
+extends Node
 
+## Estado global da loja: cartas sorteadas e cartas já compradas.
+## Persiste entre trocas de cena (Autoload). Resetado ao fim de cada batalha.
 
 var card_mandinhos_sorteada: Array[CardResource] = []
 var card_itens_sorteada: Array[CardResource] = []
 var card_mobilias_sorteada: Array[CardResource] = []
 var card_rarity_sort = 1
-var dinheiro:= str(GameState.dinheiro)
+
+# Cartas compradas desde o último sorteio. Como load() devolve sempre a mesma
+# instância de cada .tres, o próprio CardResource serve como identificador.
 var cartas_compradas: Array[CardResource] = []
 
-# Called when the node enters the scene tree for the first time.
+
 func _ready() -> void:
 	sortear_loja()
 
@@ -30,17 +34,17 @@ func foi_comprada(card: CardResource) -> bool:
 func comprar(card: CardResource) -> bool:
 	if card == null or foi_comprada(card) or GameState.dinheiro < card.card_price:
 		return false
+	# Mobília: converte antes de cobrar, para não gastar dinheiro se não houver móvel.
+	if card.card_type == "mobilia" and not GameState.adicionar_mobilia(card):
+		return false
 	GameState.dinheiro -= card.card_price
 	cartas_compradas.append(card)
-	# TODO: entregar o item ao jogador quando os inventários de itens e
-	# mandinhos existirem no GameState (ex.: GameState.adicionar_item(card)).
+	if card.card_type == "item":
+		GameState.adicionar_item(card)
+	# TODO: mandinhos quando o inventário deles existir no GameState.
 	return true
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
-	
 func _pegar_lista_de_cartas_mandinhos() -> Array[CardResource]:
 	var arquivos = DirAccess.get_files_at("res://resources/cards/cards_mandinhos/")
 	var cards: Array[CardResource] = []
@@ -51,7 +55,8 @@ func _pegar_lista_de_cartas_mandinhos() -> Array[CardResource]:
 			if card.card_rarity <= card_rarity_sort:
 				cards.append(card)
 	return cards
-	
+
+
 func _pegar_lista_de_cartas_mobilias() -> Array[CardResource]:
 	var arquivos = DirAccess.get_files_at("res://resources/cards/cards_mobilias/")
 	var cards: Array[CardResource] = []
@@ -62,7 +67,8 @@ func _pegar_lista_de_cartas_mobilias() -> Array[CardResource]:
 			if card.card_rarity == card_rarity_sort:
 				cards.append(card)
 	return cards
-	
+
+
 func _pegar_lista_de_cartas_itens() -> Array[CardResource]:
 	var arquivos = DirAccess.get_files_at("res://resources/cards/cards_itens/")
 	var cards: Array[CardResource] = []
@@ -73,7 +79,7 @@ func _pegar_lista_de_cartas_itens() -> Array[CardResource]:
 			if card.card_rarity == card_rarity_sort:
 				cards.append(card)
 	return cards
-	
+
 
 func _sortear_tres_cartas(todas: Array[CardResource]) -> Array[CardResource]:
 	if todas.size() < 3:
