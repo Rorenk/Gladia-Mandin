@@ -1,18 +1,78 @@
 [gd_scene format=3 uid="uid://2y5rwquyt836"]
 
 [ext_resource type="Script" uid="uid://dgtw6g5qo6uwi" path="res://scripts/scenes/main_menu.gd" id="1_l6cm7"]
+[ext_resource type="Texture2D" uid="uid://e0javlaxlqew" path="res://assets/sprites/backgrounds/mainBackground.jpg" id="2_bqqt6"]
 [ext_resource type="FontFile" uid="uid://cp0yxgg0at3gg" path="res://assets/sprites/effects/fonteff.png" id="2_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://chj7knj3mqxrx" path="res://assets/sprites/hud/Sem título (1).png" id="4_wu84c"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7wgkq"]
+bg_color = Color(0.2901961, 0.18039216, 0.23137255, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.48235294, 0.2627451, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vf4ef"]
+bg_color = Color(0.2, 0.11764706, 0.15686275, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.48235294, 0.2627451, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wu84c"]
+bg_color = Color(0.47843137, 0.25882354, 0.28235295, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.48235294, 0.2627451, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bqqt6"]
+bg_color = Color(0.2, 0.11764706, 0.15686275, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8509804, 0.48235294, 0.2627451, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="MainMenu" type="Node2D" unique_id=1735975358]
 script = ExtResource("1_l6cm7")
 
+[node name="MainBackground2" type="Sprite2D" parent="." unique_id=510931533]
+position = Vector2(320, 180.25003)
+scale = Vector2(0.47832584, 0.48845112)
+texture = ExtResource("2_bqqt6")
+
+[node name="Titulo" type="Sprite2D" parent="." unique_id=330968387]
+position = Vector2(451, 191.00002)
+scale = Vector2(0.5915619, 0.7105263)
+texture = ExtResource("4_wu84c")
+
 [node name="Button_Manager" type="Control" parent="." unique_id=142715796]
 layout_mode = 3
 anchors_preset = 0
-offset_left = -36.0
-offset_top = 13.0
-offset_right = -5.0
-offset_bottom = 43.0
+offset_left = -13.0
+offset_top = 67.0
+offset_right = 16.0
+offset_bottom = 97.0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Button_Manager" unique_id=401716768]
 layout_mode = 1
@@ -21,39 +81,47 @@ anchor_left = -8.0
 anchor_top = -0.75000006
 anchor_right = -8.0
 anchor_bottom = -0.75000006
-offset_left = 301.0
+offset_left = 340.0
 offset_top = 69.5
-offset_right = 898.0
-offset_bottom = 285.5
+offset_right = 448.0
+offset_bottom = 255.5
 theme_override_constants/separation = 30
 
 [node name="Jogar" type="Button" parent="Button_Manager/VBoxContainer" unique_id=773909714]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
 theme_override_fonts/font = ExtResource("2_ekxnf")
+theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vf4ef")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
 text = "JOGAR"
 
 [node name="Opções" type="Button" parent="Button_Manager/VBoxContainer" unique_id=491200159]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
 theme_override_fonts/font = ExtResource("2_ekxnf")
+theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
 text = "OPCOES"
-
-[node name="Sair" type="Button" parent="Button_Manager/VBoxContainer" unique_id=1974948117]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_ekxnf")
-text = "SAIR"
 
 [node name="Creditos" type="Button" parent="Button_Manager/VBoxContainer" unique_id=456129629]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
 theme_override_fonts/font = ExtResource("2_ekxnf")
+theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_bqqt6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
 text = "CREDITOS"
 
-[node name="Treinamento" type="Button" parent="Button_Manager/VBoxContainer" unique_id=1133995364]
+[node name="Sair" type="Button" parent="Button_Manager/VBoxContainer" unique_id=1974948117]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
 theme_override_fonts/font = ExtResource("2_ekxnf")
-text = "TREINAMENTO"
+theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
+text = "SAIR"
 
 [connection signal="pressed" from="Button_Manager/VBoxContainer/Jogar" to="." method="_on_jogar_pressed"]
 [connection signal="pressed" from="Button_Manager/VBoxContainer/Opções" to="." method="_on_opções_pressed"]
-[connection signal="pressed" from="Button_Manager/VBoxContainer/Sair" to="." method="_on_sair_pressed"]
 [connection signal="pressed" from="Button_Manager/VBoxContainer/Creditos" to="." method="_on_creditos_pressed"]
-[connection signal="pressed" from="Button_Manager/VBoxContainer/Treinamento" to="." method="_on_treinamento_pressed"]
+[connection signal="pressed" from="Button_Manager/VBoxContainer/Sair" to="." method="_on_sair_pressed"]

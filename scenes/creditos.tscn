@@ -1,33 +1,86 @@
 [gd_scene format=3 uid="uid://ch1lkidf53yui"]
 
 [ext_resource type="Script" uid="uid://b1rwbyrhciqdg" path="res://scripts/scenes/creditos.gd" id="1_lgbdq"]
-[ext_resource type="Texture2D" uid="uid://dbhnt7mpisyxh" path="res://assets/sprites/placeholders/stock02.jpg" id="2_lgbdq"]
-[ext_resource type="Texture2D" uid="uid://c7281ijt31di7" path="res://assets/sprites/placeholders/stock03.jpg" id="3_ul0vb"]
-[ext_resource type="Texture2D" uid="uid://blcgqgtxksnl7" path="res://assets/sprites/placeholders/stock01.jpg" id="4_idjxt"]
+[ext_resource type="Texture2D" uid="uid://be8aihpm7kipu" path="res://assets/sprites/backgrounds/menuCreditos.jpg" id="2_ufadv"]
+[ext_resource type="Texture2D" uid="uid://b1vsv3lh15bia" path="res://assets/sprites/placeholders/DemonioInfernalPFP.png" id="3_2ove7"]
+[ext_resource type="FontFile" uid="uid://cyb04g6ex3kou" path="res://assets/sprites/effects/fontef.png" id="4_lrn2f"]
+[ext_resource type="Texture2D" uid="uid://dqussvyjasvr5" path="res://assets/sprites/placeholders/iakutiPFP.jpg" id="5_3ghxt"]
+[ext_resource type="Texture2D" uid="uid://bamjhs6nhxt60" path="res://assets/sprites/placeholders/enzoPFP.png" id="6_n1vwi"]
+[ext_resource type="FontFile" uid="uid://cp0yxgg0at3gg" path="res://assets/sprites/effects/fonteff.png" id="7_ouidq"]
 
 [node name="Creditos" type="Node2D" unique_id=675469935]
 script = ExtResource("1_lgbdq")
 
-[node name="Eu" type="Sprite2D" parent="." unique_id=236252862]
-position = Vector2(101.000015, 173.00002)
-scale = Vector2(0.23057146, 0.29708755)
-texture = ExtResource("2_lgbdq")
+[node name="MenuCreditos" type="Sprite2D" parent="." unique_id=1905351820]
+position = Vector2(320, 180)
+scale = Vector2(0.4761905, 0.47619045)
+texture = ExtResource("2_ufadv")
 
-[node name="Tu" type="Sprite2D" parent="." unique_id=1766924096]
-position = Vector2(309.00003, 176.99998)
-scale = Vector2(0.22182563, 0.3017242)
-texture = ExtResource("3_ul0vb")
+[node name="DemonioInfernal" type="TextureRect" parent="MenuCreditos" unique_id=1169663055]
+offset_left = -342.3
+offset_top = -119.70002
+offset_right = -182.69998
+offset_bottom = 35.700005
+texture = ExtResource("3_2ove7")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Ele" type="Sprite2D" parent="." unique_id=827987775]
-position = Vector2(512, 181.99998)
-scale = Vector2(0.112151764, 0.13734159)
-texture = ExtResource("4_idjxt")
+[node name="NickDemonio" type="Button" parent="MenuCreditos" unique_id=614429609]
+offset_left = -348.59998
+offset_top = 67.200005
+offset_right = -178.5
+offset_bottom = 94.50002
+theme_override_fonts/font = ExtResource("4_lrn2f")
+theme_override_font_sizes/font_size = 14
+text = "DEMONIO INFERNAL"
+flat = true
+
+[node name="iakuti" type="TextureRect" parent="MenuCreditos" unique_id=692057480]
+offset_left = 184.79999
+offset_top = -117.6
+offset_right = 499.79987
+offset_bottom = 189.00003
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_3ghxt")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TextureRect" type="TextureRect" parent="MenuCreditos" unique_id=917126019]
+offset_left = -77.70001
+offset_top = -117.6
+offset_right = 79.79999
+offset_bottom = 35.70002
+texture = ExtResource("6_n1vwi")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NickIakuti" type="Button" parent="MenuCreditos" unique_id=953210947]
+offset_left = 209.99997
+offset_top = 65.10001
+offset_right = 320.99997
+offset_bottom = 95.10001
+theme_override_fonts/font = ExtResource("4_lrn2f")
+theme_override_font_sizes/font_size = 22
+text = "IAKUTI"
+flat = true
+
+[node name="Lorenzo" type="Button" parent="MenuCreditos" unique_id=1716406643]
+offset_left = -58.800022
+offset_top = 65.10001
+offset_right = 59.199978
+offset_bottom = 95.10001
+theme_override_fonts/font = ExtResource("4_lrn2f")
+theme_override_font_sizes/font_size = 22
+text = "LORENZO"
+flat = true
 
 [node name="Button" type="Button" parent="." unique_id=1330201169]
-offset_left = 11.0
-offset_top = 309.0
-offset_right = 174.0
-offset_bottom = 353.0
-text = "Voltar"
+offset_left = 55.0
+offset_top = 305.0
+offset_right = 138.0
+offset_bottom = 349.0
+theme_override_fonts/font = ExtResource("7_ouidq")
+text = "VOLTAR"
+flat = true
 
 [connection signal="pressed" from="Button" to="." method="_on_voltar_button_pressed"]

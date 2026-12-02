@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bjch8h84ceq2l" path="res://assets/icons/inventoryIcon.png" id="6_c5wwr"]
 [ext_resource type="Texture2D" uid="uid://bcjlywupk2c1n" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_velocidade.png" id="7_4cjul"]
 [ext_resource type="Script" uid="uid://bmwj0nu6u3hcp" path="res://scripts/scenes/inventario_ui.gd" id="7_c5wwr"]
-[ext_resource type="Script" uid="uid://l2jdxx2n8cph" path="res://scripts/scenes/slot_mobilia.gd" id="8_nvloa"]
+[ext_resource type="Script" uid="uid://bvme4ek8e5sqs" path="res://scripts/scenes/slot_mobilia.gd" id="8_nvloa"]
 [ext_resource type="Script" uid="uid://dix2w1fyf14en" path="res://scripts/scenes/inventario_itens_ui.gd" id="9_c03ob"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4mnnu"]
@@ -130,13 +130,14 @@ script = ExtResource("9_c03ob")
 [node name="SlotMobilia" type="Node2D" parent="." unique_id=50838019]
 position = Vector2(502, 111)
 script = ExtResource("8_nvloa")
+id_slot = "slot1"
 tamanho = Vector2(50, 50)
 categorias_aceitas = Array[StringName]([&"luz", &"planta"])
 
 [node name="SlotMobilia2" type="Node2D" parent="." unique_id=1015104212]
 position = Vector2(209, 114)
 script = ExtResource("8_nvloa")
-id_slot = "slot_2"
+id_slot = "slot2"
 tamanho = Vector2(50, 50)
 categorias_aceitas = Array[StringName]([&"luz", &"planta"])
 
@@ -144,7 +145,7 @@ categorias_aceitas = Array[StringName]([&"luz", &"planta"])
 position = Vector2(143, 256)
 scale = Vector2(1.0539062, 1.0996528)
 script = ExtResource("8_nvloa")
-id_slot = "slot_2"
+id_slot = "slot3"
 tamanho = Vector2(50, 50)
 categorias_aceitas = Array[StringName]([&"Sofá"])
 
@@ -152,7 +153,7 @@ categorias_aceitas = Array[StringName]([&"Sofá"])
 position = Vector2(535.00006, 249)
 scale = Vector2(1.0539062, 1.0996528)
 script = ExtResource("8_nvloa")
-id_slot = "slot_2"
+id_slot = "slot4"
 tamanho = Vector2(50, 50)
 categorias_aceitas = Array[StringName]([&"mesa"])
 
@@ -160,6 +161,6 @@ categorias_aceitas = Array[StringName]([&"mesa"])
 position = Vector2(314, 281.00003)
 scale = Vector2(1.0539062, 1.0996528)
 script = ExtResource("8_nvloa")
-id_slot = "slot_2"
+id_slot = "slot5"
 tamanho = Vector2(50, 50)
 categorias_aceitas = Array[StringName]([&"halter"])

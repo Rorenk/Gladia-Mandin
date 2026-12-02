@@ -2,7 +2,7 @@
 class_name SlotMobilia
 extends Node2D
 
-@export var id_slot: String = "slot_1"
+@export var id_slot: String = ""
 @export var tamanho: Vector2 = Vector2(133, 75):
 	set(v):
 		tamanho = v
@@ -23,13 +23,19 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("slots_mobilia")
+	for outro in get_tree().get_nodes_in_group("slots_mobilia"):
+		if outro != self and outro is SlotMobilia and outro.chave() == chave():
+			push_warning("Slots com a mesma chave '%s': %s e %s" % [chave(), outro.name, name])
 	_sprite = Sprite2D.new()
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
-	var salva = GameState.mobilias_colocadas.get(id_slot)
+	var salva = GameState.mobilias_colocadas.get(chave())
 	if salva != null:
 		mobilia = salva
 		_mostrar(salva)
+
+func chave() -> String:
+	return id_slot if id_slot != "" else String(name)
 
 func _esp() -> float:
 	var v: Variant = espessura_borda
@@ -50,7 +56,7 @@ func colocar(m: mobiliaRS) -> bool:
 	if not aceita(m):
 		return false
 	GameState.inventario.erase(m)
-	GameState.mobilias_colocadas[id_slot] = m
+	GameState.mobilias_colocadas[chave()] = m
 	mobilia = m
 	_mostrar(m)
 	queue_redraw()
@@ -60,7 +66,7 @@ func remover() -> void:
 	if mobilia == null:
 		return
 	GameState.inventario.append(mobilia)
-	GameState.mobilias_colocadas.erase(id_slot)
+	GameState.mobilias_colocadas.erase(chave())
 	mobilia = null
 	_sprite.texture = null
 	queue_redraw()

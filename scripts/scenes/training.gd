@@ -1,7 +1,7 @@
 extends Node2D
 
 const CENA_LOJA := "res://scenes/loja_scenes/loja_mandinhos.tscn"
-
+const CENA_BATALHA := "res://scenes/battle.tscn"
 @export var quarto := Rect2(0, 0, 640, 360)
 @export var escala_longe := 2.0
 @export var escala_perto := 2.0
@@ -16,12 +16,14 @@ const CENA_LOJA := "res://scenes/loja_scenes/loja_mandinhos.tscn"
 @onready var inventario: InventarioUI = $UI/PanelInventory
 @onready var botao_inventario_itens: BaseButton = $UI/Barra/BotaoInventarioItens
 @onready var inventario_itens: InventarioItensUI = $UI/PanelInventoryItens
+
 var painel_treino: TrainingPanel
 var preso_no_slot: SlotMobilia = null
 var tempo_animacao := 0.0
 var arrastando := false
 var _arrastando_mobilia := false
 var label_dias: Label
+var resumo: ResumoTreinoPanel
 
 func _ready() -> void:
 	criatura._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
@@ -44,6 +46,9 @@ func _ready() -> void:
 	painel_treino.confirmado.connect(_ao_confirmar_treino)
 	painel_treino.cancelado.connect(_ao_cancelar_treino)
 	_criar_hud_dias()
+	resumo = ResumoTreinoPanel.new()
+	$UI.add_child(resumo)
+	resumo.continuar.connect(_ir_para_batalha)
 
 func _ajustar_camera() -> void:
 	var tela := get_viewport_rect().size
@@ -57,7 +62,7 @@ func _abrir_loja() -> void:
 func _alternar_inventario_itens() -> void:
 	inventario_itens.visible = not inventario_itens.visible
 	if inventario_itens.visible and inventario.visible:
-		_alternar_inventario()   # fecha o inventário de mobília
+		_alternar_inventario()
 
 func _alternar_inventario() -> void:
 	inventario.visible = not inventario.visible
@@ -209,7 +214,7 @@ func _checar_treino() -> void:
 			return
 
 func _ao_confirmar_treino(slot: SlotMobilia, atributo: String) -> void:
-	var r := GameState.treinar(atributo, slot.mobilia, criatura.creature_dados)
+	var r = GameState.treinar(atributo, slot.mobilia, criatura.creature_dados)
 	if r.is_empty():
 		return
 	_atualizar_dias()
@@ -218,12 +223,27 @@ func _ao_confirmar_treino(slot: SlotMobilia, atributo: String) -> void:
 	var texto := "Treino %s! %s +%d%% (%s → %s)" % [r["qualidade"], atributo, pct, _fmt(r["antes"]), _fmt(r["depois"])]
 	if GameState.dias_restantes <= 0:
 		texto += "\nOs dias acabaram!"
+		#get_tree().change_scene_to_file("res://scenes/battle.tscn")
 	painel_treino.mostrar_resultado(texto, GameState.dias_restantes)
 
 func _ao_cancelar_treino() -> void:
 	preso_no_slot = null
 	if GameState.dias_restantes <= 0:
-		_abrir_loja()
+		_mostrar_resumo()
+
+func _mostrar_resumo() -> void:
+	var itens: Array = []
+	for atributo in GameState.ciclo:
+		var reg: Dictionary = GameState.ciclo[atributo]
+		var ganho = reg["depois"] - reg["antes"]
+		var n: int = reg["treinos"]
+		var txt := "%s → %s (+%s)  ·  %d %s" % [_fmt(reg["antes"]), _fmt(reg["depois"]), _fmt(ganho), n, "treino" if n == 1 else "treinos"]
+		itens.append([atributo, txt])
+	resumo.mostrar(itens)
+
+func _ir_para_batalha() -> void:
+	GameState.novo_ciclo()
+	get_tree().change_scene_to_file(CENA_BATALHA)
 
 func _atualizar_dias() -> void:
 	label_dias.text = "Dias: %d" % GameState.dias_restantes

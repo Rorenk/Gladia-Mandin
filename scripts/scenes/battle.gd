@@ -1,11 +1,9 @@
 extends Node2D
 
-
 const RECOMPENSA_VITORIA := 100
 @onready var tela_derrota: CanvasLayer = $TelaDerrota
 var batalha_encerrada := false
 
-const MODO_TRAILER := false   # false = desliga tudo
 const FONTE_ANUNCIO: Font = preload("res://assets/sprites/effects/fonteff.png")
 const SHEET_FUMIGA: Texture2D = preload("res://assets/sprites/creatures/fumiga.png")    
 const FUMIGA_LARGURA := 64
@@ -17,7 +15,6 @@ const MAPAS := {
 	"floresta": preload("res://scenes/forest_map.tscn"),
 	"gelo": preload("res://scenes/ice_map.tscn"),
 }
-# Altere o caminho abaixo para o caminho correto da sua cena de evolução:
 const CENA_EVOLUCAO := preload("res://scenes/evolution_screen.tscn")
 
 func _ready() -> void:
@@ -49,7 +46,6 @@ func _ready() -> void:
 	anuncio.y_inimigo = 0.1
 	add_child(anuncio)  
 	await _intro(mapa, anuncio)
-	#if MODO_TRAILER: _trailer_ligar()   # TRAILER
 
 func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	var cam: Camera2D = $Camera2D
@@ -169,7 +165,17 @@ func _sortear_creature_cpu() -> CreatureResource:
 
 	if candidatas.is_empty():
 		return escolhida
-	return candidatas.pick_random()
+
+	var sem_repetir: Array[CreatureResource] = []
+	for c in candidatas:
+		if c.creature_name != GameState.ultimo_adversario:
+			sem_repetir.append(c)
+	if not sem_repetir.is_empty():
+		candidatas = sem_repetir
+
+	var sorteada: CreatureResource = candidatas.pick_random()
+	GameState.ultimo_adversario = sorteada.creature_name
+	return sorteada
 
 # ===================== TRAILER (apague este bloco para remover) =====================
 var _trocando := false

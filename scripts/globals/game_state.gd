@@ -1,22 +1,5 @@
 extends Node2D
 
-const SOFA := preload("res://resources/furnitune/sofaLVL1.tres")
-const ABAJUR1 := preload("res://resources/furnitune/abajurLVL1.tres")
-const ABAJUR2 := preload("res://resources/furnitune/abajurLVL2.tres")
-const ABAJUR3 := preload("res://resources/furnitune/abajurLVL3.tres")
-
-const ABAJURV2LVL1 := preload("res://resources/furnitune/abajurV2LVL1.tres")
-const ABAJURV2LVL2 := preload("res://resources/furnitune/abajurV2LVL2.tres")
-
-const PLANTALVL1 := preload("res://resources/furnitune/plantaLVL1.tres")
-const PLANTALVL2 := preload("res://resources/furnitune/plantaLVL2.tres")
-
-const MESA1 := preload("res://resources/furnitune/mesaLVL1.tres")
-const MESA2 := preload("res://resources/furnitune/mesaLVL2.tres")
-
-const HALTER1 := preload("res://resources/furnitune/halterLVL1.tres")
-const HALTER2 := preload("res://resources/furnitune/halterLVL2.tres")
-
 var dias_restantes: int = 5
 var creature_escolhida: CreatureResource = null
 var treinamento: bool = false
@@ -25,18 +8,13 @@ var inventario: Array[mobiliaRS] = []
 var inventario_itens: Array[CardResource] = []
 var mobilias_colocadas: Dictionary = {}	
 var dinheiro: int = 100
-
-
+var ciclo: Dictionary = {}
+var ultimo_adversario: String = ""
 func adicionar_item(card: CardResource) -> void:
 	inventario_itens.append(card)
 
 const PASTA_MOBILIAS := "res://resources/furnitune/"
 
-## Converte uma carta de mobília no mobiliaRS correspondente, pelo NOME.
-## O card_name da carta deve ser igual ao campo "nome" do móvel
-## (ex.: carta "Frangalhos" -> halterLVL1.tres, cujo nome é "Frangalhos").
-## A comparação ignora maiúsculas/minúsculas e espaços nas pontas.
-## Retorna null se nenhum móvel tiver esse nome.
 func mobilia_da_carta(card: CardResource) -> mobiliaRS:
 	if card == null:
 		return null
@@ -51,8 +29,6 @@ func mobilia_da_carta(card: CardResource) -> mobiliaRS:
 			return m
 	return null
 
-## Converte a carta em mobiliaRS e coloca no inventário de mobílias.
-## Retorna false (sem alterar nada) se a carta não tiver móvel correspondente.
 func adicionar_mobilia(card: CardResource) -> bool:
 	var m := mobilia_da_carta(card)
 	if m == null:
@@ -74,21 +50,7 @@ const STAT_POR_ATRIBUTO := {
 }
 
 func _ready() -> void:
-	'''
-	if inventario.is_empty() and mobilias_colocadas.is_empty():
-		inventario.append(SOFA)
-		inventario.append(ABAJUR1)
-		inventario.append(ABAJUR2)
-		inventario.append(ABAJUR3)
-		inventario.append(ABAJURV2LVL1)
-		inventario.append(ABAJURV2LVL2)
-		inventario.append(PLANTALVL1)
-		inventario.append(PLANTALVL2)
-		inventario.append(MESA1)
-		inventario.append(MESA2)
-		inventario.append(HALTER1)
-		inventario.append(HALTER2)
-		'''
+	pass
 
 func adicionar_dinheiro(recompensa_dinheiro: int):
 	dinheiro += recompensa_dinheiro
@@ -128,5 +90,13 @@ func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = 
 	creature_escolhida.set(prop, novo)
 	if criatura_em_cena != null:
 		criatura_em_cena.set(prop, novo)
+	var reg: Dictionary = ciclo.get(atributo, {"antes": atual, "depois": atual, "treinos": 0})
+	reg["depois"] = novo
+	reg["treinos"] += 1
+	ciclo[atributo] = reg
 	dias_restantes -= 1	
 	return {"qualidade": q["nome"], "bonus": q["bonus"], "antes": atual, "depois": novo}
+
+func novo_ciclo() -> void:
+	dias_restantes = 5
+	ciclo.clear()
