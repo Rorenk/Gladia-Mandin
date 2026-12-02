@@ -8,8 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://bwmqqrgdwi0sj" path="res://assets/sprites/effects/snomwflakes.png" id="5_32bpo"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_32bpo"]
-vertices = PackedVector2Array(614.96875, 335.0078, 27.9375, 335.97656, 26.0625, 21, 614.03125, 21)
-polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2, 3)])
+vertices = PackedVector2Array(586, 298, 586, 259.35156, 586.14844, 259.3672, 586, 231.39844, 586, 211.35156, 586.14844, 211.36719, 246.61719, 60.859375, 246.38281, 77.77344, 230.61719, 76.859375, 506.14063, 322.29688, 506.1328, 321.9375, 538.1328, 322.29688, 614.96875, 335.0078, 490, 330, 490, 322.1172, 538.10156, 314, 570, 314, 410, 335.35156, 410, 330, 570, 298, 614.03125, 21, 586, 183.39844, 586, 102, 489.96094, 70, 410, 70, 410, 54, 326, 54, 326, 70, 281.89063, 70, 281.85156, 62.90625, 166, 86, 166, 102, 150, 102, 26.0625, 21, 149.86719, 258.0078, 150, 258.0078, 150, 298, 166, 298, 166, 314, 27.9375, 335.97656, 246, 314, 246, 330, 326, 330, 326, 335.4922, 150, 224, 570.02344, 102, 569.96094, 86, 490.02344, 86, 230.46875, 86, 186, 278, 186, 259.35156, 186.13281, 259.3672, 266, 278, 266.14844, 130.29688, 266.04688, 114.11719, 282.14063, 114.296875, 346, 294, 218.10156, 122, 229.86719, 122, 229.74219, 129.89844, 218.13281, 130.29688, 186, 223.96094, 186, 129.9375, 282.10156, 106, 346, 106, 390, 294, 390, 106, 453.89844, 106, 453.8672, 113.89844, 470, 122, 533.89844, 122, 533.8672, 129.89844, 470.6328, 268.85938, 549.75, 210.00781, 550, 210.00781, 550, 242.34375, 549.75, 258.0078, 505.85156, 270.90625, 550, 258.0078, 550, 278, 505.89063, 278, 390, 310, 346, 310, 266, 294, 346, 90, 390, 90, 470, 114.07031, 550, 130.07031, 550, 194.34375, 470.25, 294)
+polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2), PackedInt32Array(3, 4, 5), PackedInt32Array(6, 7, 8), PackedInt32Array(9, 10, 11, 12), PackedInt32Array(13, 14, 9, 12), PackedInt32Array(11, 15, 16, 12), PackedInt32Array(12, 17, 18, 13), PackedInt32Array(16, 19, 0, 12), PackedInt32Array(20, 12, 0, 2), PackedInt32Array(20, 2, 3, 5), PackedInt32Array(20, 5, 21, 22), PackedInt32Array(23, 24, 25, 20), PackedInt32Array(26, 27, 28, 29), PackedInt32Array(30, 31, 32, 33), PackedInt32Array(34, 35, 36), PackedInt32Array(36, 37, 38, 39), PackedInt32Array(38, 40, 41, 39), PackedInt32Array(41, 42, 43, 39), PackedInt32Array(36, 39, 33, 34), PackedInt32Array(44, 34, 33, 32), PackedInt32Array(22, 45, 46, 20), PackedInt32Array(46, 47, 23, 20), PackedInt32Array(8, 48, 30), PackedInt32Array(6, 8, 30, 33), PackedInt32Array(6, 33, 20, 26), PackedInt32Array(26, 29, 6), PackedInt32Array(20, 25, 26), PackedInt32Array(49, 50, 51, 52), PackedInt32Array(53, 54, 55, 56), PackedInt32Array(57, 58, 59, 60), PackedInt32Array(61, 62, 60, 52, 51), PackedInt32Array(56, 55, 63, 64, 65), PackedInt32Array(66, 67, 68), PackedInt32Array(69, 70, 71, 72), PackedInt32Array(73, 74, 75, 76, 77, 72), PackedInt32Array(76, 78, 79, 80, 77), PackedInt32Array(65, 81, 82, 56), PackedInt32Array(56, 83, 52, 53), PackedInt32Array(64, 84, 85, 66), PackedInt32Array(68, 86, 69), PackedInt32Array(72, 71, 87, 88, 73), PackedInt32Array(72, 89, 65, 64, 66, 68, 69), PackedInt32Array(52, 60, 59, 53)])
 outlines = Array[PackedVector2Array]([PackedVector2Array(16, 11, 624, 11, 625, 345, 625, 345, 18, 346)])
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_kmf07"]
@@ -387,14 +387,21 @@ texture = ExtResource("4_gkns5")
 3:3/0 = 0
 4:3/0 = 0
 6:3/0 = 0
+6:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 7:3/0 = 0
+7:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 8:3/0 = 0
+8:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 9:3/0 = 0
+9:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 10:3/0 = 0
+10:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 11:3/0 = 0
+11:3/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 6:4/0 = 0
 8:4/size_in_atlas = Vector2i(1, 2)
 8:4/0 = 0
+8:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-7.5540667, -16.547003, 7.913784, -15.647709, 8.093643, 16.187284, -8.093643, 16.00743)
 9:4/0 = 0
 10:4/0 = 0
 11:4/0 = 0
@@ -405,6 +412,7 @@ texture = ExtResource("4_gkns5")
 4:5/size_in_atlas = Vector2i(2, 2)
 4:5/0 = 0
 6:5/0 = 0
+6:5/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 9:5/0 = 0
 10:5/0 = 0
 11:5/0 = 0
@@ -422,6 +430,7 @@ texture = ExtResource("4_gkns5")
 7:7/0 = 0
 7:4/size_in_atlas = Vector2i(1, 2)
 7:4/0 = 0
+7:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8.093643, 16.187284, -8.093643, 16.00743)
 0:3/size_in_atlas = Vector2i(1, 2)
 0:3/0 = 0
 0:0/size_in_atlas = Vector2i(3, 3)
@@ -701,6 +710,7 @@ texture = ExtResource("5_5ot0j")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_7t3ym"]
+physics_layer_0/collision_layer = 1
 sources/0 = SubResource("TileSetAtlasSource_5ot0j")
 sources/1 = SubResource("TileSetAtlasSource_rfiid")
 sources/2 = SubResource("TileSetAtlasSource_kpm58")
@@ -721,6 +731,7 @@ anim_speed_max = 16.0
 anim_offset_max = 1.0
 
 [node name="IceMapNavegation" type="NavigationRegion2D" unique_id=1729185821]
+position = Vector2(41, 4)
 navigation_polygon = SubResource("NavigationPolygon_32bpo")
 script = ExtResource("1_5ot0j")
 
