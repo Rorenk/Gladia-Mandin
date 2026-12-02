@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://yf3tu6yglgwq"]
+
+[ext_resource type="Texture2D" uid="uid://dcwwyar8s8aqi" path="res://assets/sprites/card_sprites/card_sprites_mandinhos/chapinhofum_sprite_1.png" id="1_0skxt"]
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_ephss"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_dhh6h"]
+
+[resource]
+script = ExtResource("1_ephss")
+card_art = ExtResource("1_0skxt")
+card_frame = ExtResource("2_dhh6h")
+card_name = "CHAPINHOFUM"
+card_description = "UM MANDINHO COM ATAQUES A CURTA DISTANCIA"
+card_rarity = 1
+card_price = 40
+card_type = "mandinho"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"
