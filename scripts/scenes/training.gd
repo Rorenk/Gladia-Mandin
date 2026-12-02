@@ -26,6 +26,9 @@ var label_dias: Label
 func _ready() -> void:
 	criatura._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
 	criatura.set_physics_process(false)
+	
+	if criatura.life_bar != null:
+		criatura.life_bar.visible = false
 
 	_ajustar_camera()
 	get_viewport().size_changed.connect(_ajustar_camera)
