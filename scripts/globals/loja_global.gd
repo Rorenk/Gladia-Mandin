@@ -30,18 +30,27 @@ func foi_comprada(card: CardResource) -> bool:
 	return card in cartas_compradas
 
 
+## true se comprar esta carta exige descartar um mandinho antes
+## (é um mandinho e o jogador já tem o máximo).
+func exige_descarte(card: CardResource) -> bool:
+	return card != null and card.card_type == "mandinho" and GameState.mandinhos_cheio()
+
+
 ## Tenta comprar a carta. Retorna true se a compra foi feita.
-func comprar(card: CardResource) -> bool:
+## indice_descarte: mandinho a descartar quando exige_descarte(card) for true.
+func comprar(card: CardResource, indice_descarte: int = -1) -> bool:
 	if card == null or foi_comprada(card) or GameState.dinheiro < card.card_price:
 		return false
-	# Mobília: converte antes de cobrar, para não gastar dinheiro se não houver móvel.
+	# Mobília e mandinho: converte/entrega antes de cobrar, para não gastar
+	# dinheiro se a carta não tiver recurso correspondente ou faltar escolher o descarte.
 	if card.card_type == "mobilia" and not GameState.adicionar_mobilia(card):
+		return false
+	if card.card_type == "mandinho" and not GameState.adicionar_mandinho(card, indice_descarte):
 		return false
 	GameState.dinheiro -= card.card_price
 	cartas_compradas.append(card)
 	if card.card_type == "item":
 		GameState.adicionar_item(card)
-	# TODO: mandinhos quando o inventário deles existir no GameState.
 	return true
 
 

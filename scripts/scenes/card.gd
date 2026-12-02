@@ -67,9 +67,37 @@ func _ready() -> void:
 	card_button.pressed.connect(_on_card_button_pressed)
 	
 
+var _dialogo: DescarteMandinhoUI = null
+
 func _on_card_button_pressed() -> void:
+	if LojaGlobal.foi_comprada(card_stats):
+		return
+	# Mandinho com o limite atingido: o jogador escolhe quem descartar (ou cancela).
+	if LojaGlobal.exige_descarte(card_stats):
+		if GameState.dinheiro >= card_stats.card_price:
+			_abrir_dialogo_descarte()
+		return
 	if LojaGlobal.comprar(card_stats):
 		_marcar_vendido()
+
+func _abrir_dialogo_descarte() -> void:
+	if _dialogo != null:
+		return
+	_dialogo = DescarteMandinhoUI.new()
+	add_child(_dialogo)
+	_dialogo.abrir(card_stats)
+	_dialogo.escolhido.connect(_ao_escolher_descarte)
+	_dialogo.cancelado.connect(_fechar_dialogo)
+
+func _ao_escolher_descarte(indice: int) -> void:
+	_fechar_dialogo()
+	if LojaGlobal.comprar(card_stats, indice):
+		_marcar_vendido()
+
+func _fechar_dialogo() -> void:
+	if _dialogo != null:
+		_dialogo.queue_free()
+		_dialogo = null
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

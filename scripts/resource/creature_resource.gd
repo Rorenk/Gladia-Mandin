@@ -24,6 +24,22 @@ var creature_current_hp: int
 
 
 
+## Primeiro frame da animação de idle (ou da primeira animação), para ícones de UI.
+func get_icone() -> Texture2D:
+	if creature_sprite_sheet == null:
+		return null
+	var nomes := creature_sprite_sheet.get_animation_names()
+	if nomes.is_empty():
+		return null
+	var anim: StringName = &"idle" if creature_sprite_sheet.has_animation(&"idle") else StringName(nomes[0])
+	if creature_sprite_sheet.get_frame_count(anim) == 0:
+		return null
+	return creature_sprite_sheet.get_frame_texture(anim, 0)
+
+## Resumo em texto dos status, para tooltips e HUDs.
+func get_resumo() -> String:
+	return "%s\nHP %d  ATQ %d  DEF %d  VEL %d" % [creature_name, creature_max_hp, creature_attack, creature_defense, creature_speed]
+
 func inicializar() -> void:
 	creature_current_hp = creature_max_hp
 

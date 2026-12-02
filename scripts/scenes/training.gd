@@ -16,6 +16,8 @@ const CENA_BATALHA := "res://scenes/battle.tscn"
 @onready var inventario: InventarioUI = $UI/PanelInventory
 @onready var botao_inventario_itens: BaseButton = $UI/Barra/BotaoInventarioItens
 @onready var inventario_itens: InventarioItensUI = $UI/PanelInventoryItens
+@onready var botao_inventario_mandinhos: BaseButton = $UI/Barra/BotaoInventarioMandinhos
+@onready var inventario_mandinhos: InventarioMandinhosUI = $UI/PanelInventoryMandinhos
 
 var painel_treino: TrainingPanel
 var preso_no_slot: SlotMobilia = null
@@ -40,6 +42,8 @@ func _ready() -> void:
 	inventario.hide()
 	botao_inventario_itens.pressed.connect(_alternar_inventario_itens)
 	inventario_itens.hide()
+	botao_inventario_mandinhos.pressed.connect(_alternar_inventario_mandinhos)
+	inventario_mandinhos.hide()
 	inventario.arrasto_iniciado.connect(_ao_iniciar_arrasto_mobilia)
 	inventario.arrasto_terminado.connect(_ao_soltar_mobilia)
 	inventario.visibility_changed.connect(_atualizar_guias)
@@ -64,16 +68,32 @@ func _abrir_loja() -> void:
 
 func _alternar_inventario_itens() -> void:
 	inventario_itens.visible = not inventario_itens.visible
-	if inventario_itens.visible and inventario.visible:
-		_alternar_inventario()
+	if inventario_itens.visible:
+		_fechar_outros_paineis(inventario_itens)
+
+func _alternar_inventario_mandinhos() -> void:
+	inventario_mandinhos.visible = not inventario_mandinhos.visible
+	if inventario_mandinhos.visible:
+		_fechar_outros_paineis(inventario_mandinhos)
 
 func _alternar_inventario() -> void:
 	inventario.visible = not inventario.visible
 	if inventario.visible:
-		inventario_itens.hide()
-	if not inventario.visible:
+		_fechar_outros_paineis(inventario)
+	else:
 		for slot in _slots():
 			slot.limpar_destaque()
+
+# Só um painel de inventário fica aberto por vez (todos aparecem no mesmo lugar).
+func _fechar_outros_paineis(manter: Control) -> void:
+	if manter != inventario and inventario.visible:
+		inventario.hide()
+		for slot in _slots():
+			slot.limpar_destaque()
+	if manter != inventario_itens:
+		inventario_itens.hide()
+	if manter != inventario_mandinhos:
+		inventario_mandinhos.hide()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if preso_no_slot != null:

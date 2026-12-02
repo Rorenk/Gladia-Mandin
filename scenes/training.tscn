@@ -8,8 +8,10 @@
 [ext_resource type="Texture2D" uid="uid://bjch8h84ceq2l" path="res://assets/icons/inventoryIcon.png" id="6_c5wwr"]
 [ext_resource type="Texture2D" uid="uid://bcjlywupk2c1n" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_velocidade.png" id="7_4cjul"]
 [ext_resource type="Script" uid="uid://bmwj0nu6u3hcp" path="res://scripts/scenes/inventario_ui.gd" id="7_c5wwr"]
+[ext_resource type="Texture2D" uid="uid://2ldty5o8g0d0" path="res://assets/sprites/card_sprites/card_sprites_mandinhos/querubim_sprite_1.png" id="8_ndv2e"]
 [ext_resource type="Script" uid="uid://bvme4ek8e5sqs" path="res://scripts/scenes/slot_mobilia.gd" id="8_nvloa"]
 [ext_resource type="Script" uid="uid://dix2w1fyf14en" path="res://scripts/scenes/inventario_itens_ui.gd" id="9_c03ob"]
+[ext_resource type="Script" uid="uid://cs8ipgxpdoftc" path="res://scripts/scenes/inventario_mandinhos_ui.gd" id="11_8ihin"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4mnnu"]
 size = Vector2(17.75, 397)
@@ -113,6 +115,13 @@ texture_normal = ExtResource("7_4cjul")
 ignore_texture_size = true
 stretch_mode = 5
 
+[node name="BotaoInventarioMandinhos" type="TextureButton" parent="UI/Barra" unique_id=100832018]
+custom_minimum_size = Vector2(28, 58)
+layout_mode = 2
+texture_normal = ExtResource("8_ndv2e")
+ignore_texture_size = true
+stretch_mode = 5
+
 [node name="PanelInventory" type="PanelContainer" parent="UI" unique_id=1377560658]
 offset_left = 234.0
 offset_top = 28.0
@@ -126,6 +135,13 @@ offset_top = 28.0
 offset_right = 234.0
 offset_bottom = 28.0
 script = ExtResource("9_c03ob")
+
+[node name="PanelInventoryMandinhos" type="PanelContainer" parent="UI" unique_id=717689073]
+offset_left = 234.0
+offset_top = 28.0
+offset_right = 234.0
+offset_bottom = 28.0
+script = ExtResource("11_8ihin")
 
 [node name="SlotMobilia" type="Node2D" parent="." unique_id=50838019]
 position = Vector2(502, 111)
