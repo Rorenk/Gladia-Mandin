@@ -22,8 +22,44 @@ var creature_escolhida: CreatureResource = null
 var treinamento: bool = false
 var mapa_escolhido: String = ""
 var inventario: Array[mobiliaRS] = []
+var inventario_itens: Array[CardResource] = []
 var mobilias_colocadas: Dictionary = {}	
-var dinheiro: int = 0
+var dinheiro: int = 100
+
+
+func adicionar_item(card: CardResource) -> void:
+	inventario_itens.append(card)
+
+const PASTA_MOBILIAS := "res://resources/furnitune/"
+
+## Converte uma carta de mobília no mobiliaRS correspondente, pelo NOME.
+## O card_name da carta deve ser igual ao campo "nome" do móvel
+## (ex.: carta "Frangalhos" -> halterLVL1.tres, cujo nome é "Frangalhos").
+## A comparação ignora maiúsculas/minúsculas e espaços nas pontas.
+## Retorna null se nenhum móvel tiver esse nome.
+func mobilia_da_carta(card: CardResource) -> mobiliaRS:
+	if card == null:
+		return null
+	var nome_carta := card.card_name.strip_edges().to_lower()
+	if nome_carta == "":
+		return null
+	for arquivo in DirAccess.get_files_at(PASTA_MOBILIAS):
+		if not arquivo.ends_with(".tres"):
+			continue
+		var m := load(PASTA_MOBILIAS + arquivo) as mobiliaRS
+		if m != null and m.nome.strip_edges().to_lower() == nome_carta:
+			return m
+	return null
+
+## Converte a carta em mobiliaRS e coloca no inventário de mobílias.
+## Retorna false (sem alterar nada) se a carta não tiver móvel correspondente.
+func adicionar_mobilia(card: CardResource) -> bool:
+	var m := mobilia_da_carta(card)
+	if m == null:
+		push_error("Nenhum mobiliaRS encontrado para a carta '%s'." % (card.card_name if card else "null"))
+		return false
+	inventario.append(m)
+	return true
 
 const QUALIDADES := [
 	{"nome": "ruim", "bonus": 0.10},
@@ -38,6 +74,7 @@ const STAT_POR_ATRIBUTO := {
 }
 
 func _ready() -> void:
+	'''
 	if inventario.is_empty() and mobilias_colocadas.is_empty():
 		inventario.append(SOFA)
 		inventario.append(ABAJUR1)
@@ -51,6 +88,7 @@ func _ready() -> void:
 		inventario.append(MESA2)
 		inventario.append(HALTER1)
 		inventario.append(HALTER2)
+		'''
 
 func adicionar_dinheiro(recompensa_dinheiro: int):
 	dinheiro += recompensa_dinheiro

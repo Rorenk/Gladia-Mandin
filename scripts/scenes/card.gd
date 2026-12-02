@@ -8,6 +8,7 @@ func _card_init(card_stats: CardResource = null) -> void:
 
 var card_frame: TextureRect = TextureRect.new()
 var card_art: TextureRect = TextureRect.new()	
+var card_vendido: TextureRect = TextureRect.new()
 
 var card_title: Label = Label.new()
 var card_description: RichTextLabel = RichTextLabel.new()
@@ -22,10 +23,13 @@ func create_visuals() -> void:
 	add_child(card_frame)
 	add_child(card_art)
 	
-	card_frame.size = Vector2(288, 128)
+	card_frame.size = Vector2(288, 148)
 	
-	card_art.position = Vector2(14, 12)
+	card_art.position = Vector2(16, 17)
+	card_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card_art.custom_minimum_size = Vector2(32, 32)
 	card_art.size = Vector2(32, 32)
+	card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	
 	card_title.text = card_stats.card_name
 	card_description.text = card_stats.card_description
@@ -33,13 +37,15 @@ func create_visuals() -> void:
 	add_child(card_title)
 	add_child(card_description)
 	
-	card_title.position = Vector2(54, 12)
+	card_title.position = Vector2(54, 13)
 	card_title.size = Vector2(32, 32)
 	
-	card_description.position = Vector2(150, 12)
+	card_description.position = Vector2(20, 57)
 	card_description.size = Vector2(128, 128)
+	card_description.offset_bottom = 136
+	card_description.offset_right = 278
 	
-	card_price.text = str(card_stats.card_price)
+	card_price.text = "$: " + str(card_stats.card_price)
 	
 	add_child(card_price)
 	
@@ -48,15 +54,33 @@ func create_visuals() -> void:
 	
 	add_child(card_button)
 	
-	card_button.size = Vector2(256, 96)
+	card_button.size = Vector2(288, 140)
 	card_button.flat = true
 	card_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	
+	if LojaGlobal.foi_comprada(card_stats):
+		_marcar_vendido()
+		
+		
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	create_visuals()
+	card_button.pressed.connect(_on_card_button_pressed)
 	
+
+func _on_card_button_pressed() -> void:
+	if LojaGlobal.comprar(card_stats):
+		_marcar_vendido()
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+
+func _marcar_vendido() -> void:
+	card_vendido.texture = preload("res://assets/sprites/card_sprites/vendido_card.png")
+	card_vendido.size = card_frame.size
+	if card_vendido.get_parent() == null:
+		add_child(card_vendido)
+	card_button.disabled = true
+	
+	

@@ -1,6 +1,6 @@
 extends Node2D
 
-const CENA_LOJA := "res://scenes/loja_scenes/loja_mobilia.tscn"
+const CENA_LOJA := "res://scenes/loja_scenes/loja_mandinhos.tscn"
 
 @export var quarto := Rect2(0, 0, 640, 360)
 @export var escala_longe := 2.0
@@ -14,6 +14,8 @@ const CENA_LOJA := "res://scenes/loja_scenes/loja_mobilia.tscn"
 @onready var botao_loja: BaseButton = $UI/Barra/BotaoLoja
 @onready var botao_inventario: BaseButton = $UI/Barra/BotaoInventario
 @onready var inventario: InventarioUI = $UI/PanelInventory
+@onready var botao_inventario_itens: BaseButton = $UI/Barra/BotaoInventarioItens
+@onready var inventario_itens: InventarioItensUI = $UI/PanelInventoryItens
 var painel_treino: TrainingPanel
 var preso_no_slot: SlotMobilia = null
 var tempo_animacao := 0.0
@@ -24,6 +26,9 @@ var label_dias: Label
 func _ready() -> void:
 	criatura._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
 	criatura.set_physics_process(false)
+	
+	if criatura.life_bar != null:
+		criatura.life_bar.visible = false
 
 	_ajustar_camera()
 	get_viewport().size_changed.connect(_ajustar_camera)
@@ -31,6 +36,8 @@ func _ready() -> void:
 	botao_loja.pressed.connect(_abrir_loja)
 	botao_inventario.pressed.connect(_alternar_inventario)
 	inventario.hide()
+	botao_inventario_itens.pressed.connect(_alternar_inventario_itens)
+	inventario_itens.hide()
 	inventario.arrasto_iniciado.connect(_ao_iniciar_arrasto_mobilia)
 	inventario.arrasto_terminado.connect(_ao_soltar_mobilia)
 	inventario.visibility_changed.connect(_atualizar_guias)
@@ -50,8 +57,15 @@ func _ajustar_camera() -> void:
 func _abrir_loja() -> void:
 	get_tree().change_scene_to_file(CENA_LOJA)
 
+func _alternar_inventario_itens() -> void:
+	inventario_itens.visible = not inventario_itens.visible
+	if inventario_itens.visible and inventario.visible:
+		_alternar_inventario()   # fecha o inventário de mobília
+
 func _alternar_inventario() -> void:
 	inventario.visible = not inventario.visible
+	if inventario.visible:
+		inventario_itens.hide()
 	if not inventario.visible:
 		for slot in _slots():
 			slot.limpar_destaque()

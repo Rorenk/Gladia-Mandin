@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dlsadqy018w17" path="res://assets/sprites/creatures/anjotruemon.png" id="2_7apss"]
 [ext_resource type="Texture2D" uid="uid://cmna0v0iyg68k" path="res://assets/sprites/hud/gladia_mandim_logo.png" id="2_ieibq"]
 [ext_resource type="Texture2D" uid="uid://c8mso3l8u2xex" path="res://assets/sprites/creatures/fumiga.png" id="3_ieibq"]
-[ext_resource type="Texture2D" uid="uid://cy5p3hbrf56j3" path="res://assets/sprites/creatures/fumiga_estagio_2.png" id="4_c3i80"]
+[ext_resource type="Texture2D" uid="uid://bogadmyqoiwbj" path="res://assets/sprites/card_sprites/card_sprites_mandinhos/cebolita_sprite_1.png" id="5_7apss"]
 [ext_resource type="Texture2D" uid="uid://d3hvmb7tyhh4d" path="res://assets/sprites/creatures/anjoformaum.png" id="5_m0qm0"]
 
 [node name="BoingDrop" type="Node2D" unique_id=182300608]
@@ -35,7 +35,7 @@ region_rect = Rect2(0, 0, 32, 32)
 [node name="Cebolita" type="Sprite2D" parent="." unique_id=1202012999]
 position = Vector2(384, 360)
 scale = Vector2(3, 3)
-texture = ExtResource("4_c3i80")
+texture = ExtResource("5_7apss")
 offset = Vector2(0, -16)
 region_enabled = true
 region_rect = Rect2(0, 0, 32, 32)

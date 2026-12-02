@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://cfvlrht85dtbx"]
+
+[ext_resource type="Texture2D" uid="uid://bpayqlfh5408n" path="res://assets/sprites/furniture/halterLVL2.png" id="1_4ljnl"]
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_482ie"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_5omye"]
+
+[resource]
+script = ExtResource("1_482ie")
+card_art = ExtResource("1_4ljnl")
+card_frame = ExtResource("2_5omye")
+card_name = "Bifalhos"
+card_description = "Aumenta moderadamente o ataque de um mandinho"
+card_rarity = 2
+card_price = 100
+card_type = "mobilia"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

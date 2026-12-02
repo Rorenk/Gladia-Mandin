@@ -12,4 +12,5 @@ card_name = "POCAO DE VELOCIDADE"
 card_description = "UM ITEM QUE AUMENTA A VELOCIDADE DE MOVIMENTO DO SEU MANDINHO EM 10%"
 card_rarity = 1
 card_price = 20
+card_type = "item"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

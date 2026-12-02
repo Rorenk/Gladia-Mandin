@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://6hhuxvn41hdj"]
+
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_0to8v"]
+[ext_resource type="Texture2D" uid="uid://c1do8pmmf6qe7" path="res://assets/sprites/furniture/mesaLVL1.png" id="1_jy8dy"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_e5i0a"]
+
+[resource]
+script = ExtResource("1_0to8v")
+card_art = ExtResource("1_jy8dy")
+card_frame = ExtResource("2_e5i0a")
+card_name = "Mesa de Mangue"
+card_description = "Aumenta levemente a defesa de um mandinho"
+card_rarity = 1
+card_price = 40
+card_type = "mobilia"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

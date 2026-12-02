@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://bdrqmaqgduw2p"]
+
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_8fyjw"]
+[ext_resource type="Texture2D" uid="uid://blojgi1buqbnx" path="res://assets/sprites/furniture/plantaLVL2.png" id="1_oxkf4"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_j0ftl"]
+
+[resource]
+script = ExtResource("1_8fyjw")
+card_art = ExtResource("1_oxkf4")
+card_frame = ExtResource("2_j0ftl")
+card_name = "Samambaia"
+card_description = "Aumenta moderadamente ataque especial de um mandinho"
+card_rarity = 2
+card_price = 100
+card_type = "mobilia"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

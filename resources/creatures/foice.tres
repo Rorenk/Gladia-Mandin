@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://cebje1tutpihu"]
+
+[ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_esk5k"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_l2vdw"]
+[ext_resource type="Texture2D" uid="uid://y7p436a0o6b0" path="res://assets/sprites/creatures/foice.png" id="2_8j2tb"]
+[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_qcdal"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g5sab"]
+atlas = ExtResource("2_8j2tb")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tfuai"]
+atlas = ExtResource("2_8j2tb")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_46ico"]
+atlas = ExtResource("2_8j2tb")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_24ui1"]
+atlas = ExtResource("2_8j2tb")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g5108"]
+atlas = ExtResource("2_8j2tb")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_tfrdt"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g5sab")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tfuai")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_46ico")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_24ui1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g5108")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("1_l2vdw")
+basic_attack = ExtResource("1_esk5k")
+special_skill = ExtResource("4_qcdal")
+creature_sprite_sheet = SubResource("SpriteFrames_tfrdt")
+creature_name = "Foice"
+creature_max_hp = 300
+creature_attack = 60
+creature_defense = 40
+creature_special_attack = 60
+creature_special_defense = 40
+creature_speed = 80
+creature_luck = 70
+creature_form = 2
+metadata/_custom_type_script = "uid://cq26uefm0qhsr"
