@@ -17,11 +17,11 @@ polygons = Array[PackedInt32Array]([PackedInt32Array(0, 1, 2), PackedInt32Array(
 outlines = Array[PackedVector2Array]([PackedVector2Array(14, 22, 24, 343, 598, 340, 615, 30)])
 parsed_geometry_type = 1
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wpruk"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fuemi"]
 texture = ExtResource("1_pc6xd")
 0:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_l76be"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6frx6"]
 texture = ExtResource("2_ikval")
 0:0/0 = 0
 1:0/0 = 0
@@ -60,7 +60,7 @@ texture = ExtResource("2_ikval")
 8:3/0 = 0
 9:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_renaj"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vgj0v"]
 texture = ExtResource("3_kim1x")
 0:0/0 = 0
 1:0/0 = 0
@@ -312,11 +312,11 @@ texture = ExtResource("3_kim1x")
 10:10/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_3mrlx"]
-sources/2 = SubResource("TileSetAtlasSource_renaj")
-sources/12 = SubResource("TileSetAtlasSource_wpruk")
-sources/13 = SubResource("TileSetAtlasSource_l76be")
+sources/2 = SubResource("TileSetAtlasSource_vgj0v")
+sources/12 = SubResource("TileSetAtlasSource_fuemi")
+sources/13 = SubResource("TileSetAtlasSource_6frx6")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_io0c1"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3njit"]
 texture = ExtResource("3_kim1x")
 0:0/0 = 0
 1:0/0 = 0
@@ -558,7 +558,7 @@ texture = ExtResource("3_kim1x")
 8:24/0 = 0
 9:24/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vy1e0"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_sroc6"]
 texture = ExtResource("4_fuemi")
 0:0/0 = 0
 1:0/0 = 0
@@ -570,7 +570,7 @@ texture = ExtResource("4_fuemi")
 1:2/0 = 0
 2:2/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4xnj2"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wpruk"]
 texture = ExtResource("2_ikval")
 0:0/0 = 0
 1:0/0 = 0
@@ -609,7 +609,7 @@ texture = ExtResource("2_ikval")
 8:3/0 = 0
 9:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dydyr"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_l76be"]
 texture = ExtResource("5_6frx6")
 0:0/0 = 0
 1:0/0 = 0
@@ -626,7 +626,7 @@ texture = ExtResource("5_6frx6")
 2:3/0 = 0
 3:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0l787"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_renaj"]
 texture = ExtResource("6_vgj0v")
 1:0/0 = 0
 3:0/0 = 0
@@ -669,19 +669,19 @@ texture = ExtResource("6_vgj0v")
 4:6/0 = 0
 5:6/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iru6b"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3mrlx"]
 texture = ExtResource("1_pc6xd")
 0:0/0 = 0
 
 [sub_resource type="TileSet" id="TileSet_5u07u"]
-sources/0 = SubResource("TileSetAtlasSource_io0c1")
-sources/1 = SubResource("TileSetAtlasSource_vy1e0")
-sources/2 = SubResource("TileSetAtlasSource_4xnj2")
-sources/3 = SubResource("TileSetAtlasSource_dydyr")
-sources/4 = SubResource("TileSetAtlasSource_0l787")
-sources/5 = SubResource("TileSetAtlasSource_iru6b")
+sources/0 = SubResource("TileSetAtlasSource_3njit")
+sources/1 = SubResource("TileSetAtlasSource_sroc6")
+sources/2 = SubResource("TileSetAtlasSource_wpruk")
+sources/3 = SubResource("TileSetAtlasSource_l76be")
+sources/4 = SubResource("TileSetAtlasSource_renaj")
+sources/5 = SubResource("TileSetAtlasSource_3mrlx")
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cj4br"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_io0c1"]
 texture = ExtResource("2_ikval")
 0:0/0 = 0
 1:0/0 = 0
@@ -733,7 +733,7 @@ texture = ExtResource("2_ikval")
 8:3/0 = 0
 9:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6frx6"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vy1e0"]
 texture = ExtResource("8_fuemi")
 1:1/0 = 0
 2:1/0 = 0
@@ -869,7 +869,7 @@ texture = ExtResource("8_fuemi")
 9:9/0 = 0
 10:9/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6q180"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4xnj2"]
 texture = ExtResource("5_6frx6")
 0:0/0 = 0
 1:0/0 = 0
@@ -886,7 +886,7 @@ texture = ExtResource("5_6frx6")
 2:3/0 = 0
 3:3/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_j1ovh"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dydyr"]
 texture = ExtResource("7_3njit")
 0:0/0 = 0
 1:0/0 = 0
@@ -932,7 +932,7 @@ texture = ExtResource("7_3njit")
 7:4/0 = 0
 8:4/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_c4n5l"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0l787"]
 texture = ExtResource("3_kim1x")
 0:0/0 = 0
 1:0/0 = 0
@@ -1174,7 +1174,7 @@ texture = ExtResource("3_kim1x")
 8:24/0 = 0
 9:24/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bo48j"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iru6b"]
 texture = ExtResource("6_vgj0v")
 1:0/0 = 0
 3:0/0 = 0
@@ -1217,11 +1217,11 @@ texture = ExtResource("6_vgj0v")
 4:6/0 = 0
 5:6/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3sppu"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5u07u"]
 texture = ExtResource("1_pc6xd")
 0:0/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qmou1"]
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cj4br"]
 texture = ExtResource("4_fuemi")
 0:0/0 = 0
 1:0/0 = 0
@@ -1235,14 +1235,14 @@ texture = ExtResource("4_fuemi")
 
 [sub_resource type="TileSet" id="TileSet_5rmcg"]
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_cj4br")
-sources/3 = SubResource("TileSetAtlasSource_6q180")
-sources/5 = SubResource("TileSetAtlasSource_j1ovh")
-sources/6 = SubResource("TileSetAtlasSource_c4n5l")
-sources/7 = SubResource("TileSetAtlasSource_bo48j")
-sources/8 = SubResource("TileSetAtlasSource_3sppu")
-sources/9 = SubResource("TileSetAtlasSource_qmou1")
-sources/1 = SubResource("TileSetAtlasSource_6frx6")
+sources/0 = SubResource("TileSetAtlasSource_io0c1")
+sources/3 = SubResource("TileSetAtlasSource_4xnj2")
+sources/5 = SubResource("TileSetAtlasSource_dydyr")
+sources/6 = SubResource("TileSetAtlasSource_0l787")
+sources/7 = SubResource("TileSetAtlasSource_iru6b")
+sources/8 = SubResource("TileSetAtlasSource_5u07u")
+sources/9 = SubResource("TileSetAtlasSource_cj4br")
+sources/1 = SubResource("TileSetAtlasSource_vy1e0")
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_32bpo"]
 particles_animation = true
@@ -1254,7 +1254,7 @@ particles_anim_loop = false
 offsets = PackedFloat32Array(0, 0.15, 0.85, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_folhas"]
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_6q180"]
 gradient = SubResource("Gradient_folhas")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fuemi"]
@@ -1271,7 +1271,7 @@ angular_velocity_max = 120.0
 gravity = Vector3(18, 12, 0)
 scale_min = 0.6
 scale_max = 1.2
-color_ramp = SubResource("GradientTexture1D_folhas")
+color_ramp = SubResource("GradientTexture1D_6q180")
 anim_offset_max = 1.0
 turbulence_enabled = true
 turbulence_noise_strength = 3.0

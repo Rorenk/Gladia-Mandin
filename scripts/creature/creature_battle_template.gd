@@ -22,6 +22,32 @@ signal creature_defeated(criatura: CreatureBattleTemplate)
 @export var fuga_troca_min := 0.6     # tempo mínimo até escolher outro destino
 @export var fuga_troca_max := 1.4
 
+
+# ---- animação por estados ----
+enum EstadoAnim { IDLE, VICTORY, ATTACK, DAMAGE, DEFEAT }
+
+# Ordem dos frames no sprite sheet (ajuste aqui se a sua for diferente)
+const FRAME_IDLE := 0
+const FRAME_HAPPY := 1
+const FRAME_DAMAGE := 2
+const FRAME_DEFEAT := 3
+const FRAME_ATTACK := 4
+
+const TEMPO_POS_DANO := 0.5
+const TEMPO_POS_ATAQUE := 0.2
+const INTERVALO_VITORIA := 0.35
+
+
+var estado_anim: EstadoAnim = EstadoAnim.IDLE
+var _anim_derrotado := false
+var _anim_vitorioso := false
+var _anim_casting := false
+var _anim_dano_timer := 0.0
+var _anim_ataque_timer := 0.0
+var _anim_vitoria_tempo := 0.0
+var _hp_anterior := 0
+# --------------------------------
+
 var _fuga_timer := 0.0
 var _fuga_destino := Vector2.ZERO
 var _fugindo_antes := false
@@ -43,9 +69,12 @@ func _carregar_creature_data(dados: CreatureResource) -> void:
 	creature_dados = dados
 	creature_dados.inicializar()
 	creature_dados.hp_changed.connect(update_life_bar)
+	creature_dados.hp_changed.connect(_anim_on_hp_changed)
 	creature_dados.defeated.connect(_on_defeated)
 	attack_manager.inicializar(creature_dados.special_skill, creature_dados.basic_attack)
 	sprite.sprite_frames = dados.creature_sprite_sheet
+	sprite.stop()
+	_hp_anterior = creature_dados.creature_current_hp
 	print("Criatura carregada: ", creature_dados.creature_name)
 	update_life_bar()
 
@@ -55,6 +84,7 @@ func update_life_bar() -> void:
 		life_bar.value = creature_dados.creature_current_hp
 
 func _on_defeated() -> void:
+	_anim_derrotado = true
 	creature_defeated.emit(self)
 
 func _ready() -> void:
@@ -63,12 +93,10 @@ func _ready() -> void:
 	_sortear_nova_direcao()
 
 func _on_creature_battle_template_area_2d_mouse_entered() -> void:
-	sprite.frame = 1
 	pode_andar = false
 
 
 func _on_creature_battle_template_area_2d_mouse_exited() -> void:
-	sprite.frame = 0
 	pode_andar = true
 
 
@@ -92,6 +120,7 @@ func apply_knockback(force: Vector2, duration: float) -> void:
 
 func _process(delta: float) -> void:
 	_atualizar_pulinho(delta)
+	_atualizar_animacao(delta)
 
 func _physics_process(delta: float) -> void:
 	if is_in_knockback: return
@@ -187,3 +216,70 @@ func _atualizar_pulinho(delta: float) -> void:
 		var t := 1.0 - exp(-12.0 * delta)
 		sprite.position = sprite.position.lerp(_sprite_pos_base, t)
 		sprite.scale = sprite.scale.lerp(_sprite_scale_base, t)
+
+
+# ===================== ANIMAÇÃO POR ESTADOS =====================
+
+# Ganchos chamados de fora (AttackManager e battle.gd)
+func anim_ataque() -> void:
+	_anim_ataque_timer = TEMPO_POS_ATAQUE
+
+func anim_cast_inicio() -> void:
+	_anim_casting = true
+
+func anim_cast_fim() -> void:
+	_anim_casting = false
+	_anim_ataque_timer = TEMPO_POS_ATAQUE
+
+func anim_cast_cancelar() -> void:
+	_anim_casting = false
+
+func anim_vitoria() -> void:
+	_anim_vitorioso = true
+	_anim_vitoria_tempo = 0.0
+
+func _anim_on_hp_changed() -> void:
+	var hp := creature_dados.creature_current_hp
+	if hp < _hp_anterior:   # só dano; cura não dispara a animação
+		_anim_dano_timer = TEMPO_POS_DANO
+	_hp_anterior = hp
+
+func _atualizar_animacao(delta: float) -> void:
+	# Damage: durante o knockback o timer fica cheio; ao acabar, corre 0,5 s
+	if is_in_knockback:
+		_anim_dano_timer = TEMPO_POS_DANO
+	else:
+		_anim_dano_timer = maxf(0.0, _anim_dano_timer - delta)
+
+	# Attack: enquanto o Cast durar, o timer não corre
+	if not _anim_casting:
+		_anim_ataque_timer = maxf(0.0, _anim_ataque_timer - delta)
+
+	estado_anim = _calcular_estado_anim()
+	if estado_anim == EstadoAnim.VICTORY:
+		_anim_vitoria_tempo += delta
+
+	var frame := FRAME_IDLE
+	match estado_anim:
+		EstadoAnim.DEFEAT:
+			frame = FRAME_DEFEAT
+		EstadoAnim.DAMAGE:
+			frame = FRAME_DAMAGE
+		EstadoAnim.ATTACK:
+			frame = FRAME_ATTACK
+		EstadoAnim.VICTORY:
+			var par := int(_anim_vitoria_tempo / INTERVALO_VITORIA) % 2 == 0
+			frame = FRAME_HAPPY if par else FRAME_IDLE
+	if sprite.frame != frame:
+		sprite.frame = frame
+
+func _calcular_estado_anim() -> EstadoAnim:
+	if _anim_derrotado:
+		return EstadoAnim.DEFEAT
+	if _anim_dano_timer > 0.0:
+		return EstadoAnim.DAMAGE
+	if _anim_casting or _anim_ataque_timer > 0.0:
+		return EstadoAnim.ATTACK
+	if _anim_vitorioso:
+		return EstadoAnim.VICTORY
+	return EstadoAnim.IDLE
