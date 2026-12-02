@@ -12,8 +12,8 @@ const FUMIGA_INDICE := 0
 const time_player : int = 2
 const time_cpu : int = 3
 const MAPAS := {
-	#"floresta": preload("res://scenes/forest_map.tscn"),
-	#"gelo": preload("res://scenes/ice_map.tscn"),
+	"floresta": preload("res://scenes/forest_map.tscn"),
+	"gelo": preload("res://scenes/ice_map.tscn"),
 	"halloween": preload("res://scenes/halloween_map.tscn"),
 }
 const CENA_EVOLUCAO := preload("res://scenes/evolution_screen.tscn")
@@ -88,7 +88,12 @@ func _on_creature_defeated(criatura: CreatureBattleTemplate) -> void:
 	if batalha_encerrada:
 		return
 	batalha_encerrada = true
+
+	var perdedor: CreatureBattleTemplate = criatura
+	var vencedor: CreatureBattleTemplate = $CreatureCpuUm if criatura == $CreaturePlayerUm else $CreaturePlayerUm
 	_parar_criaturas()
+	vencedor.anim_vitoria()
+
 	if criatura == $CreaturePlayerUm:
 		_derrota()
 	else:
@@ -96,25 +101,44 @@ func _on_creature_defeated(criatura: CreatureBattleTemplate) -> void:
 
 func _parar_criaturas() -> void:
 	for c in [$CreaturePlayerUm, $CreatureCpuUm]:
+		c.alvo = null          # para de atacar e de andar
 		c.velocity = Vector2.ZERO
-		c.process_mode = Node.PROCESS_MODE_DISABLED
+		# NÃO desativar o process_mode: senão a animação para junto
 
 func _vitoria() -> void:
 	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
 	LojaGlobal.sortear_loja()
-	await get_tree().create_timer(1.5).timeout
+	_mostrar_mensagem("VITORIA", Color(1.0, 0.85, 0.2))
+	await get_tree().create_timer(7.0).timeout
 	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _derrota() -> void:
-	#tela_derrota.visible = true
-	#get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
-	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA) #REMOVER DEPOIS QUANDO TIVER PRONTO
-	LojaGlobal.sortear_loja()
-	await get_tree().create_timer(1.5).timeout
-	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
-
-func _on_botao_menu_pressed() -> void:
+	_mostrar_mensagem("DERROTA", Color(0.9, 0.2, 0.2))
+	await get_tree().create_timer(7.0).timeout
+	GameState.resetar()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+func _mostrar_mensagem(texto: String, cor: Color) -> void:
+	var camada := CanvasLayer.new()
+	camada.layer = 20
+	add_child(camada)
+
+	var label := Label.new()
+	label.text = texto
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", FONTE_ANUNCIO)   
+	label.add_theme_font_size_override("font_size", 29)
+	label.add_theme_color_override("font_color", cor)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	camada.add_child(label)
+
+	# aparece com um fade rápido
+	label.modulate.a = 0.0
+	create_tween().tween_property(label, "modulate:a", 1.0, 0.4)
 
 func _spawnar(c: Node2D) -> void:
 	var escala_original: Vector2 = c.scale

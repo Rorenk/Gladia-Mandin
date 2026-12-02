@@ -196,3 +196,22 @@ func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = 
 func novo_ciclo() -> void:
 	dias_restantes = 5
 	ciclo.clear()
+
+## Zera tudo o que é progressão da partida (volta ao estado de um jogo novo).
+func resetar() -> void:
+	dias_restantes = 5
+	dinheiro = 100
+	ciclo.clear()
+	ultimo_adversario = ""
+
+	creature_escolhida = null
+	mandinhos.clear()
+	itens_equipados.clear()
+	itens_equipados.resize(MAX_MANDINHOS)   # volta a ter os espaços vazios (null)
+
+	inventario.clear()
+	inventario_itens.clear()
+	mobilias_colocadas.clear()
+
+	treinamento = false
+	mapa_escolhido = ""

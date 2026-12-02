@@ -33,9 +33,9 @@ const FRAME_DAMAGE := 2
 const FRAME_DEFEAT := 3
 const FRAME_ATTACK := 4
 
-const TEMPO_POS_DANO := 0.5
-const TEMPO_POS_ATAQUE := 0.2
-const INTERVALO_VITORIA := 0.35
+const TEMPO_POS_DANO := 0.7
+const TEMPO_POS_ATAQUE := 0.5
+const INTERVALO_VITORIA := 0.6
 
 
 var estado_anim: EstadoAnim = EstadoAnim.IDLE
@@ -85,6 +85,7 @@ func update_life_bar() -> void:
 
 func _on_defeated() -> void:
 	_anim_derrotado = true
+	alvo = null
 	creature_defeated.emit(self)
 
 func _ready() -> void:
@@ -237,6 +238,8 @@ func anim_cast_cancelar() -> void:
 func anim_vitoria() -> void:
 	_anim_vitorioso = true
 	_anim_vitoria_tempo = 0.0
+	_anim_casting = false          # não deixa um cast pendente travar no frame de ataque
+	_anim_ataque_timer = 0.0
 
 func _anim_on_hp_changed() -> void:
 	var hp := creature_dados.creature_current_hp
