@@ -9,4 +9,5 @@ id = &"mesaLVL1"
 nome = "Mesa de Mangue"
 categoria = &"mesa"
 textura = ExtResource("2_6to0e")
+atributo_treino = "Velocidade"
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

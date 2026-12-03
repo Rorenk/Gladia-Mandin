@@ -74,6 +74,6 @@ func _on_creature_selection_template_area_2d_input_event(viewport: Node, event: 
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		GameState.definir_mandinho_inicial(creature_dados.duplicate(true))
 		if GameState.treinamento:
-			get_tree().change_scene_to_file("res://scenes/training.tscn")
-		else:
 			get_tree().change_scene_to_file("res://scenes/battle.tscn")
+		else:
+			get_tree().change_scene_to_file("res://scenes/training.tscn")

@@ -9,4 +9,5 @@ id = &"plantaLVL2"
 nome = "Samambaia"
 categoria = &"planta"
 textura = ExtResource("2_hljkj")
+atributo_treino = "Vida"
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

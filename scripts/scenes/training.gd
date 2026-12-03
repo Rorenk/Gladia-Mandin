@@ -26,6 +26,7 @@ var arrastando := false
 var _arrastando_mobilia := false
 var label_dias: Label
 var resumo: ResumoTreinoPanel
+var confirmacao_batalha: ConfirmacaoBatalhaPanel
 
 func _ready() -> void:
 	criatura._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
@@ -56,6 +57,10 @@ func _ready() -> void:
 	resumo = ResumoTreinoPanel.new()
 	$UI.add_child(resumo)
 	resumo.continuar.connect(_ir_para_batalha)
+	# Adicionado por último para ficar por cima dos outros painéis.
+	confirmacao_batalha = ConfirmacaoBatalhaPanel.new()
+	$UI.add_child(confirmacao_batalha)
+	confirmacao_batalha.confirmado.connect(_ir_para_batalha)
 
 func _ajustar_camera() -> void:
 	var tela := get_viewport_rect().size
@@ -289,7 +294,17 @@ func _criar_hud_dias() -> void:
 	label_dias.add_theme_color_override("font_color", Color("#ffc944"))
 	caixa.add_child(label_dias)
 
-	$UI.add_child(caixa)
-	caixa.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
-	caixa.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	# Coluna no canto superior direito: "Dias" em cima, botão de batalha embaixo.
+	var coluna := VBoxContainer.new()
+	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coluna.add_theme_constant_override("separation", 6)
+	coluna.add_child(caixa)
+
+	var botao_batalha := ConfirmacaoBatalhaPanel.criar_botao("Batalha")
+	botao_batalha.pressed.connect(func() -> void: confirmacao_batalha.abrir())
+	coluna.add_child(botao_batalha)
+
+	$UI.add_child(coluna)
+	coluna.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
+	coluna.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_atualizar_dias()

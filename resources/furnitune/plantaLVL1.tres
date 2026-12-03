@@ -9,4 +9,5 @@ id = &"plantaLVL1"
 nome = "Plantinha"
 categoria = &"planta"
 textura = ExtResource("2_8xv2u")
+atributo_treino = "Vida"
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"
