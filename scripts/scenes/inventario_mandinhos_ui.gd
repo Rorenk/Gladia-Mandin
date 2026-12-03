@@ -56,7 +56,7 @@ func _ready() -> void:
 
 	# 2 colunas: linha de cima = mandinhos, linha de baixo = item de cada um.
 	_grade = GridContainer.new()
-	_grade.columns = GameState.MAX_MANDINHOS
+	_grade.columns = GameState.MAX_MANDINHOS + 1   # +1: coluna dos textos à esquerda
 	_grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grade.add_theme_constant_override("h_separation", 24)
 	_grade.add_theme_constant_override("v_separation", 6)
@@ -90,10 +90,21 @@ func atualizar() -> void:
 		_grade.remove_child(filho)
 		filho.queue_free()
 
+	_grade.add_child(_criar_rotulo("Mandinhos"))
 	for i in GameState.MAX_MANDINHOS:
 		_grade.add_child(_criar_slot_mandinho(i))
+	_grade.add_child(_criar_rotulo("Item"))
 	for i in GameState.MAX_MANDINHOS:
 		_grade.add_child(_criar_slot_item(i))
+
+func _criar_rotulo(texto: String) -> Label:
+	var l := Label.new()
+	l.text = texto
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_color", PAL_CREME)
+	l.add_theme_font_size_override("font_size", 12)
+	return l
 
 # ---------------------------- slots ----------------------------
 

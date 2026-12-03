@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://e2teovvu2hkq" path="res://scripts/scenes/change_sprites.gd" id="4_oxk6x"]
 [ext_resource type="Texture2D" uid="uid://bfoe1ufbg2r6g" path="res://assets/icons/shopIcon.png" id="5_nvloa"]
 [ext_resource type="Texture2D" uid="uid://bjch8h84ceq2l" path="res://assets/icons/inventoryIcon.png" id="6_c5wwr"]
-[ext_resource type="Texture2D" uid="uid://bcjlywupk2c1n" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_velocidade.png" id="7_4cjul"]
 [ext_resource type="Script" uid="uid://bmwj0nu6u3hcp" path="res://scripts/scenes/inventario_ui.gd" id="7_c5wwr"]
 [ext_resource type="Texture2D" uid="uid://2ldty5o8g0d0" path="res://assets/sprites/card_sprites/card_sprites_mandinhos/querubim_sprite_1.png" id="8_ndv2e"]
 [ext_resource type="Script" uid="uid://bvme4ek8e5sqs" path="res://scripts/scenes/slot_mobilia.gd" id="8_nvloa"]
@@ -105,13 +104,6 @@ stretch_mode = 5
 custom_minimum_size = Vector2(28, 58)
 layout_mode = 2
 texture_normal = ExtResource("6_c5wwr")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="BotaoInventarioItens" type="TextureButton" parent="UI/Barra" unique_id=505075534]
-custom_minimum_size = Vector2(28, 58)
-layout_mode = 2
-texture_normal = ExtResource("7_4cjul")
 ignore_texture_size = true
 stretch_mode = 5
 

@@ -14,7 +14,6 @@ const CENA_BATALHA := "res://scenes/battle.tscn"
 @onready var botao_loja: BaseButton = $UI/Barra/BotaoLoja
 @onready var botao_inventario: BaseButton = $UI/Barra/BotaoInventario
 @onready var inventario: InventarioUI = $UI/PanelInventory
-@onready var botao_inventario_itens: BaseButton = $UI/Barra/BotaoInventarioItens
 @onready var inventario_itens: InventarioItensUI = $UI/PanelInventoryItens
 @onready var botao_inventario_mandinhos: BaseButton = $UI/Barra/BotaoInventarioMandinhos
 @onready var inventario_mandinhos: InventarioMandinhosUI = $UI/PanelInventoryMandinhos
@@ -41,7 +40,6 @@ func _ready() -> void:
 	botao_loja.pressed.connect(_abrir_loja)
 	botao_inventario.pressed.connect(_alternar_inventario)
 	inventario.hide()
-	botao_inventario_itens.pressed.connect(_alternar_inventario_itens)
 	inventario_itens.hide()
 	botao_inventario_mandinhos.pressed.connect(_alternar_inventario_mandinhos)
 	inventario_mandinhos.hide()
@@ -70,11 +68,6 @@ func _ajustar_camera() -> void:
 
 func _abrir_loja() -> void:
 	get_tree().change_scene_to_file(CENA_LOJA)
-
-func _alternar_inventario_itens() -> void:
-	inventario_itens.visible = not inventario_itens.visible
-	if inventario_itens.visible:
-		_fechar_outros_paineis(inventario_itens)
 
 func _alternar_inventario_mandinhos() -> void:
 	inventario_mandinhos.visible = not inventario_mandinhos.visible
