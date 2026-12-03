@@ -67,7 +67,7 @@ func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	cam.zoom = Vector2(cam.zoom_min, cam.zoom_min)
 	var zoom_foco: float = cam.zoom_min * 1.4
 
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	await cam.focar(player.global_position, zoom_foco, 0.9)
 	await _spawnar(player)
 	anuncio.mostrar(dados.creature_name, textura, true)
@@ -75,7 +75,7 @@ func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	await cam.focar(cpu.global_position, zoom_foco, 0.9)
 	await _spawnar(cpu)
 	anuncio.mostrar(dados_cpu.creature_name, textura_cpu, false)
-	await get_tree().create_timer(1.4).timeout
+	await get_tree().create_timer(1.4, false).timeout
 
 	await cam.focar(centro, cam.zoom_min, 0.9)
 	var sprite_fumiga := _frame_do_sheet(SHEET_FUMIGA, FUMIGA_LARGURA, FUMIGA_ALTURA, FUMIGA_INDICE)
@@ -109,13 +109,14 @@ func _vitoria() -> void:
 	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
 	LojaGlobal.sortear_loja()
 	_mostrar_mensagem("VITORIA", Color(1.0, 0.85, 0.2))
-	await get_tree().create_timer(7.0).timeout
+	await get_tree().create_timer(7.0, false).timeout
 	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _derrota() -> void:
 	_mostrar_mensagem("DERROTA", Color(0.9, 0.2, 0.2))
-	await get_tree().create_timer(7.0).timeout
+	await get_tree().create_timer(7.0, false).timeout
 	GameState.resetar()
+	LojaGlobal.sortear_loja()   # nova partida: novas cartas e compras liberadas
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 func _mostrar_mensagem(texto: String, cor: Color) -> void:

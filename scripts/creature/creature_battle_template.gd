@@ -109,6 +109,10 @@ func apply_knockback(force: Vector2, duration: float) -> void:
 	var tempo_restante = duration
 
 	while tempo_restante > 0.0:
+		# physics_frame continua sendo emitido no pause: espera sem mover.
+		if not can_process():
+			await get_tree().physics_frame
+			continue
 		var delta = get_process_delta_time()
 		velocity = vel
 		move_and_slide()

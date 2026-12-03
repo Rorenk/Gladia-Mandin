@@ -93,6 +93,13 @@ func _fechar_outros_paineis(manter: Control) -> void:
 	if manter != inventario_mandinhos:
 		inventario_mandinhos.hide()
 
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
+		return
+	get_viewport().set_input_as_handled()
+	if not confirmacao_batalha.visible:
+		_alternar_inventario_mandinhos()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if preso_no_slot != null:
 		return

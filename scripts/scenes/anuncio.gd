@@ -113,7 +113,7 @@ func mostrar_ready_fight(textura: Texture2D) -> void:
 	var t2 := create_tween()
 	t2.tween_property(label, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await t2.finished
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.8, false).timeout
 
 	# FIGHT! aparece (maior e amarelo)
 	label.text = "LUTAR"

@@ -21,7 +21,7 @@ func hitbox_config(shape: Shape2D, dano: int, duration: float, attack_texture: T
 			$Sprite2D.rotation = velocity.angle()
 	damage = dano
 	body_entered.connect(_on_body_entered)
-	await get_tree().create_timer(duration).timeout
+	await get_tree().create_timer(duration, false).timeout
 	queue_free()
 
 func _on_body_entered(body: Node) -> void:
