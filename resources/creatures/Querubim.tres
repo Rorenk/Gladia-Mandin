@@ -1,9 +1,12 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://ywyfxk3d5p0"]
 
-[ext_resource type="Resource" uid="uid://womjr1kvo0wp" path="res://resources/abilities/attack/lightning_attack.tres" id="1_y7hq6"]
+[ext_resource type="Script" uid="uid://cdho1qyvgdk6b" path="res://scripts/abilities/attacks/homing_projectile_attack.gd" id="1_3btnc"]
 [ext_resource type="Texture2D" uid="uid://d3hvmb7tyhh4d" path="res://assets/sprites/creatures/anjoformaum.png" id="2_mre0p"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_8o1o4"]
-[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_40u7l"]
+[ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_y7hq6"]
+
+[sub_resource type="Resource" id="Resource_x1rox"]
+script = ExtResource("1_3btnc")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fiawy"]
 atlas = ExtResource("2_mre0p")
@@ -48,10 +51,14 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="Resource" id="Resource_5uppj"]
+script = ExtResource("4_y7hq6")
+metadata/_custom_type_script = "uid://v81nwg04ug3d"
+
 [resource]
 script = ExtResource("3_8o1o4")
-basic_attack = ExtResource("1_y7hq6")
-special_skill = ExtResource("4_40u7l")
+basic_attack = SubResource("Resource_x1rox")
+special_attack = SubResource("Resource_5uppj")
 creature_sprite_sheet = SubResource("SpriteFrames_vwr3l")
 creature_name = "Querubim"
 creature_max_hp = 100

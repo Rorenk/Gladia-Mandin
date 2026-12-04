@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChargedPunchAttack" format=3 uid="uid://bbfrfjqns7ek"]
+
+[ext_resource type="Script" uid="uid://dh8xnqrvxxerv" path="res://scripts/abilities/attacks/charged_punch_attack.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://jgabp6ks42m6" path="res://scenes/particle_scenes/explosao_2.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://3po67idenvmu" path="res://assets/sprites/attack_sprites/ring_attack.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+damage = 70
+attack_range = 115.0
+dash_speed = 430.0
+dash_duration = 0.28
+charge_time = 0.65
+knockback_force = 260.0
+skill_name = "Soco carregado"
+cooldown = 4.5
+has_knockback = true
+skill_description = "Carrega por um instante e avança com um soco poderoso."
+skill_icon = ExtResource("3")
+attack_particle = ExtResource("2")
+strength_scaling = 0.2

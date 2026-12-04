@@ -3,7 +3,6 @@
 [ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_esk5k"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_l2vdw"]
 [ext_resource type="Texture2D" uid="uid://y7p436a0o6b0" path="res://assets/sprites/creatures/foice.png" id="2_8j2tb"]
-[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_qcdal"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g5sab"]
 atlas = ExtResource("2_8j2tb")
@@ -51,14 +50,11 @@ animations = [{
 [resource]
 script = ExtResource("1_l2vdw")
 basic_attack = ExtResource("1_esk5k")
-special_skill = ExtResource("4_qcdal")
 creature_sprite_sheet = SubResource("SpriteFrames_tfrdt")
 creature_name = "Foice"
 creature_max_hp = 100
 creature_attack = 60
 creature_defense = 40
-creature_special_attack = 60
-creature_special_defense = 40
 creature_speed = 80
 creature_luck = 70
 creature_form = 2

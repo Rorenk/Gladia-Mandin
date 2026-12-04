@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PiercingChargeAttack" format=3 uid="uid://druu85kqiqiuj"]
+
+[ext_resource type="Script" uid="uid://bcrx30h37g8u6" path="res://scripts/abilities/attacks/piercing_charge_attack.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bdt0g07u6e4i8" path="res://scenes/particle_scenes/explosao_raios.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://0t1la2pdln41" path="res://assets/sprites/attack_sprites/raio.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+damage = 42
+attack_range = 145.0
+dash_speed = 520.0
+dash_duration = 0.36
+charge_time = 0.2
+knockback_force = 130.0
+knockback_duration = 0.12
+skill_name = "Investida perfurante"
+cooldown = 4.2
+has_knockback = true
+skill_description = "Avança em linha reta e perfura até quatro inimigos."
+skill_icon = ExtResource("3")
+attack_particle = ExtResource("2")
+strength_scaling = 0.15

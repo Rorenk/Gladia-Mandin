@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_j5aj0"]
 [ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_vitqv"]
 [ext_resource type="Texture2D" uid="uid://cqbjslc4qdid8" path="res://assets/sprites/creatures/chapinhoftres.png" id="2_8l510"]
-[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_nd2su"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u4onj"]
 atlas = ExtResource("2_8l510")
@@ -51,14 +50,11 @@ animations = [{
 [resource]
 script = ExtResource("1_j5aj0")
 basic_attack = ExtResource("1_vitqv")
-special_skill = ExtResource("4_nd2su")
 creature_sprite_sheet = SubResource("SpriteFrames_mwr1n")
 creature_name = "Chapinhoftres"
 creature_max_hp = 200
 creature_attack = 200
 creature_defense = 200
-creature_special_attack = 200
-creature_special_defense = 200
 creature_speed = 70
 creature_luck = 70
 creature_form = 3

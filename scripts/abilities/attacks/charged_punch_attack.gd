@@ -1,0 +1,2 @@
+extends DashAttackBase
+class_name ChargedPunchAttack

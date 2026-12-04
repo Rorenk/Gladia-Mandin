@@ -21,3 +21,4 @@ skill_icon = ExtResource("2_t7pkp")
 attack_particle = ExtResource("1_t7pkp")
 hitbox_duration = 5.0
 metadata/_custom_type_script = "uid://cm7b8hknvil8"
+strength_scaling = 0.1

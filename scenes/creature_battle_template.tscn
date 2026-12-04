@@ -54,8 +54,6 @@ script = ExtResource("2_spl83")
 
 [node name="CreatureBasicAttackTimer" type="Timer" parent="CreatureAttackManager" unique_id=1787095920]
 
-[node name="CreatureSkillTimer" type="Timer" parent="CreatureAttackManager" unique_id=1696161759]
-
 [connection signal="input_event" from="CreatureBattleTemplateArea2D" to="." method="_on_creature_battle_template_area_2d_input_event"]
 [connection signal="mouse_entered" from="CreatureBattleTemplateArea2D" to="." method="_on_creature_battle_template_area_2d_mouse_entered"]
 [connection signal="mouse_exited" from="CreatureBattleTemplateArea2D" to="." method="_on_creature_battle_template_area_2d_mouse_exited"]

@@ -9,4 +9,5 @@ id = &"sofa"
 nome = "Sofá Branco"
 categoria = &"sofa"
 textura = ExtResource("2_fda8v")
+atributo_treino = "Defesa"
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

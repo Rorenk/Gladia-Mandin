@@ -10,6 +10,23 @@ extends Resource
 @export var attack_particle: PackedScene
 @export var hitbox_duration: float = 0.15
 @export var attack_texture: Texture2D
+## Fração do ataque da criatura somada ao dano base (0.10 = 10%).
+@export_range(0.0, 1.0, 0.01) var strength_scaling: float = 0.10
+
+func calcular_dano(usuario: CreatureBattleTemplate, dano_base: int) -> int:
+	if usuario == null or usuario.creature_dados == null:
+		return maxi(dano_base, 0)
+	var forca := maxi(usuario.creature_dados.creature_attack, 0)
+	return maxi(roundi(float(dano_base) + float(forca) * strength_scaling), 0)
+
+func get_icon() -> Texture2D:
+	return skill_icon if skill_icon != null else attack_texture
+
+func get_description() -> String:
+	return skill_description
+
+func get_attack_name() -> String:
+	return skill_name
 
 func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bool:
 	return false

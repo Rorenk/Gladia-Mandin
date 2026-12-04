@@ -3,6 +3,8 @@ class_name CreatureBattleTemplate
 
 signal creature_defeated(criatura: CreatureBattleTemplate)
 
+const DAMAGE_NUMBER_SCENE: PackedScene = preload("res://scenes/damage_number.tscn")
+
 
 @onready var sprite: AnimatedSprite2D = $CreatureBattleTemplateAnimatedSprite2D
 @onready var nav_agent: NavigationAgent2D = $CreatureNavigationAgent2D
@@ -41,7 +43,6 @@ const INTERVALO_VITORIA := 0.6
 var estado_anim: EstadoAnim = EstadoAnim.IDLE
 var _anim_derrotado := false
 var _anim_vitorioso := false
-var _anim_casting := false
 var _anim_dano_timer := 0.0
 var _anim_ataque_timer := 0.0
 var _anim_vitoria_tempo := 0.0
@@ -59,6 +60,7 @@ var pode_andar := true
 var creature_dados: CreatureResource
 var alvo: CreatureBattleTemplate
 var is_in_knockback := false
+var dash_attack_active := false
 var inimigos_mask := 0
 var _hop_fase := 0.0
 var _sprite_pos_base := Vector2.ZERO
@@ -71,12 +73,22 @@ func _carregar_creature_data(dados: CreatureResource) -> void:
 	creature_dados.hp_changed.connect(update_life_bar)
 	creature_dados.hp_changed.connect(_anim_on_hp_changed)
 	creature_dados.defeated.connect(_on_defeated)
-	attack_manager.inicializar(creature_dados.special_skill, creature_dados.basic_attack)
+	if not creature_dados.damage_received.is_connected(_on_damage_received):
+		creature_dados.damage_received.connect(_on_damage_received)
+	attack_manager.inicializar(creature_dados.basic_attack)
 	sprite.sprite_frames = dados.creature_sprite_sheet
 	sprite.stop()
 	_hp_anterior = creature_dados.creature_current_hp
 	print("Criatura carregada: ", creature_dados.creature_name)
 	update_life_bar()
+
+func _on_damage_received(amount: int) -> void:
+	if amount <= 0 or not is_inside_tree():
+		return
+	var damage_number := DAMAGE_NUMBER_SCENE.instantiate() as DamageNumber
+	get_parent().add_child(damage_number)
+	damage_number.global_position = global_position + Vector2(randf_range(-8.0, 8.0), -14.0)
+	damage_number.configure(amount)
 
 
 func update_life_bar() -> void:
@@ -128,14 +140,13 @@ func _process(delta: float) -> void:
 	_atualizar_animacao(delta)
 
 func _physics_process(delta: float) -> void:
-	if is_in_knockback: return
+	if is_in_knockback or dash_attack_active: return
 	scale = Vector2.ONE * escala_base
 	if alvo == null:
 		return
 
 	var fugindo: bool = attack_manager.todos_em_cooldown()
 
-	attack_manager.use_skill(creature_dados.special_skill, self, alvo)
 	attack_manager.use_basic_attack(creature_dados.basic_attack, self, alvo)
 
 	if fugindo:
@@ -195,6 +206,7 @@ func _sortear_nova_direcao() -> void:
 	trocar_direcao_timer = randf_range(2, 5)
 
 func definir_time(meu_time: int, times_inimigos: Array) -> void:
+	add_to_group("battle_creatures")
 	collision_layer = 0
 	set_collision_layer_value(meu_time, true)
 	collision_mask = 1
@@ -229,20 +241,9 @@ func _atualizar_pulinho(delta: float) -> void:
 func anim_ataque() -> void:
 	_anim_ataque_timer = TEMPO_POS_ATAQUE
 
-func anim_cast_inicio() -> void:
-	_anim_casting = true
-
-func anim_cast_fim() -> void:
-	_anim_casting = false
-	_anim_ataque_timer = TEMPO_POS_ATAQUE
-
-func anim_cast_cancelar() -> void:
-	_anim_casting = false
-
 func anim_vitoria() -> void:
 	_anim_vitorioso = true
 	_anim_vitoria_tempo = 0.0
-	_anim_casting = false          # não deixa um cast pendente travar no frame de ataque
 	_anim_ataque_timer = 0.0
 
 func _anim_on_hp_changed() -> void:
@@ -259,8 +260,7 @@ func _atualizar_animacao(delta: float) -> void:
 		_anim_dano_timer = maxf(0.0, _anim_dano_timer - delta)
 
 	# Attack: enquanto o Cast durar, o timer não corre
-	if not _anim_casting:
-		_anim_ataque_timer = maxf(0.0, _anim_ataque_timer - delta)
+	_anim_ataque_timer = maxf(0.0, _anim_ataque_timer - delta)
 
 	estado_anim = _calcular_estado_anim()
 	if estado_anim == EstadoAnim.VICTORY:
@@ -285,7 +285,7 @@ func _calcular_estado_anim() -> EstadoAnim:
 		return EstadoAnim.DEFEAT
 	if _anim_dano_timer > 0.0:
 		return EstadoAnim.DAMAGE
-	if _anim_casting or _anim_ataque_timer > 0.0:
+	if _anim_ataque_timer > 0.0:
 		return EstadoAnim.ATTACK
 	if _anim_vitorioso:
 		return EstadoAnim.VICTORY

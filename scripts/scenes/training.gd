@@ -271,7 +271,10 @@ func _mostrar_resumo() -> void:
 
 func _ir_para_batalha() -> void:
 	GameState.novo_ciclo()
-	get_tree().change_scene_to_file(CENA_BATALHA)
+	if GameState.campanha_ativa:
+		GameState.abrir_mapa_campanha("battle")
+	else:
+		get_tree().change_scene_to_file(CENA_BATALHA)
 
 func _atualizar_dias() -> void:
 	label_dias.text = "Dias: %d" % GameState.dias_restantes

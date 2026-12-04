@@ -1,9 +1,8 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://c3nep64qoxivf"]
 
-[ext_resource type="Resource" uid="uid://brmnofvbx1k72" path="res://resources/abilities/attack/ring_attack.tres" id="1_e20y8"]
+[ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_oli8c"]
 [ext_resource type="Texture2D" uid="uid://bisjopy5458md" path="res://assets/sprites/creatures/cebolita.png" id="2_e20y8"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_yh6yw"]
-[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_mlgpq"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hqpqp"]
 atlas = ExtResource("2_e20y8")
@@ -50,15 +49,12 @@ animations = [{
 
 [resource]
 script = ExtResource("3_yh6yw")
-basic_attack = ExtResource("1_e20y8")
-special_skill = ExtResource("4_mlgpq")
+basic_attack = ExtResource("1_oli8c")
 creature_sprite_sheet = SubResource("SpriteFrames_wqp1u")
 creature_name = "Cebolita"
 creature_max_hp = 100
 creature_attack = 30
 creature_defense = 30
-creature_special_attack = 30
-creature_special_defense = 30
 creature_speed = 40
 creature_luck = 40
 creature_form = 2

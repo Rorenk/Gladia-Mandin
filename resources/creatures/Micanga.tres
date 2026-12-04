@@ -3,7 +3,7 @@
 [ext_resource type="Resource" uid="uid://brmnofvbx1k72" path="res://resources/abilities/attack/ring_attack.tres" id="1_0it6p"]
 [ext_resource type="Texture2D" uid="uid://8r2omhmtfx44" path="res://assets/sprites/creatures/Micanga.png" id="2_0it6p"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_pdymy"]
-[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_sfe87"]
+[ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_0it6p"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_12fqc"]
 atlas = ExtResource("2_0it6p")
@@ -48,17 +48,19 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="Resource" id="Resource_m66jn"]
+script = ExtResource("4_0it6p")
+metadata/_custom_type_script = "uid://v81nwg04ug3d"
+
 [resource]
 script = ExtResource("3_pdymy")
 basic_attack = ExtResource("1_0it6p")
-special_skill = ExtResource("4_sfe87")
+special_attack = SubResource("Resource_m66jn")
 creature_sprite_sheet = SubResource("SpriteFrames_mnrts")
 creature_name = "Miçanga"
 creature_max_hp = 100
 creature_attack = 20
 creature_defense = 20
-creature_special_attack = 40
-creature_special_defense = 40
 creature_speed = 30
 creature_luck = 20
 creature_form = 3

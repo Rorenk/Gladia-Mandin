@@ -29,7 +29,10 @@ func _ready() -> void:
 	$CreatureCpuUm.global_position = mapa.spawn_cpu.global_position
 
 	$CreaturePlayerUm._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
-	$CreatureCpuUm._carregar_creature_data(_sortear_creature_cpu().duplicate(true))
+	var dados_adversario: CreatureResource = GameState.obter_adversario_campanha() if GameState.campanha_ativa else null
+	if dados_adversario == null:
+		dados_adversario = _sortear_creature_cpu()
+	$CreatureCpuUm._carregar_creature_data(dados_adversario.duplicate(true))
 	$CreaturePlayerUm.alvo = $CreatureCpuUm
 	$CreatureCpuUm.alvo = $CreaturePlayerUm
 	$CreaturePlayerUm.definir_time(time_player, [time_cpu])
@@ -110,7 +113,12 @@ func _vitoria() -> void:
 	LojaGlobal.sortear_loja()
 	_mostrar_mensagem("VITORIA", Color(1.0, 0.85, 0.2))
 	await get_tree().create_timer(7.0, false).timeout
-	get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
+	if GameState.campanha_ativa:
+		GameState.registrar_vitoria_campanha()
+		var destino := "ending" if GameState.batalhas_concluidas >= GameState.TOTAL_BATALHAS_CAMPANHA else "house"
+		GameState.abrir_mapa_campanha(destino)
+	else:
+		get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _derrota() -> void:
 	_mostrar_mensagem("DERROTA", Color(0.9, 0.2, 0.2))

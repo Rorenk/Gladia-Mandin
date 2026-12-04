@@ -3,7 +3,7 @@
 [ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_47fcv"]
 [ext_resource type="Texture2D" uid="uid://c8mso3l8u2xex" path="res://assets/sprites/creatures/fumiga.png" id="2_02k1o"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_w4s0l"]
-[ext_resource type="Resource" uid="uid://gt28sn76u1og" path="res://resources/abilities/skills/skill_teste.tres" id="4_acqwt"]
+[ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_x1rox"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lpxht"]
 atlas = ExtResource("2_02k1o")
@@ -48,17 +48,19 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="Resource" id="Resource_iv26p"]
+script = ExtResource("4_x1rox")
+metadata/_custom_type_script = "uid://v81nwg04ug3d"
+
 [resource]
 script = ExtResource("3_w4s0l")
 basic_attack = ExtResource("1_47fcv")
-special_skill = ExtResource("4_acqwt")
+special_attack = SubResource("Resource_iv26p")
 creature_sprite_sheet = SubResource("SpriteFrames_7sr5u")
 creature_name = "Fumiga"
 creature_max_hp = 100
 creature_attack = 1
 creature_defense = 1
-creature_special_attack = 1
-creature_special_defense = 1
 creature_speed = 30
 creature_luck = 5
 creature_form = 1

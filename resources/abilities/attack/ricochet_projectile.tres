@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RicochetProjectileAttack" format=3 uid="uid://dh0d80x4i78vk"]
+
+[ext_resource type="Script" uid="uid://bdp51iva4ys7d" path="res://scripts/abilities/attacks/ricochet_projectile_attack.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://3po67idenvmu" path="res://assets/sprites/attack_sprites/ring_attack.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://duvspvmosnvck" path="res://scenes/particle_scenes/explosao_aneis.tscn" id="3"]
+
+[sub_resource type="CircleShape2D" id="HitShape"]
+radius = 8.0
+
+[resource]
+script = ExtResource("1")
+ricochet_count = 3
+damage = 28
+attack_range = 220.0
+speed = 125.0
+hitbox_shape = SubResource("HitShape")
+skill_name = "Projétil ricocheteante"
+cooldown = 3.8
+skill_description = "O projétil muda de alvo após cada impacto, até três ricochetes."
+skill_icon = ExtResource("2")
+attack_particle = ExtResource("3")
+hitbox_duration = 5.0
+attack_texture = ExtResource("2")
+strength_scaling = 0.08

@@ -10,4 +10,4 @@ extends Resource
 @export_range(0, 100) var chance_ruim: int = 50
 @export_range(0, 100) var chance_bom: int = 35
 @export_range(0, 100) var chance_excelente: int = 15
-@export_enum("Nenhum", "Força", "Vida", "Velocidade") var atributo_treino: String = "Nenhum"
+@export_enum("Nenhum", "Força", "Defesa", "Vida", "Velocidade") var atributo_treino: String = "Nenhum"

@@ -10,6 +10,81 @@ var mobilias_colocadas: Dictionary = {}
 var dinheiro: int = 100
 var ciclo: Dictionary = {}
 var ultimo_adversario: String = ""
+
+const TOTAL_BATALHAS_CAMPANHA := 7
+const CENA_MAPA_CAMPANHA := "res://scenes/campaign_map.tscn"
+const CENA_CASA := "res://scenes/training.tscn"
+const CENA_BATALHA := "res://scenes/battle.tscn"
+const CENA_CONCLUSAO := "res://scenes/campaign_ending.tscn"
+
+var campanha_ativa := false
+var batalhas_concluidas := 0
+var adversarios_campanha: Array[CreatureResource] = []
+var destino_mapa_campanha := ""
+
+func iniciar_campanha() -> void:
+	campanha_ativa = true
+	batalhas_concluidas = 0
+	destino_mapa_campanha = ""
+	adversarios_campanha.clear()
+	if creature_escolhida == null:
+		push_error("Não é possível iniciar a campanha sem uma criatura escolhida.")
+		return
+
+	var mesma_forma: Array[CreatureResource] = []
+	var outras_formas: Array[CreatureResource] = []
+	for arquivo in DirAccess.get_files_at(PASTA_MANDINHOS):
+		if not arquivo.ends_with(".tres"):
+			continue
+		var adversario := load(PASTA_MANDINHOS + arquivo) as CreatureResource
+		if adversario == null or adversario.creature_name == creature_escolhida.creature_name:
+			continue
+		if adversario.creature_form == creature_escolhida.creature_form:
+			mesma_forma.append(adversario)
+		else:
+			outras_formas.append(adversario)
+	mesma_forma.shuffle()
+	outras_formas.shuffle()
+	adversarios_campanha.append_array(mesma_forma)
+	adversarios_campanha.append_array(outras_formas)
+	if adversarios_campanha.size() < TOTAL_BATALHAS_CAMPANHA:
+		push_error("A campanha precisa de sete adversários distintos em resources/creatures/.")
+
+func obter_adversario_campanha() -> CreatureResource:
+	if not campanha_ativa or batalhas_concluidas < 0 or batalhas_concluidas >= TOTAL_BATALHAS_CAMPANHA:
+		return null
+	if batalhas_concluidas >= adversarios_campanha.size():
+		return null
+	return adversarios_campanha[batalhas_concluidas]
+
+func registrar_vitoria_campanha() -> void:
+	if campanha_ativa and batalhas_concluidas < TOTAL_BATALHAS_CAMPANHA:
+		batalhas_concluidas += 1
+
+func abrir_mapa_campanha(destino: String) -> void:
+	if not campanha_ativa or destino not in ["battle", "house", "ending"]:
+		return
+	destino_mapa_campanha = destino
+	get_tree().change_scene_to_file(CENA_MAPA_CAMPANHA)
+
+func continuar_do_mapa_campanha() -> void:
+	var destino := destino_mapa_campanha
+	destino_mapa_campanha = ""
+	match destino:
+		"battle":
+			if campanha_ativa and batalhas_concluidas < TOTAL_BATALHAS_CAMPANHA and obter_adversario_campanha() != null:
+				get_tree().change_scene_to_file(CENA_BATALHA)
+			else:
+				get_tree().change_scene_to_file(CENA_CASA)
+		"house":
+			get_tree().change_scene_to_file(CENA_CASA)
+		"ending":
+			if campanha_ativa and batalhas_concluidas >= TOTAL_BATALHAS_CAMPANHA:
+				get_tree().change_scene_to_file(CENA_CONCLUSAO)
+			else:
+				get_tree().change_scene_to_file(CENA_CASA)
+		_:
+			get_tree().change_scene_to_file(CENA_CASA)
 func adicionar_item(card: CardResource) -> void:
 	inventario_itens.append(card)
 
@@ -141,6 +216,7 @@ const QUALIDADES := [
 
 const STAT_POR_ATRIBUTO := {
 	"Força": "creature_attack",
+	"Defesa": "creature_defense",
 	"Vida": "creature_max_hp",
 	"Velocidade": "creature_speed",
 }
@@ -186,6 +262,14 @@ func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = 
 	creature_escolhida.set(prop, novo)
 	if criatura_em_cena != null:
 		criatura_em_cena.set(prop, novo)
+	if atributo == "Vida":
+		# Aumentar o teto de vida não cura a criatura.
+		creature_escolhida.creature_current_hp = mini(creature_escolhida.creature_current_hp, creature_escolhida.creature_max_hp)
+		creature_escolhida.hp_changed.emit()
+		if criatura_em_cena is CreatureResource:
+			var dados_cena := criatura_em_cena as CreatureResource
+			dados_cena.creature_current_hp = mini(dados_cena.creature_current_hp, dados_cena.creature_max_hp)
+			dados_cena.hp_changed.emit()
 	var reg: Dictionary = ciclo.get(atributo, {"antes": atual, "depois": atual, "treinos": 0})
 	reg["depois"] = novo
 	reg["treinos"] += 1
@@ -215,3 +299,7 @@ func resetar() -> void:
 
 	treinamento = false
 	mapa_escolhido = ""
+	campanha_ativa = false
+	batalhas_concluidas = 0
+	adversarios_campanha.clear()
+	destino_mapa_campanha = ""

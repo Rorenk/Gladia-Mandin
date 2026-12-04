@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CircularBlastAttack" format=3 uid="uid://6hgo1gkiayut"]
+
+[ext_resource type="Script" uid="uid://bkpimqn5rq5nk" path="res://scripts/abilities/attacks/circular_blast_attack.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://3po67idenvmu" path="res://assets/sprites/attack_sprites/ring_attack.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://duvspvmosnvck" path="res://scenes/particle_scenes/explosao_aneis.tscn" id="3"]
+
+[sub_resource type="CircleShape2D" id="BlastShape"]
+radius = 72.0
+
+[resource]
+script = ExtResource("1")
+damage = 38
+attack_range = 88.0
+knockback_force = 140.0
+knockback_duration = 0.16
+hitbox_shape = SubResource("BlastShape")
+skill_name = "Explosão circular"
+cooldown = 4.0
+has_knockback = true
+skill_description = "Libera uma onda circular que atinge todos os inimigos próximos."
+skill_icon = ExtResource("2")
+attack_particle = ExtResource("3")
+hitbox_duration = 0.22
+attack_texture = ExtResource("2")
