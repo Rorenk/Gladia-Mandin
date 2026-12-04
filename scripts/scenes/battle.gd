@@ -1,7 +1,6 @@
 extends Node2D
 
 const RECOMPENSA_VITORIA := 100
-@onready var tela_derrota: CanvasLayer = $TelaDerrota
 var batalha_encerrada := false
 
 const FONTE_ANUNCIO: Font = preload("res://assets/sprites/effects/fonteff.png")
@@ -17,6 +16,13 @@ const MAPAS := {
 	"halloween": preload("res://scenes/halloween_map.tscn"),
 }
 const CENA_EVOLUCAO := preload("res://scenes/evolution_screen.tscn")
+const PASTA_CREATURES := "res://resources/creatures/"
+
+# Quanto (em pixels) outro inimigo precisa estar mais perto para o mandinho trocar de alvo
+const MARGEM_TROCA_ALVO := 20.0
+
+var jogadores: Array[CreatureBattleTemplate] = []
+var inimigos: Array[CreatureBattleTemplate] = []
 
 func _ready() -> void:
 	var chave: String = MAPAS.keys().pick_random()
@@ -25,43 +31,85 @@ func _ready() -> void:
 	move_child(mapa, 0)
 	await get_tree().physics_frame
 
-	$CreaturePlayerUm.global_position = mapa.spawn_player.global_position
-	$CreatureCpuUm.global_position = mapa.spawn_cpu.global_position
+	var dados_jogador := _mandinhos_do_jogador()
+	var dados_cpu := _sortear_creatures_cpu(dados_jogador, _quantidade_inimigos(dados_jogador.size()))
 
-	$CreaturePlayerUm._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
-	var dados_adversario: CreatureResource = GameState.obter_adversario_campanha() if GameState.campanha_ativa else null
-	if dados_adversario == null:
-		dados_adversario = _sortear_creature_cpu()
-	$CreatureCpuUm._carregar_creature_data(dados_adversario.duplicate(true))
-	$CreaturePlayerUm.alvo = $CreatureCpuUm
-	$CreatureCpuUm.alvo = $CreaturePlayerUm
-	$CreaturePlayerUm.definir_time(time_player, [time_cpu])
-	$CreatureCpuUm.definir_time(time_cpu, [time_player])
-
-	$CreaturePlayerUm.creature_defeated.connect(_on_creature_defeated)
-	$CreatureCpuUm.creature_defeated.connect(_on_creature_defeated)
+	jogadores = _preparar_time([$CreaturePlayerUm, $CreaturePlayerDois], dados_jogador, [mapa.spawn_player, mapa.spawn_player_dois], time_player, time_cpu)
+	inimigos = _preparar_time([$CreatureCpuUm, $CreatureCpuDois], dados_cpu, [mapa.spawn_cpu, mapa.spawn_cpu_dois], time_cpu, time_player)
+	_atualizar_alvos()
 
 	$Camera2D.definir_mapa(mapa.limites)
-	$Camera2D.definir_alvos([$CreaturePlayerUm, $CreatureCpuUm])
+	$Camera2D.definir_alvos(jogadores + inimigos)
 
 	var anuncio := AnuncioCreature.new()
 	anuncio.fonte = FONTE_ANUNCIO
-	anuncio.y_jogador = 0.7
-	anuncio.y_inimigo = 0.1
-	add_child(anuncio)  
+	add_child(anuncio)
 	await _intro(mapa, anuncio)
+
+func _mandinhos_do_jogador() -> Array[CreatureResource]:
+	var lista: Array[CreatureResource] = GameState.mandinhos.duplicate()
+	if lista.is_empty():
+		lista.append(GameState.creature_escolhida)
+	return lista
+
+# Hoje a CPU usa a mesma quantidade do jogador. Para mudar a regra depois
+# (ex.: primeira batalha com 1 inimigo, as seguintes sempre com 2), altere aqui.
+func _quantidade_inimigos(quantidade_jogador: int) -> int:
+	return quantidade_jogador
+
+# Carrega os dados nos nós usados e remove da cena os que sobrarem.
+func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, meu_time: int, time_inimigo: int) -> Array[CreatureBattleTemplate]:
+	var time: Array[CreatureBattleTemplate] = []
+	for i in nos.size():
+		var c: CreatureBattleTemplate = nos[i]
+		if i >= dados.size():
+			remove_child(c)
+			c.queue_free()
+			continue
+		c.global_position = spawns[i].global_position
+		c._carregar_creature_data(dados[i].duplicate(true))
+		c.definir_time(meu_time, [time_inimigo])
+		c.creature_defeated.connect(_on_creature_defeated)
+		time.append(c)
+	return time
+
+func _esta_viva(c: CreatureBattleTemplate) -> bool:
+	return c.creature_dados.creature_current_hp > 0
+
+func _physics_process(_delta: float) -> void:
+	if not batalha_encerrada:
+		_atualizar_alvos()
+
+# Cada mandinho vivo mira o adversário vivo mais próximo.
+func _atualizar_alvos() -> void:
+	_definir_alvos_do_time(jogadores, inimigos)
+	_definir_alvos_do_time(inimigos, jogadores)
+
+func _definir_alvos_do_time(time: Array[CreatureBattleTemplate], adversarios: Array[CreatureBattleTemplate]) -> void:
+	for c in time:
+		c.alvo = _escolher_alvo(c, adversarios) if _esta_viva(c) else null
+
+func _escolher_alvo(c: CreatureBattleTemplate, adversarios: Array[CreatureBattleTemplate]) -> CreatureBattleTemplate:
+	var melhor: CreatureBattleTemplate = null
+	var menor_distancia := INF
+	for adversario in adversarios:
+		if not _esta_viva(adversario):
+			continue
+		var distancia := c.global_position.distance_to(adversario.global_position)
+		# vantagem para o alvo atual: evita ficar alternando quando as distâncias são parecidas
+		if adversario == c.alvo:
+			distancia -= MARGEM_TROCA_ALVO
+		if distancia < menor_distancia:
+			menor_distancia = distancia
+			melhor = adversario
+	return melhor
 
 func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	var cam: Camera2D = $Camera2D
-	var player: CreatureBattleTemplate = $CreaturePlayerUm
-	var cpu: CreatureBattleTemplate = $CreatureCpuUm
+	var todos := jogadores + inimigos
 	var centro: Vector2 = mapa.limites.get_center()
-	var dados: CreatureResource = player.creature_dados
-	var dados_cpu: CreatureResource = cpu.creature_dados
-	var textura: Texture2D = _textura_creature(dados)
-	var textura_cpu: Texture2D = _textura_creature(dados_cpu)
 
-	for c in [player, cpu]:
+	for c in todos:
 		c.visible = false
 		c.process_mode = Node.PROCESS_MODE_DISABLED
 
@@ -71,39 +119,59 @@ func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	var zoom_foco: float = cam.zoom_min * 1.4
 
 	await get_tree().create_timer(0.6, false).timeout
-	await cam.focar(player.global_position, zoom_foco, 0.9)
-	await _spawnar(player)
-	anuncio.mostrar(dados.creature_name, textura, true)
-
-	await cam.focar(cpu.global_position, zoom_foco, 0.9)
-	await _spawnar(cpu)
-	anuncio.mostrar(dados_cpu.creature_name, textura_cpu, false)
+	await _apresentar_time(jogadores, anuncio, true, zoom_foco)
+	await _apresentar_time(inimigos, anuncio, false, zoom_foco)
 	await get_tree().create_timer(1.4, false).timeout
 
 	await cam.focar(centro, cam.zoom_min, 0.9)
 	var sprite_fumiga := _frame_do_sheet(SHEET_FUMIGA, FUMIGA_LARGURA, FUMIGA_ALTURA, FUMIGA_INDICE)
 	await anuncio.mostrar_ready_fight(sprite_fumiga)
 	cam.liberar()
-	for c in [player, cpu]:
+	for c in todos:
 		c.process_mode = Node.PROCESS_MODE_INHERIT
+
+func _apresentar_time(time: Array[CreatureBattleTemplate], anuncio: AnuncioCreature, do_jogador: bool, zoom_foco: float) -> void:
+	var meio := Vector2.ZERO
+	for c in time:
+		meio += c.global_position / time.size()
+	await $Camera2D.focar(meio, zoom_foco, 0.9)
+
+	for i in time.size():
+		var c := time[i]
+		await _spawnar(c)
+		# empilha os cartões para os dois nomes não ficarem um sobre o outro
+		anuncio.y_jogador = 0.7 - 0.22 * i
+		anuncio.y_inimigo = 0.1 + 0.22 * i
+		anuncio.mostrar(c.creature_dados.creature_name, _textura_creature(c.creature_dados), do_jogador)
 
 func _on_creature_defeated(criatura: CreatureBattleTemplate) -> void:
 	if batalha_encerrada:
 		return
+
+	# sai da física: não bloqueia o caminho nem absorve golpes
+	criatura.set_deferred("collision_layer", 0)
+	criatura.velocity = Vector2.ZERO
+	criatura.life_bar.hide()
+
+	var jogador_perdeu := not jogadores.any(_esta_viva)
+	var cpu_perdeu := not inimigos.any(_esta_viva)
+	if not jogador_perdeu and not cpu_perdeu:
+		_atualizar_alvos()
+		return
+
 	batalha_encerrada = true
-
-	var perdedor: CreatureBattleTemplate = criatura
-	var vencedor: CreatureBattleTemplate = $CreatureCpuUm if criatura == $CreaturePlayerUm else $CreaturePlayerUm
 	_parar_criaturas()
-	vencedor.anim_vitoria()
+	for c in (inimigos if jogador_perdeu else jogadores):
+		if _esta_viva(c):
+			c.anim_vitoria()
 
-	if criatura == $CreaturePlayerUm:
+	if jogador_perdeu:
 		_derrota()
 	else:
 		_vitoria()
 
 func _parar_criaturas() -> void:
-	for c in [$CreaturePlayerUm, $CreatureCpuUm]:
+	for c in jogadores + inimigos:
 		c.alvo = null          # para de atacar e de andar
 		c.velocity = Vector2.ZERO
 		# NÃO desativar o process_mode: senão a animação para junto
@@ -183,39 +251,40 @@ func _frame_do_sheet(sheet: Texture2D, largura: int, altura: int, indice: int) -
 	)
 	return atlas
 
-func _sortear_creature_cpu() -> CreatureResource:
-	var escolhida: CreatureResource = GameState.creature_escolhida
-	var candidatas: Array[CreatureResource] = []
+# Um adversário por vaga, com a mesma forma do mandinho do jogador na mesma posição.
+# Evita os mandinhos do jogador, repetidos na dupla e os da batalha anterior.
+func _sortear_creatures_cpu(do_jogador: Array[CreatureResource], quantidade: int) -> Array[CreatureResource]:
+	var nomes_jogador: Array = do_jogador.map(func(c): return c.creature_name)
+	var anteriores := GameState.ultimo_adversario.split("|", false)
+	var todas: Array[CreatureResource] = []
+	for arquivo in DirAccess.get_files_at(PASTA_CREATURES):
+		if arquivo.ends_with(".tres"):
+			todas.append(load(PASTA_CREATURES + arquivo))
 
-	for arquivo in DirAccess.get_files_at("res://resources/creatures/"):
-		if not arquivo.ends_with(".tres"):
-			continue
-		var c: CreatureResource = load("res://resources/creatures/" + arquivo)
-		if c.creature_name == escolhida.creature_name:
-			continue
-		if c.creature_form != escolhida.creature_form:
-			continue
-		candidatas.append(c)
+	var sorteadas: Array[CreatureResource] = []
+	var nomes_sorteados := PackedStringArray()
+	for i in quantidade:
+		var referencia := do_jogador[i % do_jogador.size()]
+		var candidatas := todas.filter(func(c): return c.creature_form == referencia.creature_form and not c.creature_name in nomes_jogador)
+		var ineditas := candidatas.filter(func(c): return not c.creature_name in nomes_sorteados)
+		if not ineditas.is_empty():
+			candidatas = ineditas
+		var sem_repetir := candidatas.filter(func(c): return not c.creature_name in anteriores)
+		if not sem_repetir.is_empty():
+			candidatas = sem_repetir
 
-	if candidatas.is_empty():
-		return escolhida
+		var sorteada: CreatureResource = referencia if candidatas.is_empty() else candidatas.pick_random()
+		sorteadas.append(sorteada)
+		nomes_sorteados.append(sorteada.creature_name)
 
-	var sem_repetir: Array[CreatureResource] = []
-	for c in candidatas:
-		if c.creature_name != GameState.ultimo_adversario:
-			sem_repetir.append(c)
-	if not sem_repetir.is_empty():
-		candidatas = sem_repetir
-
-	var sorteada: CreatureResource = candidatas.pick_random()
-	GameState.ultimo_adversario = sorteada.creature_name
-	return sorteada
+	GameState.ultimo_adversario = "|".join(nomes_sorteados)
+	return sorteadas
 
 # ===================== TRAILER (apague este bloco para remover) =====================
 var _trocando := false
 
 func _trailer_ligar() -> void:
-	for c in [$CreaturePlayerUm, $CreatureCpuUm]:
+	for c in jogadores + inimigos:
 		if not c.creature_dados.hp_changed.is_connected(_trailer_on_hit):
 			c.creature_dados.hp_changed.connect(_trailer_on_hit)
 

@@ -5,3 +5,5 @@ extends Node2D
 
 @onready var spawn_player: Marker2D = $SpawnPlayer
 @onready var spawn_cpu: Marker2D = $SpawnCpu
+@onready var spawn_player_dois: Marker2D = $SpawnPlayerDois
+@onready var spawn_cpu_dois: Marker2D = $SpawnCpuDois
