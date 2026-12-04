@@ -756,7 +756,13 @@ texture = ExtResource("5_32bpo")
 process_material = SubResource("ParticleProcessMaterial_7o0u8")
 
 [node name="SpawnPlayer" type="Marker2D" parent="." unique_id=1968413964]
-position = Vector2(513, 263)
+position = Vector2(197, 141)
 
 [node name="SpawnCpu" type="Marker2D" parent="." unique_id=978054749]
-position = Vector2(197, 141)
+position = Vector2(513, 263)
+
+[node name="SpawnPlayerDois" type="Marker2D" parent="." unique_id=942473623]
+position = Vector2(197, 263)
+
+[node name="SpawnCpuDois" type="Marker2D" parent="." unique_id=357814503]
+position = Vector2(513, 141)

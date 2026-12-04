@@ -167,11 +167,13 @@ func _sortear_qualidade(m: mobiliaRS) -> Dictionary:
 			return QUALIDADES[i]
 	return QUALIDADES[0]
 
-func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = null) -> Dictionary:
+## dados: mandinho que vai treinar (se omitido, o creature_escolhida).
+func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = null, dados: CreatureResource = null) -> Dictionary:
 	var prop: String = STAT_POR_ATRIBUTO.get(atributo, "")
-	if dias_restantes <= 0 or prop == "" or creature_escolhida == null or mobilia == null:
+	var treinado: CreatureResource = dados if dados != null else creature_escolhida
+	if dias_restantes <= 0 or prop == "" or treinado == null or mobilia == null:
 		return {}
-	var atual = creature_escolhida.get(prop)
+	var atual = treinado.get(prop)
 	if atual == null:
 		push_warning("CreatureResource não tem a variável '%s'" % prop)
 		return {}
@@ -183,13 +185,21 @@ func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = 
 	else:
 		novo = atual * (1.0 + q["bonus"])
 
-	creature_escolhida.set(prop, novo)
+	treinado.set(prop, novo)
 	if criatura_em_cena != null:
 		criatura_em_cena.set(prop, novo)
-	var reg: Dictionary = ciclo.get(atributo, {"antes": atual, "depois": atual, "treinos": 0})
+	# Com mais de um mandinho, o resumo separa os ganhos de cada um.
+	var chave := atributo
+	var indice := mandinhos.find(treinado)
+	if mandinhos.size() > 1 and indice >= 0:
+		var nome: String = treinado.creature_name
+		if mandinhos[0].creature_name == mandinhos[1].creature_name:
+			nome += " %d" % (indice + 1)
+		chave = "%s · %s" % [nome, atributo]
+	var reg: Dictionary = ciclo.get(chave, {"antes": atual, "depois": atual, "treinos": 0})
 	reg["depois"] = novo
 	reg["treinos"] += 1
-	ciclo[atributo] = reg
+	ciclo[chave] = reg
 	dias_restantes -= 1	
 	return {"qualidade": q["nome"], "bonus": q["bonus"], "antes": atual, "depois": novo}
 

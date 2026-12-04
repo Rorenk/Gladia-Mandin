@@ -10,7 +10,7 @@ const CENA_BATALHA := "res://scenes/battle.tscn"
 @export var intensidade_achatamento := 0.3
 @export var velocidade_transicao_escala := 12.0
 @onready var cam: Camera2D = $Camera2D
-@onready var criatura: CreatureBattleTemplate = $CreaturePlayerUm
+@onready var criatura: CreatureBattleTemplate = $CreaturePlayerUm   # mandinho em foco (arrastado/treinando)
 @onready var botao_loja: BaseButton = $UI/Barra/BotaoLoja
 @onready var botao_inventario: BaseButton = $UI/Barra/BotaoInventario
 @onready var inventario: InventarioUI = $UI/PanelInventory
@@ -20,7 +20,9 @@ const CENA_BATALHA := "res://scenes/battle.tscn"
 
 var painel_treino: TrainingPanel
 var preso_no_slot: SlotMobilia = null
-var tempo_animacao := 0.0
+var criaturas: Array[CreatureBattleTemplate] = []
+var _dados_originais := {}   # criatura em cena -> CreatureResource no GameState
+var _tempo_animacao := {}    # criatura em cena -> fase do squash
 var arrastando := false
 var _arrastando_mobilia := false
 var label_dias: Label
@@ -28,11 +30,7 @@ var resumo: ResumoTreinoPanel
 var confirmacao_batalha: ConfirmacaoBatalhaPanel
 
 func _ready() -> void:
-	criatura._carregar_creature_data(GameState.creature_escolhida.duplicate(true))
-	criatura.set_physics_process(false)
-	
-	if criatura.life_bar != null:
-		criatura.life_bar.visible = false
+	_criar_mandinhos()
 
 	_ajustar_camera()
 	get_viewport().size_changed.connect(_ajustar_camera)
@@ -59,6 +57,32 @@ func _ready() -> void:
 	confirmacao_batalha = ConfirmacaoBatalhaPanel.new()
 	$UI.add_child(confirmacao_batalha)
 	confirmacao_batalha.confirmado.connect(_ir_para_batalha)
+
+# Um mandinho em cena para cada mandinho possuído.
+func _criar_mandinhos() -> void:
+	var lista: Array[CreatureResource] = GameState.mandinhos.duplicate()
+	if lista.is_empty():
+		lista.append(GameState.creature_escolhida)
+	criaturas = [criatura]
+	# Duplica antes de carregar os dados, para a cópia não herdar sinais conectados.
+	for i in range(1, lista.size()):
+		var copia := criatura.duplicate() as CreatureBattleTemplate
+		copia.name = "CreaturePlayer%d" % (i + 1)
+		copia.position = criatura.position + Vector2(220.0 * i, 0)
+		add_child(copia)
+		for outra in criaturas:
+			copia.add_collision_exception_with(outra)
+			outra.add_collision_exception_with(copia)
+		criaturas.append(copia)
+
+	for i in criaturas.size():
+		var c := criaturas[i]
+		c._carregar_creature_data(lista[i].duplicate(true))
+		c.set_physics_process(false)
+		if c.life_bar != null:
+			c.life_bar.visible = false
+		_dados_originais[c] = lista[i]
+		_tempo_animacao[c] = randf() * TAU
 
 func _ajustar_camera() -> void:
 	var tela := get_viewport_rect().size
@@ -93,10 +117,13 @@ func _fechar_outros_paineis(manter: Control) -> void:
 	if manter != inventario_mandinhos:
 		inventario_mandinhos.hide()
 
+# TAB faz o mesmo que clicar no botão do inventário de mandinhos.
+# Usa _input para a UI não consumir o TAB na navegação de foco.
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
 		return
 	get_viewport().set_input_as_handled()
+	# Com a confirmação de batalha aberta o botão fica bloqueado; o TAB também.
 	if not confirmacao_batalha.visible:
 		_alternar_inventario_mandinhos()
 
@@ -104,9 +131,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if preso_no_slot != null:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if not criatura.pode_andar:
-			arrastando = true
-			criatura.set_meta("sendo_arrastado", true)
+		# pode_andar fica false no mandinho que está sob o mouse.
+		for c in criaturas:
+			if not c.pode_andar:
+				criatura = c
+				arrastando = true
+				criatura.set_meta("sendo_arrastado", true)
+				break
 
 func _soltar() -> void:
 	arrastando = false
@@ -118,66 +149,65 @@ func _physics_process(delta: float) -> void:
 	if arrastando and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_soltar()
 
-	if preso_no_slot != null:
-		_manter_preso(delta)
-		return
-
-	if arrastando:
-		_arrastar_criatura(delta)
-	else:
-		_mover_criatura(delta)
+	for c in criaturas:
+		if c == criatura and preso_no_slot != null:
+			_manter_preso(delta)
+		elif c == criatura and arrastando:
+			_arrastar_criatura(delta)
+		else:
+			_mover_criatura(c, delta)
 
 func _arrastar_criatura(delta: float) -> void:
 	var destino := get_global_mouse_position().clamp(quarto.position, quarto.end)
 	criatura.global_position = destino
 	criatura.velocity = Vector2.ZERO
 
-	tempo_animacao += delta * velocidade_squash
-	var onda := sin(tempo_animacao)
+	_tempo_animacao[criatura] += delta * velocidade_squash
+	var onda := sin(_tempo_animacao[criatura])
 	var escala_achatada := Vector2(
-		_escala_atual() * (1.0 + intensidade_achatamento + onda * intensidade_squash),
-		_escala_atual() * (1.0 - intensidade_achatamento - onda * intensidade_squash)
+		_escala_atual(criatura) * (1.0 + intensidade_achatamento + onda * intensidade_squash),
+		_escala_atual(criatura) * (1.0 - intensidade_achatamento - onda * intensidade_squash)
 	)
 	criatura.scale = criatura.scale.lerp(escala_achatada, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
-func _mover_criatura(delta: float) -> void:
-	if not criatura.pode_andar:
-		criatura.scale = criatura.scale.lerp(Vector2.ONE * _escala_atual(), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+func _mover_criatura(c: CreatureBattleTemplate, delta: float) -> void:
+	if not c.pode_andar:
+		c.scale = c.scale.lerp(Vector2.ONE * _escala_atual(c), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 		return
 
-	criatura.velocity = criatura.direcao * criatura.creature_dados.creature_speed
+	c.velocity = c.direcao * c.creature_dados.creature_speed
 
-	if criatura.direcao.x < 0:
-		criatura.sprite.flip_h = true
-	elif criatura.direcao.x > 0:
-		criatura.sprite.flip_h = false
+	if c.direcao.x < 0:
+		c.sprite.flip_h = true
+	elif c.direcao.x > 0:
+		c.sprite.flip_h = false
 
-	tempo_animacao += delta * velocidade_squash
-	var onda := sin(tempo_animacao)
+	_tempo_animacao[c] += delta * velocidade_squash
+	var onda := sin(_tempo_animacao[c])
 	var escala_squash := Vector2(
-		_escala_atual() * (1.0 + onda * intensidade_squash),
-		_escala_atual() * (1.0 - onda * intensidade_squash)
+		_escala_atual(c) * (1.0 + onda * intensidade_squash),
+		_escala_atual(c) * (1.0 - onda * intensidade_squash)
 	)
-	criatura.scale = criatura.scale.lerp(escala_squash, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+	c.scale = c.scale.lerp(escala_squash, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
-	criatura.trocar_direcao_timer -= delta
-	if criatura.trocar_direcao_timer <= 0:
-		criatura._sortear_nova_direcao()
+	c.trocar_direcao_timer -= delta
+	if c.trocar_direcao_timer <= 0:
+		c._sortear_nova_direcao()
 
-	criatura.move_and_slide()
-	_checar_paredes()
+	c.move_and_slide()
+	_checar_paredes(c)
 
-func _checar_paredes() -> void:
-	for i in criatura.get_slide_collision_count():
-		var colisao := criatura.get_slide_collision(i)
+func _checar_paredes(c: CreatureBattleTemplate) -> void:
+	for i in c.get_slide_collision_count():
+		var colisao := c.get_slide_collision(i)
 		var objeto := colisao.get_collider() as Node
 		if objeto != null and objeto.is_in_group("limite"):
-			criatura.direcao = (quarto.get_center() - criatura.global_position).normalized()
+			c.direcao = (quarto.get_center() - c.global_position).normalized()
 			break
 
-func _escala_atual() -> float:
-	var t := clampf(inverse_lerp(quarto.position.y, quarto.end.y, criatura.global_position.y), 0.0, 1.0)
-	return criatura.escala_base * lerpf(escala_longe, escala_perto, t)
+func _escala_atual(c: CreatureBattleTemplate) -> float:
+	var t := clampf(inverse_lerp(quarto.position.y, quarto.end.y, c.global_position.y), 0.0, 1.0)
+	return c.escala_base * lerpf(escala_longe, escala_perto, t)
 
 func _slots() -> Array[SlotMobilia]:
 	var lista: Array[SlotMobilia] = []
@@ -224,7 +254,7 @@ func _area_slot_tela(slot: SlotMobilia) -> Rect2:
 func _manter_preso(delta: float) -> void:
 	criatura.global_position = _ponto_de_treino(preso_no_slot)
 	criatura.velocity = Vector2.ZERO
-	criatura.scale = criatura.scale.lerp(Vector2.ONE * _escala_atual(), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
+	criatura.scale = criatura.scale.lerp(Vector2.ONE * _escala_atual(criatura), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
 func _ponto_de_treino(slot: SlotMobilia) -> Vector2:
 	return slot.global_position + Vector2(0, slot.tamanho.y / 2.0)
@@ -242,7 +272,7 @@ func _checar_treino() -> void:
 			return
 
 func _ao_confirmar_treino(slot: SlotMobilia, atributo: String) -> void:
-	var r = GameState.treinar(atributo, slot.mobilia, criatura.creature_dados)
+	var r = GameState.treinar(atributo, slot.mobilia, criatura.creature_dados, _dados_originais[criatura])
 	if r.is_empty():
 		return
 	_atualizar_dias()

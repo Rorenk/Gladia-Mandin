@@ -1291,8 +1291,14 @@ turbulence_influence_min = 0.02
 script = ExtResource("1_ikval")
 limites = Rect2(0, 0, 630, 360)
 
+[node name="SpawnPlayerDois" type="Marker2D" parent="." unique_id=391931332]
+position = Vector2(193, 273)
+
 [node name="SpawnCpu" type="Marker2D" parent="." unique_id=885736030]
 position = Vector2(440, 280)
+
+[node name="SpawnCpuDois" type="Marker2D" parent="." unique_id=656068172]
+position = Vector2(440, 180)
 
 [node name="SpawnPlayer" type="Marker2D" parent="." unique_id=1165404053]
 position = Vector2(190, 180)

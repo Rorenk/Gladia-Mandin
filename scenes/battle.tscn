@@ -15,6 +15,13 @@ scale = Vector2(0.99999994, 0.99999994)
 [node name="CreatureCpuUm" parent="." unique_id=1567605967 instance=ExtResource("3_p1qf1")]
 position = Vector2(44, 25)
 
+[node name="CreaturePlayerDois" parent="." unique_id=1606261371 instance=ExtResource("3_p1qf1")]
+position = Vector2(603, 68.00003)
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="CreatureCpuDois" parent="." unique_id=1863311938 instance=ExtResource("3_p1qf1")]
+position = Vector2(49, 322)
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1983984422]
 position = Vector2(329, 200)
 script = ExtResource("5_lpir7")
