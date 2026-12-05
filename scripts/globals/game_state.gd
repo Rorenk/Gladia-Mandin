@@ -11,7 +11,7 @@ var dinheiro: int = 100
 var ciclo: Dictionary = {}
 var ultimo_adversario: String = ""
 
-const TOTAL_BATALHAS_CAMPANHA := 7
+const TOTAL_BATALHAS_CAMPANHA := 5
 const CENA_MAPA_CAMPANHA := "res://scenes/campaign_map.tscn"
 const CENA_CASA := "res://scenes/training.tscn"
 const CENA_BATALHA := "res://scenes/battle.tscn"
@@ -48,7 +48,7 @@ func iniciar_campanha() -> void:
 	adversarios_campanha.append_array(mesma_forma)
 	adversarios_campanha.append_array(outras_formas)
 	if adversarios_campanha.size() < TOTAL_BATALHAS_CAMPANHA:
-		push_error("A campanha precisa de sete adversários distintos em resources/creatures/.")
+		push_error("A campanha precisa de cinco adversarios distintos em resources/creatures/.")
 
 func obter_adversario_campanha() -> CreatureResource:
 	if not campanha_ativa or batalhas_concluidas < 0 or batalhas_concluidas >= TOTAL_BATALHAS_CAMPANHA:

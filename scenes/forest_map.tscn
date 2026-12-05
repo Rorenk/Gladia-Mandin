@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://duumxl6niustr"]
 
-[ext_resource type="Script" uid="uid://i5m8a73uwne1" path="res://scripts/scenes/mapa_base.gd" id="1_ikval"]
+[ext_resource type="Script" uid="uid://b8hmqy710r1ml" path="res://scripts/scenes/mapa_base.gd" id="1_ikval"]
 [ext_resource type="Texture2D" uid="uid://kp2o5nm23u2e" path="res://assets/sprites/tilesets/Piknik basket.png" id="1_pc6xd"]
 [ext_resource type="Texture2D" uid="uid://dy8ghpku2n4rc" path="res://assets/sprites/tilesets/Birch wood Biom.png" id="2_ikval"]
 [ext_resource type="Texture2D" uid="uid://d3eg3u35uset0" path="res://assets/sprites/tilesets/blue_tint_Grass_Tile_Layers3.png" id="3_kim1x"]

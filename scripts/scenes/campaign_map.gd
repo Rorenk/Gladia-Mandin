@@ -3,8 +3,8 @@ class_name CampaignMap
 
 ## Pontos de cada etapa no viewport 640 x 360. Podem ser editados no Inspector.
 @export var stage_positions: Array[Vector2] = [
-	Vector2(92, 276), Vector2(174, 222), Vector2(253, 249),
-	Vector2(335, 178), Vector2(414, 199), Vector2(500, 126), Vector2(580, 82),
+	Vector2(90, 278), Vector2(205, 218), Vector2(320, 262),
+	Vector2(430, 175), Vector2(548, 100),
 ]
 
 const COR_FUNDO := Color("#110b28")
@@ -15,6 +15,9 @@ const COR_DESTAQUE := Color("#ffc944")
 var _route_curve := Curve2D.new()
 var _stage_offsets: Array[float] = []
 var _player_marker: AnimatedSprite2D
+var _enemy_markers: Array[AnimatedSprite2D] = []
+var _sprite_toggle_timer := 0.0
+var _alternate_sprite_frame := 0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -24,11 +27,24 @@ func _ready() -> void:
 	queue_redraw()
 	_animate_progress()
 
+func _process(delta: float) -> void:
+	_sprite_toggle_timer -= delta
+	if _sprite_toggle_timer > 0.0:
+		return
+	_sprite_toggle_timer = 0.45
+	_alternate_sprite_frame = 1 - _alternate_sprite_frame
+	if _player_marker != null:
+		_set_sprite_frame(_player_marker, _alternate_sprite_frame)
+	var progresso := clampi(GameState.batalhas_concluidas, 0, GameState.TOTAL_BATALHAS_CAMPANHA)
+	for i in _enemy_markers.size():
+		if i >= progresso:
+			_set_sprite_frame(_enemy_markers[i], _alternate_sprite_frame)
+
 func _build_route_curve() -> void:
 	_route_curve.clear_points()
 	_stage_offsets.clear()
 	if stage_positions.size() != GameState.TOTAL_BATALHAS_CAMPANHA:
-		push_error("O mapa da campanha precisa de sete pontos configurados.")
+		push_error("O mapa da campanha precisa de cinco etapas configuradas.")
 		return
 
 	var points: Array[Vector2] = [stage_positions[0] + Vector2(-55.0, 48.0)]
@@ -78,9 +94,13 @@ func _build_stage_markers() -> void:
 			retrato.z_index = 1
 			if i < progresso:
 				retrato.modulate = COR_CONCLUIDA
+				_set_sprite_frame(retrato, 3)
 			elif i > progresso:
 				retrato.modulate = Color(0.55, 0.52, 0.62, 0.48)
-			_add_idle_animation(retrato)
+				_set_sprite_frame(retrato, 0)
+			else:
+				_set_sprite_frame(retrato, 0)
+			_enemy_markers.append(retrato)
 			add_child(retrato)
 
 		var numero := Label.new()
@@ -100,7 +120,7 @@ func _build_player_marker() -> void:
 	_player_marker.sprite_frames = GameState.creature_escolhida.creature_sprite_sheet
 	_player_marker.scale = Vector2.ONE * 0.9
 	_player_marker.z_index = 5
-	_add_idle_animation(_player_marker)
+	_set_sprite_frame(_player_marker, 0)
 	add_child(_player_marker)
 
 func _animate_progress() -> void:
@@ -113,7 +133,7 @@ func _animate_progress() -> void:
 	var inicio: float
 	var destino: float
 	if progresso >= GameState.TOTAL_BATALHAS_CAMPANHA:
-		# A campanha acabou: deixa o marcador no sétimo ponto antes da conclusão.
+		# The campaign is complete; keep the marker at the final stage.
 		inicio = _stage_offsets.back()
 		destino = inicio
 	else:
@@ -129,14 +149,19 @@ func _animate_progress() -> void:
 func _mover_marcador(offset: float) -> void:
 	_player_marker.position = _route_curve.sample_baked(offset)
 
-func _add_idle_animation(sprite: AnimatedSprite2D) -> void:
+func _set_sprite_frame(sprite: AnimatedSprite2D, frame_index: int) -> void:
 	var frames := sprite.sprite_frames
 	if frames == null:
 		return
-	var animation: StringName = &"idle"
+	var animation: StringName = &"default"
 	if not frames.has_animation(animation):
 		var available := frames.get_animation_names()
 		if available.is_empty():
 			return
 		animation = StringName(available[0])
-	sprite.play(animation)
+	var frame_count := frames.get_frame_count(animation)
+	if frame_count <= 0:
+		return
+	sprite.stop()
+	sprite.animation = animation
+	sprite.frame = clampi(frame_index, 0, frame_count - 1)

@@ -12,12 +12,32 @@ extends Resource
 @export var attack_texture: Texture2D
 ## Fração do ataque da criatura somada ao dano base (0.10 = 10%).
 @export_range(0.0, 1.0, 0.01) var strength_scaling: float = 0.10
+@export_range(0.0, 0.05, 0.001) var critical_chance_per_luck: float = 0.005
+@export_range(0.0, 1.0, 0.01) var critical_chance_cap: float = 0.45
+@export_range(1.0, 4.0, 0.05) var critical_damage_multiplier: float = 1.75
+@export_range(1.0, 4.0, 0.05) var critical_knockback_multiplier: float = 1.8
 
 func calcular_dano(usuario: CreatureBattleTemplate, dano_base: int) -> int:
 	if usuario == null or usuario.creature_dados == null:
 		return maxi(dano_base, 0)
 	var forca := maxi(usuario.creature_dados.creature_attack, 0)
 	return maxi(roundi(float(dano_base) + float(forca) * strength_scaling), 0)
+
+func calcular_impacto(usuario: CreatureBattleTemplate, dano_base: int, knockback_force: float = 0.0) -> Dictionary:
+	var dano := calcular_dano(usuario, dano_base)
+	var sorte := 0
+	if usuario != null and usuario.creature_dados != null:
+		sorte = maxi(usuario.creature_dados.creature_luck, 0)
+	var chance_critico := clampf(float(sorte) * critical_chance_per_luck, 0.0, critical_chance_cap)
+	var critico := randf() < chance_critico
+	if critico:
+		dano = roundi(float(dano) * critical_damage_multiplier)
+		knockback_force *= critical_knockback_multiplier
+	return {
+		"damage": dano,
+		"knockback_force": knockback_force,
+		"critical": critico,
+	}
 
 func get_icon() -> Texture2D:
 	return skill_icon if skill_icon != null else attack_texture

@@ -12,6 +12,7 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 	if not is_instance_valid(alvo) or usuario.global_position.distance_to(alvo.global_position) > attack_range:
 		return false
 	var hitbox := HITBOX_SCENE.instantiate() as AttackHitbox
+	hitbox.configurar_ataque(self, usuario, damage)
 	var shape := hitbox_shape.duplicate(true) as Shape2D if hitbox_shape != null else CircleShape2D.new()
 	if shape is CircleShape2D:
 		(shape as CircleShape2D).radius = attack_range
@@ -26,5 +27,5 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 		hitbox.knockback_duration = knockback_duration
 	usuario.get_parent().add_child(hitbox)
 	hitbox.global_position = usuario.global_position
-	hitbox.hitbox_config(shape, calcular_dano(usuario, damage), maxf(hitbox_duration, 0.2), attack_texture)
+	hitbox.hitbox_config(shape, damage, maxf(hitbox_duration, 0.2), attack_texture)
 	return true

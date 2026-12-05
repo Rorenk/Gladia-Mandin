@@ -19,6 +19,7 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 	var direction := (usuario.alvo.global_position - usuario.global_position).normalized()
 	
 	var hitbox = HITBOX_SCENE.instantiate()
+	hitbox.configurar_ataque(self, usuario, damage)
 	hitbox.hit_particle = attack_particle
 	usuario.get_parent().add_child(hitbox)
 	hitbox.global_position = usuario.global_position + direction
@@ -31,7 +32,7 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 		hitbox.knockback_force = knockback_force
 		hitbox.knockback_duration = knockback_duration
 
-	hitbox.hitbox_config(hitbox_shape, calcular_dano(usuario, damage), hitbox_duration, attack_texture)
+	hitbox.hitbox_config(hitbox_shape, damage, hitbox_duration, attack_texture)
 	return true
 
 

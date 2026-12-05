@@ -7,7 +7,10 @@
 [resource]
 script = ExtResource("1")
 attack_range = 190.0
-mine_speed = 115.0
+mine_count = 2
+path_ahead_distance = 96.0
+placement_spread = 38.0
+placement_attempts = 16
 arm_delay = 0.55
 explosion_radius = 56.0
 knockback_force = 180.0

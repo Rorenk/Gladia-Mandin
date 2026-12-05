@@ -2,6 +2,8 @@ extends CharacterBody2D
 class_name CreatureBattleTemplate
 
 signal creature_defeated(criatura: CreatureBattleTemplate)
+signal stats_hovered(criatura: CreatureBattleTemplate)
+signal stats_hover_exited(criatura: CreatureBattleTemplate)
 
 const DAMAGE_NUMBER_SCENE: PackedScene = preload("res://scenes/damage_number.tscn")
 
@@ -65,6 +67,10 @@ var inimigos_mask := 0
 var _hop_fase := 0.0
 var _sprite_pos_base := Vector2.ZERO
 var _sprite_scale_base := Vector2.ONE
+var _last_move_position := Vector2.ZERO
+var _stuck_timer := 0.0
+var _detour_timer := 0.0
+var _detour_target := Vector2.ZERO
 
 
 func _carregar_creature_data(dados: CreatureResource) -> void:
@@ -103,22 +109,28 @@ func _on_defeated() -> void:
 func _ready() -> void:
 	_sprite_pos_base = sprite.position
 	_sprite_scale_base = sprite.scale
+	_last_move_position = global_position
+	nav_agent.path_desired_distance = 8.0
+	nav_agent.target_desired_distance = 18.0
 	_sortear_nova_direcao()
 
 func _on_creature_battle_template_area_2d_mouse_entered() -> void:
 	pode_andar = false
+	stats_hovered.emit(self)
 
 
 func _on_creature_battle_template_area_2d_mouse_exited() -> void:
 	pode_andar = true
+	stats_hover_exited.emit(self)
 
 
-func apply_knockback(force: Vector2, duration: float) -> void:
+func apply_knockback(force: Vector2, duration: float, attack_damage: int = 0) -> void:
 	force *= knockback_mult
 	duration *= knockback_mult
 	is_in_knockback = true
 	var vel = force
 	var tempo_restante = duration
+	var impacted_environment: Dictionary = {}
 
 	while tempo_restante > 0.0:
 		# physics_frame continua sendo emitido no pause: espera sem mover.
@@ -128,6 +140,23 @@ func apply_knockback(force: Vector2, duration: float) -> void:
 		var delta = get_process_delta_time()
 		velocity = vel
 		move_and_slide()
+		for collision_index in get_slide_collision_count():
+			var collision := get_slide_collision(collision_index)
+			var obstacle: Object = collision.get_collider()
+			if obstacle == null:
+				continue
+			var obstacle_id := obstacle.get_instance_id()
+			if impacted_environment.has(obstacle_id):
+				continue
+			for controller in get_tree().get_nodes_in_group("environment_destruction_controllers"):
+				if bool(controller.call("apply_impact", obstacle, collision.get_collider_rid(), maxi(attack_damage, 1))):
+					impacted_environment[obstacle_id] = true
+					var collision_damage := maxi(roundi(float(attack_damage) * 0.25), 0)
+					if collision_damage > 0:
+						creature_dados.receber_dano(collision_damage)
+					break
+		if creature_dados.creature_current_hp <= 0:
+			break
 		vel = vel.move_toward(Vector2.ZERO, vel.length() / tempo_restante * delta)
 		tempo_restante -= delta
 		await get_tree().physics_frame
@@ -145,14 +174,21 @@ func _physics_process(delta: float) -> void:
 	if alvo == null:
 		return
 
-	var fugindo: bool = attack_manager.todos_em_cooldown()
-
 	attack_manager.use_basic_attack(creature_dados.basic_attack, self, alvo)
-
+	# Durante o cooldown, mantenha a posição de combate quando já estiver no alcance.
+	var fugindo: bool = attack_manager.todos_em_cooldown()
 	if fugindo:
-		nav_agent.target_position = _ponto_de_fuga(delta, not _fugindo_antes)
+		_detour_timer = maxf(0.0, _detour_timer - delta)
+		if _detour_timer > 0.0:
+			nav_agent.target_position = _detour_target
+		else:
+			nav_agent.target_position = _ponto_de_fuga(delta, not _fugindo_antes)
 	else:
-		nav_agent.target_position = alvo.global_position
+		_detour_timer = maxf(0.0, _detour_timer - delta)
+		if _detour_timer > 0.0:
+			nav_agent.target_position = _detour_target
+		else:
+			nav_agent.target_position = alvo.global_position
 	_fugindo_antes = fugindo
 
 	if nav_agent.is_navigation_finished():
@@ -161,8 +197,8 @@ func _physics_process(delta: float) -> void:
 
 	var proximo_ponto := nav_agent.get_next_path_position()
 	var direcao_nav = (proximo_ponto - global_position).normalized()
-	var mult := multiplicador_fuga if fugindo else 1.0
-	velocity = direcao_nav * creature_dados.creature_speed * mult
+	var velocidade := creature_dados.creature_speed * (multiplicador_fuga if fugindo else 1.0)
+	velocity = direcao_nav * velocidade
 
 	if direcao_nav.x < 0:
 		sprite.flip_h = true
@@ -170,6 +206,42 @@ func _physics_process(delta: float) -> void:
 		sprite.flip_h = false
 
 	move_and_slide()
+	var deslocamento := global_position.distance_to(_last_move_position)
+	if velocity.length() > 15.0 and deslocamento < 0.6:
+		_stuck_timer += delta
+	else:
+		_stuck_timer = 0.0
+	_last_move_position = global_position
+	if _stuck_timer >= 0.45:
+		_criar_desvio()
+		_stuck_timer = 0.0
+
+func _criar_desvio() -> void:
+	if not is_instance_valid(alvo):
+		return
+	var toward := (alvo.global_position - global_position).normalized()
+	var fugindo: bool = attack_manager.todos_em_cooldown()
+	if fugindo:
+		toward = -toward
+	if toward == Vector2.ZERO:
+		return
+	var nav_map := nav_agent.get_navigation_map()
+	var best := global_position
+	var best_score := INF
+	for degrees in [-75.0, 75.0, -120.0, 120.0]:
+		var candidate := global_position + toward.rotated(deg_to_rad(degrees)) * 64.0
+		candidate = NavigationServer2D.map_get_closest_point(nav_map, candidate)
+		var score := global_position.distance_to(candidate)
+		if fugindo:
+			score -= candidate.distance_to(alvo.global_position) * 0.35
+		else:
+			score += candidate.distance_to(alvo.global_position) * 0.35
+		if candidate.distance_to(global_position) > 12.0 and score < best_score:
+			best = candidate
+			best_score = score
+	if best != global_position:
+		_detour_target = best
+		_detour_timer = 0.9
 
 func _ponto_de_fuga(delta: float, comecou: bool) -> Vector2:
 	_fuga_timer -= delta
@@ -180,24 +252,43 @@ func _ponto_de_fuga(delta: float, comecou: bool) -> Vector2:
 
 
 func _escolher_destino_fuga() -> Vector2:
-	var longe := (global_position - alvo.global_position).normalized()
-	if longe == Vector2.ZERO:
-		longe = Vector2.RIGHT.rotated(randf() * TAU)
-
-	var mapa := nav_agent.get_navigation_map()
+	if not is_instance_valid(alvo):
+		return global_position
+	var away := (global_position - alvo.global_position).normalized()
+	if away == Vector2.ZERO:
+		away = Vector2.RIGHT.rotated(randf() * TAU)
+	var nav_map := nav_agent.get_navigation_map()
 	var melhor := global_position
 	var melhor_nota := -INF
+	var area_query := PhysicsShapeQueryParameters2D.new()
+	var area_shape := CircleShape2D.new()
+	area_shape.radius = 26.0
+	area_query.shape = area_shape
+	area_query.collision_mask = 1
+	area_query.collide_with_bodies = true
+	area_query.collide_with_areas = false
 
 	# sorteia alguns candidatos e fica com o que dá mais distância do inimigo
-	for i in 6:
-		var angulo := deg_to_rad(randf_range(-fuga_desvio_max, fuga_desvio_max))
-		var dist := randf_range(distancia_fuga * 0.5, distancia_fuga)
-		var candidato := global_position + longe.rotated(angulo) * dist
-		candidato = NavigationServer2D.map_get_closest_point(mapa, candidato)
-		var nota := candidato.distance_to(alvo.global_position) + randf_range(0.0, 60.0)
-		if nota > melhor_nota:
-			melhor_nota = nota
-			melhor = candidato
+	for degrees in [-80.0, -55.0, -30.0, 0.0, 30.0, 55.0, 80.0, 140.0, -140.0]:
+		var direction := away.rotated(deg_to_rad(degrees))
+		var distance := randf_range(distancia_fuga * 0.65, distancia_fuga)
+		var candidate := NavigationServer2D.map_get_closest_point(nav_map, global_position + direction * distance)
+		if candidate.distance_to(global_position) < 28.0:
+			continue
+		var path := NavigationServer2D.map_get_path(nav_map, global_position, candidate, true)
+		if path.size() < 2:
+			continue
+		var path_length := 0.0
+		for point_index in range(1, path.size()):
+			path_length += path[point_index - 1].distance_to(path[point_index])
+		area_query.transform = Transform2D(0.0, candidate)
+		var blockers := get_world_2d().direct_space_state.intersect_shape(area_query, 8)
+		var open_bonus := 1.0 / (1.0 + float(blockers.size()))
+		var away_score := (candidate - global_position).normalized().dot(away)
+		var score := candidate.distance_to(alvo.global_position) + open_bonus * 70.0 + away_score * 45.0 - absf(path_length - distance) * 0.25
+		if score > melhor_nota:
+			melhor_nota = score
+			melhor = candidate
 	return melhor
 
 func _sortear_nova_direcao() -> void:

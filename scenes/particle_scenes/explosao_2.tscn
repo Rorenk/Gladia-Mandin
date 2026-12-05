@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://jgabp6ks42m6"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/attack_sprites/raio.png" id="1_effect"]
+
 [sub_resource type="Curve" id="Curve_ejq7b"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
@@ -9,10 +11,14 @@ point_count = 2
 [node name="CPUParticles2D" type="CPUParticles2D" parent="." unique_id=334162049]
 emitting = false
 one_shot = true
+amount = 12
+lifetime = 0.55
 explosiveness = 1.0
 spread = 180.0
 gravity = Vector2(0, 0)
 initial_velocity_max = 49.72
-scale_amount_max = 3.0
+scale_amount_min = 0.25
+scale_amount_max = 0.75
 scale_amount_curve = SubResource("Curve_ejq7b")
 color = Color(1, 0.627451, 0.03137255, 1)
+texture = ExtResource("1_effect")

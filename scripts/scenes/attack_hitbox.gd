@@ -1,6 +1,8 @@
 extends Area2D
 class_name AttackHitbox
 
+const ATTACK_EFFECTS := preload("res://scripts/abilities/attacks/attack_effects.gd")
+
 var damage: int
 var already_hit: Array[CreatureBattleTemplate] = []
 var knockback_direction := Vector2.ZERO
@@ -14,11 +16,16 @@ var homing_turn_rate := 0.0
 var ricochets_remaining := 0
 var ricochet_range := 220.0
 var pierced_targets := 0
-var _last_hit: CreatureBattleTemplate
-var _allow_repeat_hit := false
-var _bouncing_away := false
 var hit_particle: PackedScene
 var attack_texture: Texture2D
+var attack_resource: AttackBase
+var base_damage := 0
+var _environment_hits: Dictionary = {}
+
+func configurar_ataque(ataque: AttackBase, usuario: CreatureBattleTemplate, dano_base: int) -> void:
+	attack_resource = ataque
+	caster = usuario
+	base_damage = dano_base
 
 func hitbox_config(shape: Shape2D, dano: int, duration: float, texture: Texture2D) -> void:
 	$AttackHitboxCollision.shape = shape
@@ -29,53 +36,79 @@ func hitbox_config(shape: Shape2D, dano: int, duration: float, texture: Texture2
 	damage = dano
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
+	if not body_shape_entered.is_connected(_on_body_shape_entered):
+		body_shape_entered.connect(_on_body_shape_entered)
 	await get_tree().create_timer(maxf(duration, 0.01), false).timeout
 	if is_instance_valid(self):
 		queue_free()
 
 func _physics_process(delta: float) -> void:
-	if _bouncing_away and is_instance_valid(_last_hit):
-		if global_position.distance_to(_last_hit.global_position) >= 34.0:
-			_bouncing_away = false
-			homing_target = _last_hit
-			homing_turn_rate = 10000.0
-	elif homing_turn_rate > 0.0 and is_instance_valid(homing_target):
+	if homing_turn_rate > 0.0 and is_instance_valid(homing_target):
 		var desired := (homing_target.global_position - global_position).normalized()
 		if velocity.length() > 0.0:
 			var current := velocity.normalized()
 			var angle := current.angle_to(desired)
 			var max_turn := deg_to_rad(homing_turn_rate) * delta
 			velocity = current.rotated(clampf(angle, -max_turn, max_turn)) * velocity.length()
-	global_position += velocity * delta
+	if velocity == Vector2.ZERO:
+		return
+	var displacement := velocity * delta
+	var collision := get_node_or_null("AttackHitboxCollision") as CollisionShape2D
+	var step_size := 4.0
+	if collision != null and collision.shape is CircleShape2D:
+		step_size = maxf((collision.shape as CircleShape2D).radius * 0.75, 2.0)
+	var steps := clampi(ceili(displacement.length() / step_size), 1, 64)
+	var step := displacement / float(steps)
+	for _step_index in steps:
+		global_position += step
+		_check_projectile_overlap()
+		if is_queued_for_deletion():
+			return
+
+func _check_projectile_overlap() -> void:
+	var collision := get_node_or_null("AttackHitboxCollision") as CollisionShape2D
+	if collision == null or collision.shape == null or not is_inside_tree():
+		return
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = collision.shape
+	query.transform = collision.global_transform
+	query.collision_mask = collision_mask
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	if is_instance_valid(caster):
+		query.exclude = [caster.get_rid()]
+	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var body := result.get("collider") as Node2D
+		if body != null:
+			_on_body_entered(body)
+		if is_queued_for_deletion():
+			return
 
 func _on_body_entered(body: Node2D) -> void:
 	if not body is CreatureBattleTemplate or body == caster:
 		return
 	var criatura := body as CreatureBattleTemplate
-	if criatura in already_hit and not _allow_repeat_hit:
+	if criatura.creature_dados == null or criatura.creature_dados.creature_current_hp <= 0 or criatura in already_hit:
 		return
-	_allow_repeat_hit = false
-	if not criatura in already_hit:
-		already_hit.append(criatura)
-	_last_hit = criatura
-	criatura.creature_dados.receber_dano(damage)
-	if knockback_force > 0.0 and knockback_direction != Vector2.ZERO:
-		criatura.apply_knockback(knockback_direction * knockback_force, knockback_duration)
+	already_hit.append(criatura)
+	var dano_impacto := damage
+	var forca_recuo := knockback_force
+	if attack_resource != null and is_instance_valid(caster):
+		var impacto := attack_resource.calcular_impacto(caster, base_damage, knockback_force)
+		dano_impacto = impacto["damage"]
+		forca_recuo = impacto["knockback_force"]
+	criatura.creature_dados.receber_dano(dano_impacto)
+	if forca_recuo > 0.0 and knockback_direction != Vector2.ZERO and criatura.creature_dados.creature_current_hp > 0:
+		criatura.apply_knockback(knockback_direction * forca_recuo, knockback_duration, dano_impacto)
 	_spawn_attack_particle(global_position)
 
 	if ricochets_remaining > 0:
 		ricochets_remaining -= 1
 		var proximo := _achar_alvo_ricochete()
 		if proximo != null:
-			if proximo == criatura:
-				_bouncing_away = true
-				homing_target = null
-				velocity = -velocity.normalized() * maxf(velocity.length(), 1.0)
-			else:
-				homing_target = proximo
-				homing_turn_rate = 10000.0
-				velocity = (proximo.global_position - global_position).normalized() * maxf(velocity.length(), 1.0)
-			_allow_repeat_hit = true
+			homing_target = proximo
+			homing_turn_rate = 10000.0
+			velocity = (proximo.global_position - global_position).normalized() * maxf(velocity.length(), 1.0)
 			return
 	if pierced_targets > 0:
 		pierced_targets -= 1
@@ -83,39 +116,40 @@ func _on_body_entered(body: Node2D) -> void:
 	if destroy_on_hit:
 		queue_free()
 
+func _on_body_shape_entered(body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
+	if body is CreatureBattleTemplate or body == caster:
+		return
+	var hit_key := str(body_rid)
+	if _environment_hits.has(hit_key):
+		return
+	var controller := get_tree().get_first_node_in_group("environment_destruction_controllers")
+	if controller == null:
+		return
+	var dano_objeto := attack_resource.calcular_dano(caster, base_damage) if attack_resource != null else damage
+	if bool(controller.call("apply_impact", body, body_rid, maxi(dano_objeto, 1))):
+		_environment_hits[hit_key] = true
+		_spawn_attack_particle(body.global_position)
+		if destroy_on_hit:
+			queue_free()
+
 func _achar_alvo_ricochete() -> CreatureBattleTemplate:
 	var melhor: CreatureBattleTemplate
 	var menor_distancia := INF
-	var repeticao: CreatureBattleTemplate
-	var distancia_repeticao := INF
 	for node in get_tree().get_nodes_in_group("battle_creatures"):
 		if not node is CreatureBattleTemplate or node == caster:
 			continue
 		var criatura := node as CreatureBattleTemplate
+		if criatura.creature_dados == null or criatura.creature_dados.creature_current_hp <= 0 or criatura in already_hit:
+			continue
 		if is_instance_valid(caster) and (criatura.collision_layer & caster.inimigos_mask) == 0:
 			continue
 		var distancia := global_position.distance_squared_to(criatura.global_position)
 		if distancia > ricochet_range * ricochet_range:
 			continue
-		if criatura in already_hit:
-			if distancia < distancia_repeticao:
-				distancia_repeticao = distancia
-				repeticao = criatura
-		elif distancia < menor_distancia:
+		if distancia < menor_distancia:
 			menor_distancia = distancia
 			melhor = criatura
-	return melhor if melhor != null else repeticao
+	return melhor
 
 func _spawn_attack_particle(posicao: Vector2) -> void:
-	if hit_particle == null:
-		return
-	var efeito := hit_particle.instantiate() as Node2D
-	get_parent().add_child(efeito)
-	efeito.global_position = posicao
-	var particulas: Node = efeito.get_child(0)
-	if particulas is GPUParticles2D:
-		(particulas as GPUParticles2D).finished.connect(efeito.queue_free)
-		(particulas as GPUParticles2D).emitting = true
-	elif particulas is CPUParticles2D:
-		(particulas as CPUParticles2D).finished.connect(efeito.queue_free)
-		(particulas as CPUParticles2D).emitting = true
+	ATTACK_EFFECTS.spawn(hit_particle, get_parent(), posicao)

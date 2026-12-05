@@ -19,6 +19,8 @@ const CENA_BATALHA := "res://scenes/battle.tscn"
 @onready var inventario_mandinhos: InventarioMandinhosUI = $UI/PanelInventoryMandinhos
 
 var painel_treino: TrainingPanel
+var radar_chart: CreatureRadarChart
+var criatura_hovered: CreatureBattleTemplate
 var preso_no_slot: SlotMobilia = null
 var criaturas: Array[CreatureBattleTemplate] = []
 var _dados_originais := {}   # criatura em cena -> CreatureResource no GameState
@@ -31,6 +33,7 @@ var confirmacao_batalha: ConfirmacaoBatalhaPanel
 
 func _ready() -> void:
 	_criar_mandinhos()
+	_criar_radar_chart()
 
 	_ajustar_camera()
 	get_viewport().size_changed.connect(_ajustar_camera)
@@ -78,11 +81,39 @@ func _criar_mandinhos() -> void:
 	for i in criaturas.size():
 		var c := criaturas[i]
 		c._carregar_creature_data(lista[i].duplicate(true))
+		c.stats_hovered.connect(_ao_pairar_mandinho)
+		c.stats_hover_exited.connect(_ao_sair_mandinho)
 		c.set_physics_process(false)
 		if c.life_bar != null:
 			c.life_bar.visible = false
 		_dados_originais[c] = lista[i]
 		_tempo_animacao[c] = randf() * TAU
+
+func _criar_radar_chart() -> void:
+	radar_chart = CreatureRadarChart.new()
+	radar_chart.compact = false
+	radar_chart.background_color = Color("#11101bdc")
+	radar_chart.custom_minimum_size = Vector2(110.24, 110.24)
+	$UI.add_child(radar_chart)
+	$UI.move_child(radar_chart, 0)
+	radar_chart.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	radar_chart.offset_left = 8.0
+	radar_chart.offset_top = -118.24
+	radar_chart.offset_right = 118.24
+	radar_chart.offset_bottom = -8.0
+	radar_chart.set_creature(criatura.creature_dados)
+	radar_chart.hide()
+
+func _ao_pairar_mandinho(mandinho: CreatureBattleTemplate) -> void:
+	criatura_hovered = mandinho
+	radar_chart.set_creature(mandinho.creature_dados)
+	radar_chart.show()
+
+func _ao_sair_mandinho(mandinho: CreatureBattleTemplate) -> void:
+	if criatura_hovered != mandinho:
+		return
+	criatura_hovered = null
+	radar_chart.hide()
 
 func _ajustar_camera() -> void:
 	var tela := get_viewport_rect().size
@@ -135,6 +166,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		for c in criaturas:
 			if not c.pode_andar:
 				criatura = c
+				radar_chart.set_creature(c.creature_dados)
 				arrastando = true
 				criatura.set_meta("sendo_arrastado", true)
 				break
@@ -275,6 +307,8 @@ func _ao_confirmar_treino(slot: SlotMobilia, atributo: String) -> void:
 	var r = GameState.treinar(atributo, slot.mobilia, criatura.creature_dados, _dados_originais[criatura])
 	if r.is_empty():
 		return
+	criatura_hovered = null
+	radar_chart.set_creature(criatura.creature_dados)
 	_atualizar_dias()
 
 	var pct := int(round(r["bonus"] * 100.0))

@@ -10,10 +10,12 @@ class_name DashAttackBase
 @export var knockback_duration: float = 0.2
 
 func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bool:
-	if not is_instance_valid(alvo) or usuario.global_position.distance_to(alvo.global_position) > attack_range:
+	if not is_instance_valid(usuario) or not is_instance_valid(alvo) or alvo.creature_dados == null or alvo.creature_dados.creature_current_hp <= 0:
+		return false
+	if usuario.global_position.distance_to(alvo.global_position) > attack_range:
 		return false
 	var action := Node.new()
 	action.set_script(load("res://scripts/abilities/attacks/dash_attack_action.gd"))
 	usuario.get_parent().add_child(action)
-	action.configure(self, usuario, (alvo.global_position - usuario.global_position).normalized())
+	action.configure(self, usuario, alvo, (alvo.global_position - usuario.global_position).normalized())
 	return true

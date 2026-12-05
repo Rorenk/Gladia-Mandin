@@ -1,23 +1,31 @@
 extends Node
 
+const ATTACK_EFFECTS := preload("res://scripts/abilities/attacks/attack_effects.gd")
+
 var attack: DashAttackBase
 var caster: CreatureBattleTemplate
+var target: CreatureBattleTemplate
 var direction := Vector2.ZERO
 var _hit_targets: Array[CreatureBattleTemplate] = []
+var _hit_environment: Dictionary = {}
 var _original_mask := 0
 
-func configure(data: DashAttackBase, user: CreatureBattleTemplate, dash_direction: Vector2) -> void:
+func configure(data: DashAttackBase, user: CreatureBattleTemplate, enemy: CreatureBattleTemplate, dash_direction: Vector2) -> void:
 	attack = data
 	caster = user
+	target = enemy
 	direction = dash_direction
 	_run()
 
 func _run() -> void:
 	if attack.charge_time > 0.0:
 		await get_tree().create_timer(attack.charge_time).timeout
-	if not is_instance_valid(caster) or caster.alvo == null:
+	if not is_instance_valid(caster) or not _target_is_alive():
 		queue_free()
 		return
+	direction = (target.global_position - caster.global_position).normalized()
+	if direction == Vector2.ZERO:
+		direction = Vector2.RIGHT
 	await get_tree().physics_frame
 	if not is_instance_valid(caster):
 		queue_free()
@@ -27,7 +35,7 @@ func _run() -> void:
 	if attack is PiercingChargeAttack:
 		caster.collision_mask &= ~caster.inimigos_mask
 	var elapsed := 0.0
-	while elapsed < attack.dash_duration and is_instance_valid(caster) and caster.alvo != null:
+	while elapsed < attack.dash_duration and is_instance_valid(caster) and _target_is_alive():
 		var delta := 1.0 / float(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
 		caster.velocity = direction * attack.dash_speed
 		caster.move_and_slide()
@@ -42,14 +50,20 @@ func _run() -> void:
 		caster.dash_attack_active = false
 	queue_free()
 
+func _target_is_alive() -> bool:
+	return is_instance_valid(target) and target.creature_dados != null and target.creature_dados.creature_current_hp > 0
+
 func _check_targets() -> void:
 	if not is_instance_valid(caster):
 		return
 	for index in caster.get_slide_collision_count():
 		var collision := caster.get_slide_collision(index)
-		var collided_creature := collision.get_collider() as CreatureBattleTemplate
+		var collider: Object = collision.get_collider()
+		var collided_creature := collider as CreatureBattleTemplate
 		if collided_creature != null and _process_target(collided_creature):
 			return
+		if collided_creature == null:
+			_process_environment(collider, collision.get_collider_rid())
 
 	var query := PhysicsShapeQueryParameters2D.new()
 	var collision := caster.get_node("CreatureHitboxCollisionShape2D") as CollisionShape2D
@@ -63,24 +77,29 @@ func _check_targets() -> void:
 		if body != null and _process_target(body):
 			break
 
+func _process_environment(collider: Object, collider_rid: RID) -> void:
+	if collider == null:
+		return
+	var key := str(collider_rid)
+	if _hit_environment.has(key):
+		return
+	var controller := get_tree().get_first_node_in_group("environment_destruction_controllers")
+	if controller == null:
+		return
+	var amount := maxi(attack.calcular_dano(caster, attack.damage), 1)
+	if bool(controller.call("apply_impact", collider, collider_rid, amount)):
+		_hit_environment[key] = true
+
 func _process_target(body: CreatureBattleTemplate) -> bool:
-	if body in _hit_targets:
+	if body.creature_dados == null or body.creature_dados.creature_current_hp <= 0 or body in _hit_targets:
 		return false
 	_hit_targets.append(body)
-	body.creature_dados.receber_dano(attack.calcular_dano(caster, attack.damage))
-	if attack.has_knockback:
-		body.apply_knockback(direction * attack.knockback_force, attack.knockback_duration)
-	if attack.attack_particle != null:
-		var effect := attack.attack_particle.instantiate() as Node2D
-		caster.get_parent().add_child(effect)
-		effect.global_position = body.global_position
-		var particles: Node = effect.get_child(0)
-		if particles is GPUParticles2D:
-			(particles as GPUParticles2D).finished.connect(effect.queue_free)
-			(particles as GPUParticles2D).emitting = true
-		elif particles is CPUParticles2D:
-			(particles as CPUParticles2D).finished.connect(effect.queue_free)
-			(particles as CPUParticles2D).emitting = true
+	var base_knockback := attack.knockback_force if attack.has_knockback else 0.0
+	var impacto := attack.calcular_impacto(caster, attack.damage, base_knockback)
+	body.creature_dados.receber_dano(impacto["damage"])
+	if impacto["knockback_force"] > 0.0 and body.creature_dados.creature_current_hp > 0:
+		body.apply_knockback(direction * impacto["knockback_force"], attack.knockback_duration, impacto["damage"])
+	ATTACK_EFFECTS.spawn(attack.attack_particle, caster.get_parent(), body.global_position, direction.angle())
 	var stop := attack is not PiercingChargeAttack or _hit_targets.size() > (attack as PiercingChargeAttack).extra_targets
 	if stop:
 		caster.velocity = Vector2.ZERO

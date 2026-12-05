@@ -1,6 +1,9 @@
 extends CharacterBody2D
 class_name CreatureSelectionTemplate
 
+signal stats_hovered(creature: CreatureResource)
+signal stats_hover_exited(creature: CreatureResource)
+
 @onready var sprite: AnimatedSprite2D = $CreatureSelectionTemplateAnimatedSprite2D
 @onready var spotlight: PointLight2D = $PointLight2D
 
@@ -29,6 +32,8 @@ func _on_creature_template_area_2d_mouse_entered() -> void:
 	sprite.frame = 1
 	pode_andar = false
 	spotlight.enabled = true
+	if creature_dados != null:
+		stats_hovered.emit(creature_dados)
 	
 
 
@@ -36,6 +41,8 @@ func _on_creature_template_area_2d_mouse_exited() -> void:
 	sprite.frame = 0
 	pode_andar = true
 	spotlight.enabled = false
+	if creature_dados != null:
+		stats_hover_exited.emit(creature_dados)
 
 func _physics_process(delta: float) -> void:
 	if not pode_andar:
