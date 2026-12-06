@@ -1300,6 +1300,9 @@ position = Vector2(440, 280)
 [node name="SpawnCpuDois" type="Marker2D" parent="." unique_id=656068172]
 position = Vector2(440, 180)
 
+[node name="SpawnCpuDois" type="Marker2D" parent="SpawnCpuDois" unique_id=52151681]
+position = Vector2(440, 180)
+
 [node name="SpawnPlayer" type="Marker2D" parent="." unique_id=1165404053]
 position = Vector2(190, 180)
 

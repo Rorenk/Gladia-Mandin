@@ -73,6 +73,31 @@ var _detour_timer := 0.0
 var _detour_target := Vector2.ZERO
 
 
+# ===================== EFEITOS DE ITEM =====================
+# Efeitos do item equipado. São cópias: o estado de cada efeito (ex.: "primeiro
+# golpe já usado") vale só para esta criatura nesta batalha.
+var efeitos: Array[ItemEffect] = []
+
+func definir_efeitos(lista: Array[ItemEffect]) -> void:
+	efeitos.clear()
+	for efeito in lista:
+		if efeito != null:
+			efeitos.append(efeito.duplicate() as ItemEffect)
+
+func cooldown_com_efeitos(base: float) -> float:
+	for efeito in efeitos:
+		base = efeito.modificar_cooldown(base)
+	return base
+
+func aplicar_efeitos_antes_do_hit(ctx: HitContext) -> void:
+	for efeito in efeitos:
+		efeito.modificar_dano_causado(ctx)
+
+func aplicar_efeitos_apos_o_hit(ctx: HitContext, dano_aplicado: int) -> void:
+	for efeito in efeitos:
+		efeito.ao_causar_dano(ctx, dano_aplicado)
+# ===========================================================
+
 func _carregar_creature_data(dados: CreatureResource) -> void:
 	creature_dados = dados
 	creature_dados.inicializar()

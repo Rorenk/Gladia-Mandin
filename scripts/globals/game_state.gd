@@ -88,6 +88,24 @@ func continuar_do_mapa_campanha() -> void:
 func adicionar_item(card: CardResource) -> void:
 	inventario_itens.append(card)
 
+const PASTA_ITENS := "res://resources/itens/"
+
+## Acha o ItemResource cujo item_name bate com o nome da carta de item
+## (mesmo padrão de mobilia_da_carta). Retorna null se não houver.
+func item_da_carta(card: CardResource) -> ItemResource:
+	if card == null:
+		return null
+	var nome_carta := _normalizar_nome(card.card_name)
+	if nome_carta == "":
+		return null
+	for arquivo in DirAccess.get_files_at(PASTA_ITENS):
+		if not arquivo.ends_with(".tres"):
+			continue
+		var item := load(PASTA_ITENS + arquivo) as ItemResource
+		if item != null and _normalizar_nome(item.item_name) == nome_carta:
+			return item
+	return null
+
 const PASTA_MOBILIAS := "res://resources/furnitune/"
 
 func mobilia_da_carta(card: CardResource) -> mobiliaRS:

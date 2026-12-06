@@ -93,11 +93,28 @@ func _on_body_entered(body: Node2D) -> void:
 	already_hit.append(criatura)
 	var dano_impacto := damage
 	var forca_recuo := knockback_force
+	var foi_critico := false
 	if attack_resource != null and is_instance_valid(caster):
 		var impacto := attack_resource.calcular_impacto(caster, base_damage, knockback_force)
 		dano_impacto = impacto["damage"]
 		forca_recuo = impacto["knockback_force"]
-	criatura.creature_dados.receber_dano(dano_impacto)
+		foi_critico = impacto["critical"]
+
+	# Efeitos dos itens do atacante podem alterar o dano e reagir ao golpe.
+	var ctx: HitContext = null
+	if is_instance_valid(caster):
+		ctx = HitContext.new()
+		ctx.atacante = caster
+		ctx.alvo = criatura
+		ctx.ataque = attack_resource
+		ctx.dano = dano_impacto
+		ctx.critico = foi_critico
+		caster.aplicar_efeitos_antes_do_hit(ctx)
+		dano_impacto = ctx.dano
+
+	var dano_aplicado := criatura.creature_dados.receber_dano(dano_impacto)
+	if ctx != null and is_instance_valid(caster):
+		caster.aplicar_efeitos_apos_o_hit(ctx, dano_aplicado)
 	if forca_recuo > 0.0 and knockback_direction != Vector2.ZERO and criatura.creature_dados.creature_current_hp > 0:
 		criatura.apply_knockback(knockback_direction * forca_recuo, knockback_duration, dano_impacto)
 	_spawn_attack_particle(global_position)

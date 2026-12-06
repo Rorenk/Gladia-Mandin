@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://cj2cguewmy7f2"]
+
+[ext_resource type="Texture2D" uid="uid://51vn7v6tjgnb" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_raiva.png" id="1_h570n"]
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_ubxy3"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_wi8a3"]
+
+[resource]
+script = ExtResource("1_ubxy3")
+card_art = ExtResource("1_h570n")
+card_frame = ExtResource("2_wi8a3")
+card_name = "TAQUARA"
+card_description = "PERMITE QUEBRAR UMA TAQUARA NA CABEÇA DO INIMIGO. PRIMEIRO ACERTO NA BATALHA DOBRADO."
+card_rarity = 1
+card_price = 80
+card_type = "item"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

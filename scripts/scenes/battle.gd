@@ -34,7 +34,7 @@ func _ready() -> void:
 	var dados_jogador := _mandinhos_do_jogador()
 	var dados_cpu := _sortear_creatures_cpu(dados_jogador, _quantidade_inimigos(dados_jogador.size()))
 
-	jogadores = _preparar_time([$CreaturePlayerUm, $CreaturePlayerDois], dados_jogador, [mapa.spawn_player, mapa.spawn_player_dois], time_player, time_cpu)
+	jogadores = _preparar_time([$CreaturePlayerUm, $CreaturePlayerDois], dados_jogador, [mapa.spawn_player, mapa.spawn_player_dois], time_player, time_cpu, GameState.itens_equipados)
 	inimigos = _preparar_time([$CreatureCpuUm, $CreatureCpuDois], dados_cpu, [mapa.spawn_cpu, mapa.spawn_cpu_dois], time_cpu, time_player)
 	_atualizar_alvos()
 
@@ -58,7 +58,7 @@ func _quantidade_inimigos(quantidade_jogador: int) -> int:
 	return quantidade_jogador
 
 # Carrega os dados nos nós usados e remove da cena os que sobrarem.
-func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, meu_time: int, time_inimigo: int) -> Array[CreatureBattleTemplate]:
+func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, meu_time: int, time_inimigo: int, itens: Array = []) -> Array[CreatureBattleTemplate]:
 	var time: Array[CreatureBattleTemplate] = []
 	for i in nos.size():
 		var c: CreatureBattleTemplate = nos[i]
@@ -67,11 +67,28 @@ func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, m
 			c.queue_free()
 			continue
 		c.global_position = spawns[i].global_position
-		c._carregar_creature_data(dados[i].duplicate(true))
+		# Os efeitos do item equipado alteram só esta cópia de batalha, nunca o mandinho salvo.
+		var dados_batalha := dados[i].duplicate(true) as CreatureResource
+		var efeitos := _efeitos_do_item(itens, i)
+		for efeito in efeitos:
+			efeito.modificar_atributos(dados_batalha)
+		c._carregar_creature_data(dados_batalha)
+		c.definir_efeitos(efeitos)
 		c.definir_time(meu_time, [time_inimigo])
 		c.creature_defeated.connect(_on_creature_defeated)
 		time.append(c)
 	return time
+
+func _efeitos_do_item(itens: Array, indice: int) -> Array[ItemEffect]:
+	var efeitos: Array[ItemEffect] = []
+	if indice < itens.size() and itens[indice] != null:
+		var carta := itens[indice] as CardResource
+		var item := GameState.item_da_carta(carta)
+		if item == null:
+			push_warning("Nenhum ItemResource em %s para a carta '%s'." % [GameState.PASTA_ITENS, carta.card_name])
+		else:
+			efeitos.append_array(item.efeitos)
+	return efeitos
 
 func _esta_viva(c: CreatureBattleTemplate) -> bool:
 	return c.creature_dados.creature_current_hp > 0

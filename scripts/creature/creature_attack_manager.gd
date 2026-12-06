@@ -12,7 +12,7 @@ func use_basic_attack(attack: AttackBase, usuario: CreatureBattleTemplate, alvo:
 	if not can_use_basic_attack(): return
 	if attack != null and is_instance_valid(alvo) and attack.atacar(usuario, alvo):
 		usuario.anim_ataque()   # 0,2 s no frame de ataque
-		basic_attack_timer.start(attack.cooldown)
+		basic_attack_timer.start(usuario.cooldown_com_efeitos(attack.cooldown))
 
 func todos_em_cooldown() -> bool:
 	return not can_use_basic_attack()
