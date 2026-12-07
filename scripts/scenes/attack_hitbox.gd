@@ -95,26 +95,16 @@ func _on_body_entered(body: Node2D) -> void:
 	var forca_recuo := knockback_force
 	var foi_critico := false
 	if attack_resource != null and is_instance_valid(caster):
-		var impacto := attack_resource.calcular_impacto(caster, base_damage, knockback_force)
+		var impacto := attack_resource.calcular_impacto(caster, base_damage, knockback_force, knockback_duration)
 		dano_impacto = impacto["damage"]
 		forca_recuo = impacto["knockback_force"]
+		knockback_duration = impacto["knockback_duration"]
 		foi_critico = impacto["critical"]
 
-	# Efeitos dos itens do atacante podem alterar o dano e reagir ao golpe.
-	var ctx: HitContext = null
 	if is_instance_valid(caster):
-		ctx = HitContext.new()
-		ctx.atacante = caster
-		ctx.alvo = criatura
-		ctx.ataque = attack_resource
-		ctx.dano = dano_impacto
-		ctx.critico = foi_critico
-		caster.aplicar_efeitos_antes_do_hit(ctx)
-		dano_impacto = ctx.dano
-
-	var dano_aplicado := criatura.creature_dados.receber_dano(dano_impacto)
-	if ctx != null and is_instance_valid(caster):
-		caster.aplicar_efeitos_apos_o_hit(ctx, dano_aplicado)
+		caster.aplicar_dano_de_ataque(criatura, attack_resource, dano_impacto, foi_critico)
+	else:
+		criatura.creature_dados.receber_dano(dano_impacto)
 	if forca_recuo > 0.0 and knockback_direction != Vector2.ZERO and criatura.creature_dados.creature_current_hp > 0:
 		criatura.apply_knockback(knockback_direction * forca_recuo, knockback_duration, dano_impacto)
 	_spawn_attack_particle(global_position)
@@ -143,7 +133,7 @@ func _on_body_shape_entered(body_rid: RID, body: Node2D, _body_shape_index: int,
 	if controller == null:
 		return
 	var dano_objeto := attack_resource.calcular_dano(caster, base_damage) if attack_resource != null else damage
-	if bool(controller.call("apply_impact", body, body_rid, maxi(dano_objeto, 1))):
+	if bool(controller.call("apply_impact", body, body_rid, maxi(dano_objeto, 1), global_position)):
 		_environment_hits[hit_key] = true
 		_spawn_attack_particle(body.global_position)
 		if destroy_on_hit:

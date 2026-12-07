@@ -8,6 +8,8 @@ var zoom_min: float = 1.0
 @export var suavizacao_pos: float = 6.0
 @export var suavizacao_zoom: float = 4.0
 var modo_manual: bool = false
+var _critico_id := 0
+var _critico_tween: Tween
 
 func definir_mapa(limites: Rect2) -> void:
 	limit_left = int(limites.position.x)
@@ -54,3 +56,20 @@ func focar(pos: Vector2, zoom_alvo: float, duracao: float) -> void:
 
 func liberar() -> void:
 	modo_manual = false
+
+func destacar_critico(posicao: Vector2, duracao: float = 0.85) -> void:
+	_critico_id += 1
+	var id_atual := _critico_id
+	if _critico_tween != null and _critico_tween.is_running():
+		_critico_tween.kill()
+	modo_manual = true
+	var zoom_alvo := minf(maxf(zoom.x * 1.24, zoom_min), zoom_min * (1.0 + zoom_extra))
+	_critico_tween = create_tween().set_parallel(true).set_ignore_time_scale(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_critico_tween.tween_property(self, "global_position", posicao, 0.18)
+	_critico_tween.tween_property(self, "zoom", Vector2(zoom_alvo, zoom_alvo), 0.18)
+	await get_tree().create_timer(0.19, true, false, true).timeout
+	if id_atual != _critico_id:
+		return
+	await get_tree().create_timer(duracao, true, false, true).timeout
+	if id_atual == _critico_id:
+		modo_manual = false

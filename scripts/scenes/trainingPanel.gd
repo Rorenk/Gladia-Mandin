@@ -48,13 +48,13 @@ func _ready() -> void:
 	_btn_sim = _criar_botao("Sim")
 	_btn_sim.pressed.connect(_ao_confirmar)
 	linha.add_child(_btn_sim)
-	_btn_nao = _criar_botao("Não")
+	_btn_nao = _criar_botao("Nao")
 	_btn_nao.pressed.connect(_ao_cancelar)
 	linha.add_child(_btn_nao)
 
 func _criar_botao(txt: String) -> Button:
 	var b := Button.new()
-	b.text = txt
+	b.text = GameState.texto_sem_acentos(txt)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_color_override("font_color", COR_TEXTO)
@@ -67,10 +67,10 @@ func _criar_botao(txt: String) -> Button:
 func abrir(slot: SlotMobilia, nome_criatura: String, atributo: String, area_tela: Rect2) -> void:
 	_slot = slot
 	_atributo = atributo
-	_texto.text = "Você deseja colocar %s para treinar %s?" % [nome_criatura, atributo.to_lower()]
-	_btn_sim.text = "Sim"
+	_texto.text = GameState.texto_sem_acentos("Voce deseja colocar %s para treinar %s?" % [nome_criatura, atributo.to_lower()])
+	_btn_sim.text = "SIM"
 	_btn_sim.visible = true
-	_btn_nao.text = "Não"
+	_btn_nao.text = "NAO"
 	visible = true
 	reset_size()
 
@@ -83,9 +83,9 @@ func abrir(slot: SlotMobilia, nome_criatura: String, atributo: String, area_tela
 	position = Vector2(x, y)
 
 func mostrar_treinando(nome_criatura: String, atributo: String) -> void:
-	_texto.text = "%s está treinando %s..." % [nome_criatura, atributo.to_lower()]
+	_texto.text = GameState.texto_sem_acentos("%s esta treinando %s..." % [nome_criatura, atributo.to_lower()])
 	_btn_sim.visible = false
-	_btn_nao.text = "Parar"
+	_btn_nao.text = "PARAR"
 	reset_size()
 
 func fechar() -> void:
@@ -100,12 +100,12 @@ func _ao_cancelar() -> void:
 	cancelado.emit()
 
 func mostrar_resultado(texto: String, dias: int) -> void:
-	_texto.text = texto
+	_texto.text = GameState.texto_sem_acentos(texto)
 	if dias > 0:
-		_btn_sim.text = "Treinar de novo"
+		_btn_sim.text = "TREINAR DE NOVO"
 		_btn_sim.visible = true
-		_btn_nao.text = "Sair"
+		_btn_nao.text = "SAIR"
 	else:
 		_btn_sim.visible = false
-		_btn_nao.text = "Continuar"
+		_btn_nao.text = "CONTINUAR"
 	reset_size()

@@ -68,7 +68,7 @@ func _choose_mine_position(usuario: CreatureBattleTemplate, alvo: CreatureBattle
 		if direction == Vector2.ZERO:
 			direction = Vector2.RIGHT
 		var lateral := direction.orthogonal() * randf_range(-placement_spread, placement_spread)
-		var candidate := point + lateral
+		var candidate: Vector2 = point + lateral
 		if has_navigation:
 			candidate = NavigationServer2D.map_get_closest_point(nav_map, candidate)
 		if candidate.distance_to(usuario.global_position) < 28.0 or candidate.distance_to(alvo.global_position) > path_ahead_distance + placement_spread + 16.0:

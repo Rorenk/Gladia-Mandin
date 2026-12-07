@@ -1,6 +1,8 @@
 extends Control
 class_name CreatureRadarChart
 
+const GAME_FONT: Font = preload("res://assets/sprites/effects/fonteff.png")
+
 const STAT_NAMES := ["HP", "ATQ", "DEF", "VEL", "SORTE"]
 const STAT_FIELDS := ["creature_max_hp", "creature_attack", "creature_defense", "creature_speed", "creature_luck"]
 
@@ -50,7 +52,8 @@ func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
 	var center := Vector2(size.x * 0.5, size.y * 0.47)
-	var radius := minf(size.x, size.y) * 0.265
+	# Reserve room around the spider for full stat labels and values.
+	var radius := minf(size.x, size.y) * 0.22
 	if background_color.a > 0.0:
 		draw_circle(center, radius + 4.0, background_color)
 		draw_arc(center, radius + 4.0, 0.0, TAU, 48, Color("#766246bb"), 1.0, true)
@@ -77,36 +80,48 @@ func _draw() -> void:
 	var outline := points.duplicate()
 	outline.append(points[0])
 	draw_polyline(outline, chart_color, 2.0, true)
-	var font := ThemeDB.fallback_font
+	var font := GAME_FONT
 	var font_size := 8 if compact else 9
-	var label_width := minf(44.0, size.x * 0.48)
+	var label_width := minf(76.0, size.x * 0.72)
 	for i in values.size():
 		draw_circle(points[i], 2.2, chart_color)
-		var label_position := center + axis_directions[i] * (radius + 12.0)
-		var label := "%s %d" % [STAT_NAMES[i], roundi(values[i])]
+		var label_position := center + axis_directions[i] * (radius + 18.0)
+		var label := "%s: %d" % [STAT_NAMES[i], roundi(values[i])]
+		if i == 1 or i == 4:
+			# Separe nome e numero nos lados do radar para que ambos fiquem fora do poligono.
+			var side_x: float
+			var side_width: float
+			var side_alignment := HORIZONTAL_ALIGNMENT_LEFT
+			if i == 1:
+				side_x = center.x + radius + 5.0
+				side_width = maxf(1.0, size.x - side_x - 2.0)
+			else:
+				side_x = 2.0
+				side_width = maxf(1.0, center.x - radius - 5.0)
+				side_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			var side_y := clampf(label_position.y - 5.0, 10.0, size.y - 18.0)
+			draw_string(font, Vector2(side_x, side_y), STAT_NAMES[i] + ":", side_alignment, side_width, font_size, Color("#f4f1ff"))
+			draw_string(font, Vector2(side_x, side_y + font_size + 1.0), str(roundi(values[i])), side_alignment, side_width, font_size, Color("#f4f1ff"))
+			continue
 		var alignment := HORIZONTAL_ALIGNMENT_LEFT
-		var text_position := Vector2(0.0, label_position.y + 4.0)
+		var text_position := Vector2(2.0, label_position.y + 4.0)
 		match i:
 			0:
 				alignment = HORIZONTAL_ALIGNMENT_CENTER
-				text_position = Vector2(center.x - label_width * 0.5, label_position.y - 1.0)
-			1:
-				alignment = HORIZONTAL_ALIGNMENT_RIGHT
-				text_position = Vector2(size.x - label_width, label_position.y + 4.0)
+				text_position = Vector2(center.x - label_width * 0.5, maxf(9.0, center.y - radius - 13.0))
 			2:
 				alignment = HORIZONTAL_ALIGNMENT_RIGHT
-				text_position = Vector2(size.x - label_width, label_position.y + 7.0)
+				text_position = Vector2(size.x - label_width - 2.0, clampf(label_position.y + 7.0, 9.0, size.y - 2.0))
 			3:
-				text_position = Vector2(0.0, label_position.y + 7.0)
-			4:
-				text_position = Vector2(0.0, label_position.y - 1.0)
+				text_position = Vector2(2.0, clampf(label_position.y + 7.0, 9.0, size.y - 2.0))
 		draw_string(font, text_position, label, alignment, label_width, font_size, Color("#f4f1ff"))
 
 func _values_for_creature() -> Array[float]:
+	var sorte: int = maxi(creature.creature_luck, 0)
 	return [
 		float(creature.creature_max_hp),
 		float(creature.creature_attack),
 		float(creature.creature_defense),
 		float(creature.creature_speed),
-		float(creature.creature_luck),
+		float(sorte),
 	]

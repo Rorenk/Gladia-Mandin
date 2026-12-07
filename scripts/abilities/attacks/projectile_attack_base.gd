@@ -19,8 +19,8 @@ func criar_projetil(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplat
 	hitbox.velocity = direcao * speed
 	hitbox.collision_layer = 0
 	hitbox.collision_mask = usuario.inimigos_mask
+	hitbox.knockback_direction = direcao
 	if has_knockback:
-		hitbox.knockback_direction = direcao
 		hitbox.knockback_force = knockback_force
 		hitbox.knockback_duration = knockback_duration
 	usuario.get_parent().add_child(hitbox)

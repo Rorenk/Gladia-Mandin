@@ -6,7 +6,7 @@ var dinheiro:= str(GameState.dinheiro)
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	$Label_dinheiro.text = "$ " + dinheiro
+	$Label_dinheiro.text = "DINHEIRO: " + dinheiro
 	var sorteadas = LojaGlobal.card_itens_sorteada
 
 	for card in sorteadas:
@@ -26,7 +26,7 @@ func _ready() -> void:
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	$Label_dinheiro.text = "$ " + str(GameState.dinheiro)
+	$Label_dinheiro.text = "DINHEIRO: " + str(GameState.dinheiro)
 
 
 func _on_botao_mandinho_pressed() -> void:

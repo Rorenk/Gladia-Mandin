@@ -28,7 +28,7 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	painel.add_child(vbox)
 
-	var pergunta := _criar_texto("Você tem certeza que quer batalhar agora?", COR_DESTAQUE, 18)
+	var pergunta := _criar_texto("Voce tem certeza que quer batalhar agora?", COR_DESTAQUE, 18)
 	vbox.add_child(pergunta)
 
 	# Linha em branco entre a pergunta e o aviso.
@@ -36,7 +36,7 @@ func _ready() -> void:
 	espaco.custom_minimum_size = Vector2(0, 6)
 	vbox.add_child(espaco)
 
-	var aviso := _criar_texto("Caso haja dias restantes antes da batalha, você não treinará os mandinhos antes da próxima luta!", Color(COR_TEXTO, 0.65), 11)
+	var aviso := _criar_texto("Caso haja dias restantes antes da batalha, voce nao treinara os mandinhos antes da proxima luta!", Color(COR_TEXTO, 0.65), 11)
 	vbox.add_child(aviso)
 
 	var linha := HBoxContainer.new()
@@ -46,13 +46,13 @@ func _ready() -> void:
 	var btn_sim := criar_botao("Sim")
 	btn_sim.pressed.connect(_ao_confirmar)
 	linha.add_child(btn_sim)
-	var btn_nao := criar_botao("Não")
+	var btn_nao := criar_botao("Nao")
 	btn_nao.pressed.connect(fechar)
 	linha.add_child(btn_nao)
 
 func _criar_texto(txt: String, cor: Color, tamanho_fonte: int) -> Label:
 	var l := Label.new()
-	l.text = txt
+	l.text = GameState.texto_sem_acentos(txt)
 	l.custom_minimum_size = Vector2(260, 0)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -73,7 +73,7 @@ static func estilo(cor: Color, borda: Color, raio: int, esp: int, margem: int = 
 # Mesmo visual dos botões do painel de treino.
 static func criar_botao(txt: String) -> Button:
 	var b := Button.new()
-	b.text = txt
+	b.text = GameState.texto_sem_acentos(txt)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_color_override("font_color", COR_TEXTO)

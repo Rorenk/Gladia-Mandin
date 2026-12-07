@@ -40,6 +40,10 @@ window/stretch/scale_mode="integer"
 
 enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
+[gui]
+
+theme/custom_font="res://assets/sprites/effects/fonteff.png"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

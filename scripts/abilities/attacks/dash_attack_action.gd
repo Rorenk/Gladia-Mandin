@@ -63,7 +63,7 @@ func _check_targets() -> void:
 		if collided_creature != null and _process_target(collided_creature):
 			return
 		if collided_creature == null:
-			_process_environment(collider, collision.get_collider_rid())
+		_process_environment(collider, collision.get_collider_rid(), collision.get_position())
 
 	var query := PhysicsShapeQueryParameters2D.new()
 	var collision := caster.get_node("CreatureHitboxCollisionShape2D") as CollisionShape2D
@@ -77,7 +77,7 @@ func _check_targets() -> void:
 		if body != null and _process_target(body):
 			break
 
-func _process_environment(collider: Object, collider_rid: RID) -> void:
+func _process_environment(collider: Object, collider_rid: RID, hit_position: Vector2) -> void:
 	if collider == null:
 		return
 	var key := str(collider_rid)
@@ -87,7 +87,7 @@ func _process_environment(collider: Object, collider_rid: RID) -> void:
 	if controller == null:
 		return
 	var amount := maxi(attack.calcular_dano(caster, attack.damage), 1)
-	if bool(controller.call("apply_impact", collider, collider_rid, amount)):
+	if bool(controller.call("apply_impact", collider, collider_rid, amount, hit_position)):
 		_hit_environment[key] = true
 
 func _process_target(body: CreatureBattleTemplate) -> bool:
@@ -95,10 +95,10 @@ func _process_target(body: CreatureBattleTemplate) -> bool:
 		return false
 	_hit_targets.append(body)
 	var base_knockback := attack.knockback_force if attack.has_knockback else 0.0
-	var impacto := attack.calcular_impacto(caster, attack.damage, base_knockback)
-	body.creature_dados.receber_dano(impacto["damage"])
+	var impacto := attack.calcular_impacto(caster, attack.damage, base_knockback, attack.knockback_duration)
+	caster.aplicar_dano_de_ataque(body, attack, impacto["damage"], impacto["critical"])
 	if impacto["knockback_force"] > 0.0 and body.creature_dados.creature_current_hp > 0:
-		body.apply_knockback(direction * impacto["knockback_force"], attack.knockback_duration, impacto["damage"])
+		body.apply_knockback(direction * impacto["knockback_force"], impacto["knockback_duration"], impacto["damage"])
 	ATTACK_EFFECTS.spawn(attack.attack_particle, caster.get_parent(), body.global_position, direction.angle())
 	var stop := attack is not PiercingChargeAttack or _hit_targets.size() > (attack as PiercingChargeAttack).extra_targets
 	if stop:

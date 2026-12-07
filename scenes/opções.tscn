@@ -58,14 +58,14 @@ offset_left = 1.0
 offset_top = 309.0
 offset_right = 125.0
 offset_bottom = 353.0
-text = "Voltar"
+text = "VOLTAR"
 
 [node name="ButtonSoundTest" type="Button" parent="." unique_id=2077878694]
 offset_left = 505.0
 offset_top = 311.0
 offset_right = 632.0
 offset_bottom = 356.0
-text = "Testar"
+text = "TESTAR"
 
 [node name="OptionButtonResolução" type="OptionButton" parent="." unique_id=2080472678]
 offset_left = 11.0
@@ -84,7 +84,7 @@ offset_left = 13.0
 offset_top = 261.0
 offset_right = 198.0
 offset_bottom = 300.0
-text = "               Fullscreen"
+text = "               FULLSCREEN"
 
 [connection signal="value_changed" from="SoundMasterSlider" to="." method="_on_slider_master_value_changed"]
 [connection signal="value_changed" from="MusicSlider" to="." method="_on_slider_musica_value_changed"]

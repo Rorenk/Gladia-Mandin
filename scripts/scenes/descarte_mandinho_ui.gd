@@ -34,7 +34,7 @@ func _estilizar_botao(b: Button) -> void:
 
 func _novo_label(texto: String, cor: Color, tamanho: int, largura: float = 0.0) -> Label:
 	var l := Label.new()
-	l.text = texto
+	l.text = GameState.texto_sem_acentos(texto)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", cor)
 	l.add_theme_font_size_override("font_size", tamanho)
@@ -70,8 +70,8 @@ func abrir(card: CardResource) -> void:
 
 	vbox.add_child(_novo_label("Limite de mandinhos", PAL_CREME, 16))
 	vbox.add_child(_novo_label(
-		"Você já tem %d mandinhos. Para comprar %s por $%d, escolha um para descartar (sem reembolso) ou cancele a compra."
-			% [GameState.MAX_MANDINHOS, card.card_name, card.card_price],
+		"Voce ja tem %d mandinhos. Para comprar %s por DINHEIRO %d, escolha um para descartar (sem reembolso) ou cancele a compra."
+			% [GameState.MAX_MANDINHOS, GameState.texto_sem_acentos(card.card_name), card.card_price],
 		PAL_LILAS, 12, 300.0))
 
 	var opcoes := HBoxContainer.new()
@@ -83,7 +83,7 @@ func abrir(card: CardResource) -> void:
 		opcoes.add_child(_criar_opcao(i))
 
 	var cancelar := Button.new()
-	cancelar.text = "Cancelar compra"
+	cancelar.text = "CANCELAR COMPRA"
 	_estilizar_botao(cancelar)
 	cancelar.pressed.connect(func(): cancelado.emit())
 	vbox.add_child(cancelar)
@@ -94,7 +94,7 @@ func _criar_opcao(indice: int) -> Control:
 	coluna.add_theme_constant_override("separation", 4)
 
 	var b := Button.new()
-	b.text = "Descartar\n%s" % m.creature_name
+	b.text = GameState.texto_sem_acentos("Descartar\n%s" % m.creature_name)
 	b.icon = m.get_icone()
 	b.expand_icon = true
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -108,7 +108,7 @@ func _criar_opcao(indice: int) -> Control:
 	var detalhes := "HP %d  ATQ %d  DEF %d  VEL %d" % [m.creature_max_hp, m.creature_attack, m.creature_defense, m.creature_speed]
 	var item := GameState.itens_equipados[indice]
 	if item != null:
-		detalhes += "\nItem: %s (volta ao inventário)" % item.card_name
+		detalhes += "\nItem: %s (volta ao inventario)" % GameState.texto_sem_acentos(item.card_name)
 	coluna.add_child(_novo_label(detalhes, PAL_LILAS, 10, 130.0))
 	return coluna
 

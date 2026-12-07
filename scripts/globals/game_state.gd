@@ -25,6 +25,11 @@ var campanha_ativa := false
 var batalhas_concluidas := 0
 var adversarios_campanha: Array[CreatureResource] = []
 var destino_mapa_campanha := ""
+@export_range(-1, 2147483647, 1) var seed_mapa_debug: int = -1
+var _rng_mapa := RandomNumberGenerator.new()
+var _mapas_disponiveis: Array[Dictionary] = []
+var _mapas_deck_chaves: Array[String] = []
+var _ultima_variacao_mapa: Dictionary = {}
 
 func iniciar_campanha() -> void:
 	campanha_ativa = true
@@ -163,7 +168,7 @@ func bonus_mobilias() -> Dictionary:
 func aplicar_bonus_mobilias(dados: CreatureResource) -> CreatureResource:
 	if dados == null:
 		return null
-	var resultado := dados.duplicate(true) as CreatureResource
+	var resultado := aplicar_bonus_evolucao(dados)
 	var bonus := bonus_mobilias()
 	resultado.creature_max_hp = maxi(1, _aplicar_bonus_percentual(resultado.creature_max_hp, bonus["vida"]))
 	resultado.creature_attack = _aplicar_bonus_percentual(resultado.creature_attack, bonus["ataque"])
@@ -173,6 +178,33 @@ func aplicar_bonus_mobilias(dados: CreatureResource) -> CreatureResource:
 	resultado.creature_current_hp = mini(resultado.creature_current_hp, resultado.creature_max_hp)
 	return resultado
 
+## Cria uma copia com os bonus da forma atual, sem alterar os atributos treinados.
+func aplicar_bonus_evolucao(dados: CreatureResource) -> CreatureResource:
+	if dados == null:
+		return null
+	var resultado := dados.duplicate(true) as CreatureResource
+	var multiplicador := dados.multiplicador_evolucao()
+	resultado.creature_max_hp = maxi(1, roundi(dados.creature_max_hp * multiplicador))
+	resultado.creature_attack = roundi(dados.creature_attack * multiplicador)
+	resultado.creature_defense = roundi(dados.creature_defense * multiplicador)
+	resultado.creature_speed = roundi(dados.creature_speed * multiplicador)
+	resultado.creature_luck = roundi(dados.creature_luck * multiplicador)
+	resultado.creature_current_hp = mini(dados.creature_current_hp, resultado.creature_max_hp)
+	return resultado
+
+func evoluir_mandinho(indice: int) -> Dictionary:
+	if indice < 0 or indice >= mandinhos.size():
+		return {}
+	var criatura: CreatureResource = mandinhos[indice]
+	var alvo := criatura.proxima_forma_evolutiva()
+	if alvo == null:
+		return {}
+	var antes := criatura.duplicate(true) as CreatureResource
+	criatura.aplicar_identidade_da_forma(alvo)
+	criatura.hp_changed.emit()
+	salvar_estado()
+	return {"antes": antes, "depois": alvo, "criatura": criatura}
+
 func _aplicar_bonus_percentual(valor: int, percentual: float) -> int:
 	if percentual <= 0.0 or valor <= 0:
 		return maxi(0, valor)
@@ -181,15 +213,11 @@ func _aplicar_bonus_percentual(valor: int, percentual: float) -> int:
 func registrar_atividade_do_dia(indice_criatura: int, atividade: String) -> bool:
 	if indice_criatura < 0 or indice_criatura >= mandinhos.size() or atividade.is_empty() or dia_atual >= 5:
 		return false
-	var nova_mobilia := _mobilia_para_atividade(atividade) if atividade != "Trabalhar" else null
 	for indice in atividades_do_dia:
 		if int(indice) == indice_criatura or atividade == "Trabalhar":
 			continue
 		var outra_atividade := str(atividades_do_dia[indice])
 		if outra_atividade == atividade:
-			return false
-		var outra_mobilia := _mobilia_para_atividade(outra_atividade)
-		if nova_mobilia != null and outra_mobilia != null and nova_mobilia.atributo_treino == outra_mobilia.atributo_treino:
 			return false
 	atividades_do_dia[indice_criatura] = atividade
 	return true
@@ -235,7 +263,7 @@ func passar_dia() -> Dictionary:
 			if slot.atributo_treino == "Vida":
 				criaturas_do_dia[indice].creature_current_hp = mini(criaturas_do_dia[indice].creature_current_hp, criaturas_do_dia[indice].creature_max_hp)
 			criaturas_do_dia[indice].hp_changed.emit()
-	var recompensa := 100 if mandinhos.size() == 2 and trabalhadoras == 2 else 0
+	var recompensa: int = trabalhadoras * 50
 	ultimo_dia_pago = dia_atual
 	dia_atual += 1
 	dias_restantes = maxi(0, 5 - dia_atual)
@@ -272,6 +300,8 @@ func definir_mandinho_inicial(dados: CreatureResource) -> void:
 	for i in itens_equipados.size():
 		desequipar_item(i)   # itens de uma run anterior voltam ao inventário
 	creature_escolhida = dados
+	if dados != null and dados.evolution_base_path.is_empty():
+		dados.evolution_base_path = dados.resource_path
 	mandinhos.clear()
 	mandinhos.append(dados)
 
@@ -280,6 +310,20 @@ func _normalizar_nome(texto: String) -> String:
 	for k in TROCAS_ACENTOS:
 		t = t.replace(k, TROCAS_ACENTOS[k])
 	return t
+
+func texto_sem_acentos(texto: String) -> String:
+	var pares: Dictionary = {225: 97, 224: 97, 226: 97, 227: 97, 228: 97, 233: 101, 232: 101, 234: 101, 235: 101, 237: 105, 236: 105, 238: 105, 239: 105, 243: 111, 242: 111, 244: 111, 245: 111, 246: 111, 250: 117, 249: 117, 251: 117, 252: 117, 231: 99, 193: 65, 192: 65, 194: 65, 195: 65, 196: 65, 201: 69, 200: 69, 202: 69, 203: 69, 205: 73, 204: 73, 206: 73, 207: 73, 211: 79, 210: 79, 212: 79, 213: 79, 214: 79, 218: 85, 217: 85, 219: 85, 220: 85, 199: 67}
+	for codigo in pares:
+		texto = texto.replace(String.chr(int(codigo)), String.chr(int(pares[codigo])))
+	texto = texto.replace("->", String.chr(8594)).replace("$", " DINHEIRO ").replace("%", " POR CENTO ")
+	texto = texto.replace(String.chr(8592), " / ").replace(String.chr(183), ":").to_upper()
+	var texto_fonte := ""
+	for caractere in texto:
+		var codigo: int = caractere.unicode_at(0)
+		var permitido := (codigo >= 65 and codigo <= 90) or (codigo >= 48 and codigo <= 57) or codigo in [10, 13, 32, 40, 41, 43, 44, 45, 46, 47, 58, 8594]
+		if permitido:
+			texto_fonte += caractere
+	return texto_fonte
 
 ## Converte uma carta de mandinho em uma CÓPIA do CreatureResource correspondente
 ## (cada mandinho possuído treina e evolui de forma independente).
@@ -296,13 +340,17 @@ func mandinho_da_carta(card: CardResource) -> CreatureResource:
 		if arquivo.ends_with(".tres") and _normalizar_nome(arquivo.get_basename()) == nome:
 			var c := load(PASTA_MANDINHOS + arquivo) as CreatureResource
 			if c != null:
-				return c.duplicate(true) as CreatureResource
+				var copia := c.duplicate(true) as CreatureResource
+				copia.evolution_base_path = c.resource_path
+				return copia
 	for arquivo in arquivos:
 		if not arquivo.ends_with(".tres"):
 			continue
 		var c := load(PASTA_MANDINHOS + arquivo) as CreatureResource
 		if c != null and _normalizar_nome(c.creature_name) == nome:
-			return c.duplicate(true) as CreatureResource
+			var copia := c.duplicate(true) as CreatureResource
+			copia.evolution_base_path = c.resource_path
+			return copia
 	return null
 
 ## Adiciona o mandinho da carta. Se já houver MAX_MANDINHOS, é preciso informar
@@ -315,11 +363,13 @@ func adicionar_mandinho(card: CardResource, indice_substituir: int = -1) -> bool
 		push_error("Nenhum CreatureResource encontrado para a carta '%s'." % (card.card_name if card else "null"))
 		return false
 	if not mandinhos_cheio():
+		m.evolution_base_path = m.resource_path
 		mandinhos.append(m)
 		return true
 	if indice_substituir < 0 or indice_substituir >= mandinhos.size():
 		return false
 	var antigo := mandinhos[indice_substituir]
+	m.evolution_base_path = m.resource_path
 	desequipar_item(indice_substituir)
 	mandinhos[indice_substituir] = m
 	if creature_escolhida == antigo:
@@ -358,16 +408,77 @@ const STAT_POR_ATRIBUTO := {
 	"Defesa": "creature_defense",
 	"Vida": "creature_max_hp",
 	"Velocidade": "creature_speed",
+	"Sorte": "creature_luck",
 }
 
 func _ready() -> void:
+	if seed_mapa_debug >= 0:
+		_rng_mapa.seed = seed_mapa_debug
+	else:
+		_rng_mapa.randomize()
 	_carregar_estado()
+
+## Define uma seed fixa para reproduzir a mesma sequencia de mapas durante depuracao.
+func definir_seed_mapa(seed: int) -> void:
+	seed_mapa_debug = seed
+	if seed >= 0:
+		_rng_mapa.seed = seed
+	else:
+		_rng_mapa.randomize()
+	_mapas_disponiveis.clear()
+	_mapas_deck_chaves.clear()
+	_ultima_variacao_mapa.clear()
+
+## Percorre as arenas em uma ordem aleatoria, com seed reproduzivel para depuracao.
+func sortear_variacao_mapa(chaves_mapa: Array) -> Dictionary:
+	var chaves: Array[String] = []
+	for chave in chaves_mapa:
+		chaves.append(str(chave))
+	if chaves != _mapas_deck_chaves:
+		_mapas_deck_chaves = chaves.duplicate()
+		_mapas_disponiveis.clear()
+		_ultima_variacao_mapa.clear()
+	if _mapas_disponiveis.is_empty():
+		for chave in _mapas_deck_chaves:
+			_mapas_disponiveis.append({"mapa": chave})
+		for indice in range(_mapas_disponiveis.size() - 1, 0, -1):
+			var troca := _rng_mapa.randi_range(0, indice)
+			var temporario: Dictionary = _mapas_disponiveis[indice]
+			_mapas_disponiveis[indice] = _mapas_disponiveis[troca]
+			_mapas_disponiveis[troca] = temporario
+		var ultimo_indice := _mapas_disponiveis.size() - 1
+		if ultimo_indice > 0 and _mapas_disponiveis[ultimo_indice] == _ultima_variacao_mapa:
+			var indice_diferente := _rng_mapa.randi_range(0, ultimo_indice - 1)
+			var temporario: Dictionary = _mapas_disponiveis[ultimo_indice]
+			_mapas_disponiveis[ultimo_indice] = _mapas_disponiveis[indice_diferente]
+			_mapas_disponiveis[indice_diferente] = temporario
+	var resultado: Dictionary = _mapas_disponiveis.pop_back()
+	_ultima_variacao_mapa = resultado.duplicate()
+	return resultado
 
 func salvar_estado() -> void:
 	var save := ConfigFile.new()
 	save.set_value("jogo", "dinheiro", dinheiro)
 	save.set_value("jogo", "dia_atual", dia_atual)
 	save.set_value("jogo", "ultimo_dia_pago", ultimo_dia_pago)
+	var criaturas_salvas: Array[Dictionary] = []
+	for criatura in mandinhos:
+		if criatura == null:
+			continue
+		var caminho_base := criatura.evolution_base_path if not criatura.evolution_base_path.is_empty() else criatura.resource_path
+		criaturas_salvas.append({
+			"base_path": caminho_base,
+			"visual_path": criatura.evolution_visual_path,
+			"nome": criatura.creature_name,
+			"forma": criatura.creature_form,
+			"hp_max": criatura.creature_max_hp,
+			"ataque": criatura.creature_attack,
+			"defesa": criatura.creature_defense,
+			"velocidade": criatura.creature_speed,
+			"sorte": criatura.creature_luck,
+			"hp_atual": criatura.creature_current_hp,
+		})
+	save.set_value("jogo", "mandinhos", criaturas_salvas)
 	var colocadas := {}
 	for chave in mobilias_colocadas:
 		var m := mobilias_colocadas[chave] as mobiliaRS
@@ -393,6 +504,36 @@ func _carregar_estado() -> void:
 	dia_atual = clampi(int(save.get_value("jogo", "dia_atual", dia_atual)), 0, 5)
 	dias_restantes = 5 - dia_atual
 	ultimo_dia_pago = int(save.get_value("jogo", "ultimo_dia_pago", ultimo_dia_pago))
+	mandinhos.clear()
+	var criaturas_salvas: Array = save.get_value("jogo", "mandinhos", [])
+	for dados_salvos in criaturas_salvas:
+		if not dados_salvos is Dictionary:
+			continue
+		var caminho_base := str(dados_salvos.get("base_path", ""))
+		var base: CreatureResource = null
+		if not caminho_base.is_empty():
+			base = load(caminho_base) as CreatureResource
+		if base == null:
+			continue
+		var criatura := base.duplicate(true) as CreatureResource
+		criatura.evolution_base_path = caminho_base
+		criatura.creature_max_hp = int(dados_salvos.get("hp_max", criatura.creature_max_hp))
+		criatura.creature_attack = int(dados_salvos.get("ataque", criatura.creature_attack))
+		criatura.creature_defense = int(dados_salvos.get("defesa", criatura.creature_defense))
+		criatura.creature_speed = int(dados_salvos.get("velocidade", criatura.creature_speed))
+		criatura.creature_luck = int(dados_salvos.get("sorte", criatura.creature_luck))
+		criatura.creature_current_hp = int(dados_salvos.get("hp_atual", criatura.creature_max_hp))
+		var caminho_visual := str(dados_salvos.get("visual_path", ""))
+		var visual: CreatureResource = null
+		if not caminho_visual.is_empty():
+			visual = load(caminho_visual) as CreatureResource
+		if visual != null:
+			criatura.aplicar_identidade_da_forma(visual)
+		criatura.creature_name = str(dados_salvos.get("nome", criatura.creature_name))
+		criatura.creature_form = int(dados_salvos.get("forma", criatura.creature_form))
+		mandinhos.append(criatura)
+	if not mandinhos.is_empty():
+		creature_escolhida = mandinhos[0]
 	var colocadas: Dictionary = save.get_value("mobilias", "colocadas", {})
 	for chave in colocadas:
 		var m := load(str(colocadas[chave])) as mobiliaRS

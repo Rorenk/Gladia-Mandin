@@ -12,10 +12,10 @@ dest_files=["res://.godot/imported/fonteff.png-46468925d0ab00d11ed08ae9b7d2fb21.
 
 [params]
 
-character_ranges=PackedStringArray("0x41-0x5A", "0xC7", "0xC1", "0x2E", "0x20")
+character_ranges=PackedStringArray("0x41-0x5A", "0xC7", "0xC1", "0x2E", "0x31-0x39", "0x30", "0x2F", "0x3A", "0x2C", "0x2192", "0x2B", "0x2D", "0x28-0x29", "0x20")
 kerning_pairs=PackedStringArray()
 columns=8
-rows=4
+rows=6
 image_margin=Rect2i(0, 0, 0, 0)
 character_margin=Rect2i(0, 0, 0, 0)
 ascent=0

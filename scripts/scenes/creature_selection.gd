@@ -27,10 +27,10 @@ func _criar_radar_chart() -> void:
 	radar_chart.compact = true
 	layer.add_child(radar_chart)
 	radar_chart.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	radar_chart.offset_left = -108.88
+	radar_chart.offset_left = -148.0
 	radar_chart.offset_top = 8.0
 	radar_chart.offset_right = -8.0
-	radar_chart.offset_bottom = 108.88
+	radar_chart.offset_bottom = 148.0
 	radar_chart.hide()
 
 func _ao_pairar_criatura(dados: CreatureResource) -> void:

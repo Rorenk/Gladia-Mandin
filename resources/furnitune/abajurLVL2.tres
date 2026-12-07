@@ -8,6 +8,7 @@ script = ExtResource("1_6ibfe")
 id = &"abajurLVL2"
 nome = "Abajur Rústico"
 categoria = &"luz"
+atributo_treino = "Sorte"
 textura = ExtResource("2_6ibfe")
 chance_ruim = 40
 chance_excelente = 25

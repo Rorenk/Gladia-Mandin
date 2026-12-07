@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://b1rwbyrhciqdg" path="res://scripts/scenes/creditos.gd" id="1_lgbdq"]
 [ext_resource type="Texture2D" uid="uid://be8aihpm7kipu" path="res://assets/sprites/backgrounds/menuCreditos.jpg" id="2_ufadv"]
 [ext_resource type="Texture2D" uid="uid://b1vsv3lh15bia" path="res://assets/sprites/placeholders/DemonioInfernalPFP.png" id="3_2ove7"]
-[ext_resource type="FontFile" uid="uid://cyb04g6ex3kou" path="res://assets/sprites/effects/fontef.png" id="4_lrn2f"]
 [ext_resource type="Texture2D" uid="uid://dqussvyjasvr5" path="res://assets/sprites/placeholders/iakutiPFP.jpg" id="5_3ghxt"]
 [ext_resource type="Texture2D" uid="uid://bamjhs6nhxt60" path="res://assets/sprites/placeholders/enzoPFP.png" id="6_n1vwi"]
 [ext_resource type="FontFile" uid="uid://cp0yxgg0at3gg" path="res://assets/sprites/effects/fonteff.png" id="7_ouidq"]
@@ -30,7 +29,7 @@ offset_left = -348.59998
 offset_top = 67.200005
 offset_right = -178.5
 offset_bottom = 94.50002
-theme_override_fonts/font = ExtResource("4_lrn2f")
+theme_override_fonts/font = ExtResource("7_ouidq")
 theme_override_font_sizes/font_size = 14
 text = "DEMONIO INFERNAL"
 flat = true
@@ -59,7 +58,7 @@ offset_left = 209.99997
 offset_top = 65.10001
 offset_right = 320.99997
 offset_bottom = 95.10001
-theme_override_fonts/font = ExtResource("4_lrn2f")
+theme_override_fonts/font = ExtResource("7_ouidq")
 theme_override_font_sizes/font_size = 22
 text = "IAKUTI"
 flat = true
@@ -69,7 +68,7 @@ offset_left = -58.800022
 offset_top = 65.10001
 offset_right = 59.199978
 offset_bottom = 95.10001
-theme_override_fonts/font = ExtResource("4_lrn2f")
+theme_override_fonts/font = ExtResource("7_ouidq")
 theme_override_font_sizes/font_size = 22
 text = "LORENZO"
 flat = true

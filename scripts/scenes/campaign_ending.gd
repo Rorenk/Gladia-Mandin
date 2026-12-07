@@ -1,7 +1,7 @@
 extends Control
 class_name CampaignEnding
 
-@export_multiline var completion_message := "Parabéns! Você concluiu sua jornada!"
+@export_multiline var completion_message := "Parabens! Voce concluiu sua jornada!"
 @export var continue_text := "CONTINUAR"
 
 @onready var personagem: AnimatedSprite2D = $Character
@@ -9,8 +9,8 @@ class_name CampaignEnding
 @onready var botao: Button = $ContinueButton
 
 func _ready() -> void:
-	mensagem.text = completion_message
-	botao.text = continue_text
+	mensagem.text = GameState.texto_sem_acentos(completion_message)
+	botao.text = GameState.texto_sem_acentos(continue_text)
 	if GameState.creature_escolhida != null:
 		personagem.sprite_frames = GameState.creature_escolhida.creature_sprite_sheet
 		var animacao: StringName = &"idle"

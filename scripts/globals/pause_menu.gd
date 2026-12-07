@@ -40,17 +40,17 @@ func _montar() -> void:
 	painel.add_child(vbox)
 
 	var titulo := Label.new()
-	titulo.text = "Jogo pausado"
+	titulo.text = "JOGO PAUSADO"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", Color("#ffc944"))
 	titulo.add_theme_font_size_override("font_size", 18)
 	vbox.add_child(titulo)
 
-	var continuar := ConfirmacaoBatalhaPanel.criar_botao("Continuar")
+	var continuar := ConfirmacaoBatalhaPanel.criar_botao("CONTINUAR")
 	continuar.pressed.connect(despausar)
 	vbox.add_child(continuar)
 
-	var voltar := ConfirmacaoBatalhaPanel.criar_botao("Voltar ao menu inicial")
+	var voltar := ConfirmacaoBatalhaPanel.criar_botao("VOLTAR AO MENU INICIAL")
 	voltar.pressed.connect(_voltar_ao_menu)
 	vbox.add_child(voltar)
 

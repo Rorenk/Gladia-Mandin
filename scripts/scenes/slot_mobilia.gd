@@ -16,6 +16,7 @@ extends Node2D
 @export_enum("Nenhuma", "Trabalhar") var atividade_especial: String = "Nenhuma"
 
 var _guia: bool = false
+var _indicador_interacao: bool = false
 var mobilia: mobiliaRS = null
 var _sprite: Sprite2D
 var _destaque: int = 0
@@ -74,6 +75,25 @@ func remover() -> void:
 	_sprite.texture = null
 	queue_redraw()
 
+func iniciar_arrasto_da_casa() -> void:
+	if mobilia != null and _sprite != null:
+		_sprite.modulate.a = 0.35
+
+func mover_arrasto_da_casa(ponto_global: Vector2) -> void:
+	if mobilia != null and _sprite != null:
+		_sprite.global_position = ponto_global
+
+func cancelar_arrasto_da_casa() -> void:
+	if mobilia != null:
+		_sprite.modulate.a = 1.0
+		_mostrar(mobilia)
+
+func mostrar_indicador_interacao(v: bool) -> void:
+	if _indicador_interacao == v:
+		return
+	_indicador_interacao = v
+	queue_redraw()
+
 func _mostrar(m: mobiliaRS) -> void:
 	_sprite.texture = m.textura
 	if m.textura == null:
@@ -96,16 +116,19 @@ func _draw() -> void:
 		draw_rect(r, Color(1, 1, 0, 0.15), true)
 		draw_rect(r, Color(1, 1, 0, 0.9), false, _esp())
 		return
-	if _destaque == 0:
-		if mobilia != null or not (_guia or sempre_visivel):
-			return
+	if _destaque != 0:
+		var cor := Color("#bff266") if _destaque == 1 else Color("#fd355c")
+		draw_rect(r, Color(cor, 0.16), true)
+		draw_rect(r, Color(cor, 0.72), false, _esp())
+	elif _guia or sempre_visivel:
 		var neutra := Color("#fddfb6")
-		draw_rect(r, Color(neutra, 0.12), true)
-		draw_rect(r, Color(neutra, 0.7), false, _esp())
-		return
-	var cor := Color("#bff266") if _destaque == 1 else Color("#fd355c")
-	draw_rect(r, Color(cor, 0.25), true)
-	draw_rect(r, Color(cor, 0.9), false, _esp())
+		draw_rect(r, Color(neutra, 0.08), true)
+		draw_rect(r, Color(neutra, 0.45), false, _esp())
+	if _indicador_interacao:
+		var centro := Vector2(0, tamanho.y * 0.5)
+		var verde := Color("#71e88b")
+		draw_circle(centro, 7.0, Color(verde, 0.22))
+		draw_arc(centro, 6.0, 0.0, TAU, 24, Color(verde, 0.72), 1.25, true)
 
 func mostrar_guia(v: bool) -> void:
 	_guia = v

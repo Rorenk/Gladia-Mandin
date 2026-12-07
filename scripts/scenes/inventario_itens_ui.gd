@@ -6,7 +6,7 @@ class_name InventarioItensUI
 const TAM_SLOT := Vector2(35, 35)
 const COLUNAS := 4
 const SLOTS_MINIMOS := 8
-const TEXTO_PADRAO := "Passe o mouse sobre um item"
+const TEXTO_PADRAO := "PASSE O MOUSE SOBRE UM ITEM"
 
 const PAL_ESCURO    := Color("#110b28")
 const PAL_ROXO_ESC  := Color("#3c2c43")
@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(vbox)
 
 	var titulo := Label.new()
-	titulo.text = "Inventário de itens"
+	titulo.text = "INVENTARIO DE ITENS"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
 	titulo.add_theme_font_size_override("font_size", 16)
@@ -132,5 +132,5 @@ func _mostrar_descricao(item: CardResource) -> void:
 		_descricao.text = TEXTO_PADRAO
 		_descricao.add_theme_color_override("font_color", PAL_LILAS)
 	else:
-		_descricao.text = item.card_description
+		_descricao.text = GameState.texto_sem_acentos(item.card_description)
 		_descricao.add_theme_color_override("font_color", PAL_CREME)

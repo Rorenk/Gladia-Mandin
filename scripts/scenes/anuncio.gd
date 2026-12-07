@@ -36,7 +36,7 @@ func mostrar(nome: String, textura: Texture2D, esquerda: bool) -> void:
 	img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art nítida
 
 	var label := Label.new()
-	label.text = nome.to_upper()
+	label.text = GameState.texto_sem_acentos(nome).to_upper()
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if fonte:

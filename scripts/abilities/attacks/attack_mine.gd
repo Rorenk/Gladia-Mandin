@@ -52,17 +52,20 @@ func _explode() -> void:
 				continue
 			hit_targets[target_id] = true
 			var base_knockback := attack.knockback_force if attack.has_knockback else 0.0
-			var impact := attack.calcular_impacto(caster, attack.damage, base_knockback)
-			target.creature_dados.receber_dano(impact["damage"])
+			var impact := attack.calcular_impacto(caster, attack.damage, base_knockback, attack.knockback_duration)
+			if is_instance_valid(caster):
+				caster.aplicar_dano_de_ataque(target, attack, impact["damage"], impact["critical"])
+			else:
+				target.creature_dados.receber_dano(impact["damage"])
 			if impact["knockback_force"] > 0.0 and target.creature_dados.creature_current_hp > 0:
 				var direction := (target.global_position - global_position).normalized()
-				target.apply_knockback(direction * impact["knockback_force"], attack.knockback_duration, impact["damage"])
+				target.apply_knockback(direction * impact["knockback_force"], impact["knockback_duration"], impact["damage"])
 		elif controller != null:
 			var body_rid: RID = result.get("rid", RID())
 			var body_key := str(body_rid)
 			if hit_environment.has(body_key):
 				continue
-			if bool(controller.call("apply_impact", body, body_rid, maxi(attack.calcular_dano(caster, attack.damage), 1))):
+			if bool(controller.call("apply_impact", body, body_rid, maxi(attack.calcular_dano(caster, attack.damage), 1), global_position)):
 				hit_environment[body_key] = true
 
 	ATTACK_EFFECTS.spawn(attack.attack_particle, get_parent(), global_position)

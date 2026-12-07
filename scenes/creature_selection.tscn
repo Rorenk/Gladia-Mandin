@@ -35,7 +35,7 @@ offset_left = 17.000002
 offset_top = 14.999997
 offset_right = 85.4241
 offset_bottom = 46.4241
-text = "Refresh"
+text = "ATUALIZAR"
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=681523502]
 texture_repeat = 2

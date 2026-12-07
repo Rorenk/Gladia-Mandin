@@ -31,8 +31,8 @@ func create_visuals() -> void:
 	card_art.size = Vector2(32, 32)
 	card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	
-	card_title.text = card_stats.card_name
-	card_description.text = card_stats.card_description
+	card_title.text = GameState.texto_sem_acentos(card_stats.card_name)
+	card_description.text = GameState.texto_sem_acentos(card_stats.card_description)
 	
 	add_child(card_title)
 	add_child(card_description)
@@ -45,7 +45,7 @@ func create_visuals() -> void:
 	card_description.offset_bottom = 136
 	card_description.offset_right = 278
 	
-	card_price.text = "$: " + str(card_stats.card_price)
+	card_price.text = "DINHEIRO: " + str(card_stats.card_price)
 	
 	add_child(card_price)
 	

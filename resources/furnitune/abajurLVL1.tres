@@ -8,5 +8,6 @@ script = ExtResource("1_c606n")
 id = &"abajurLVL1"
 nome = "Abajur Simples"
 categoria = &"luz"
+atributo_treino = "Sorte"
 textura = ExtResource("2_i4glk")
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

@@ -7,7 +7,7 @@ class_name InventarioMandinhosUI
 const TAM_SLOT := Vector2(40, 40)
 const COLUNAS_MINI := 4
 const TAM_ITEM_MINI := Vector2(35, 35)
-const TEXTO_PADRAO := "Passe o mouse sobre um slot"
+const TEXTO_PADRAO := "PASSE O MOUSE SOBRE UM SLOT"
 
 const PAL_ESCURO    := Color("#110b28")
 const PAL_ROXO_ESC  := Color("#3c2c43")
@@ -43,7 +43,7 @@ func _ready() -> void:
 	add_child(vbox)
 
 	var titulo := Label.new()
-	titulo.text = "Meus mandinhos"
+	titulo.text = "MEUS MANDINHOS"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
 	titulo.add_theme_font_size_override("font_size", 16)
@@ -99,7 +99,7 @@ func atualizar() -> void:
 
 func _criar_rotulo(texto: String) -> Label:
 	var l := Label.new()
-	l.text = texto
+	l.text = GameState.texto_sem_acentos(texto)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", PAL_CREME)
@@ -155,7 +155,7 @@ func _criar_slot_item(indice: int) -> Panel:
 	var item := GameState.itens_equipados[indice]
 	if item != null:
 		_adicionar_icone(slot, item.card_art)
-		_ligar_hover(slot, "%s\n%s" % [item.card_name, item.card_description])
+		_ligar_hover(slot, GameState.texto_sem_acentos("%s\n%s" % [item.card_name, item.card_description]))
 	else:
 		_ligar_hover(slot, "Clique para equipar um item")
 	slot.gui_input.connect(func(evento: InputEvent):
@@ -182,7 +182,7 @@ func _abrir_mini_hud(indice: int, slot: Control) -> void:
 	_mini_hud.add_child(vbox)
 
 	var titulo := Label.new()
-	titulo.text = "Escolha um item"
+	titulo.text = "ESCOLHA UM ITEM"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
 	titulo.add_theme_font_size_override("font_size", 12)
@@ -190,7 +190,7 @@ func _abrir_mini_hud(indice: int, slot: Control) -> void:
 
 	if GameState.inventario_itens.is_empty():
 		var vazio := Label.new()
-		vazio.text = "Você não tem itens."
+		vazio.text = "VOCE NAO TEM ITENS."
 		vazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vazio.add_theme_color_override("font_color", PAL_LILAS)
 		vazio.add_theme_font_size_override("font_size", 11)
@@ -206,7 +206,7 @@ func _abrir_mini_hud(indice: int, slot: Control) -> void:
 
 	if GameState.itens_equipados[indice] != null:
 		var remover := Button.new()
-		remover.text = "Remover item"
+		remover.text = "REMOVER ITEM"
 		remover.add_theme_font_size_override("font_size", 11)
 		_estilizar_botao_mini(remover)
 		remover.pressed.connect(func():
@@ -231,7 +231,7 @@ func _criar_botao_item_mini(indice: int, item: CardResource) -> Button:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	b.add_theme_constant_override("icon_max_width", int(TAM_ITEM_MINI.x) - 12)
-	b.tooltip_text = "%s\n%s" % [item.card_name, item.card_description]
+	b.tooltip_text = GameState.texto_sem_acentos("%s\n%s" % [item.card_name, item.card_description])
 	_estilizar_botao_mini(b)
 	b.pressed.connect(func():
 		GameState.equipar_item(indice, item)
@@ -262,5 +262,5 @@ func _mostrar_descricao(texto: String) -> void:
 		_descricao.text = TEXTO_PADRAO
 		_descricao.add_theme_color_override("font_color", PAL_LILAS)
 	else:
-		_descricao.text = texto
+		_descricao.text = GameState.texto_sem_acentos(texto)
 		_descricao.add_theme_color_override("font_color", PAL_CREME)

@@ -41,7 +41,7 @@ func _ready() -> void:
 	painel.add_child(vbox)
 
 	var titulo := Label.new()
-	titulo.text = "Resumo do treino"
+	titulo.text = "RESUMO DO TREINO"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", COR_DESTAQUE)
 	vbox.add_child(titulo)
@@ -55,7 +55,7 @@ func _ready() -> void:
 	vbox.add_child(_grade)
 
 	var botao := Button.new()
-	botao.text = "Ir para a batalha"
+	botao.text = "IR PARA A BATALHA"
 	botao.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	botao.add_theme_color_override("font_color", COR_TEXTO)
 	botao.add_theme_stylebox_override("normal", _estilo(COR_BOTAO, COR_BORDA, 5, 1, 8))
@@ -72,16 +72,16 @@ func mostrar(itens: Array) -> void:
 
 	if itens.is_empty():
 		var vazio := Label.new()
-		vazio.text = "Nenhum treino realizado."
+		vazio.text = "NENHUM TREINO REALIZADO."
 		vazio.add_theme_color_override("font_color", COR_TEXTO)
 		_grade.add_child(vazio)
 	for item in itens:
 		var nome := Label.new()
-		nome.text = item[0]
+		nome.text = GameState.texto_sem_acentos(str(item[0]))
 		nome.add_theme_color_override("font_color", COR_TEXTO)
 		_grade.add_child(nome)
 		var valor := Label.new()
-		valor.text = item[1]
+		valor.text = GameState.texto_sem_acentos(str(item[1]))
 		valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		valor.add_theme_color_override("font_color", COR_DESTAQUE)
 		_grade.add_child(valor)

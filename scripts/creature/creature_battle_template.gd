@@ -4,6 +4,7 @@ class_name CreatureBattleTemplate
 signal creature_defeated(criatura: CreatureBattleTemplate)
 signal stats_hovered(criatura: CreatureBattleTemplate)
 signal stats_hover_exited(criatura: CreatureBattleTemplate)
+signal critical_hit_confirmed(atacante: CreatureBattleTemplate, alvo: CreatureBattleTemplate)
 
 const DAMAGE_NUMBER_SCENE: PackedScene = preload("res://scenes/damage_number.tscn")
 
@@ -18,8 +19,8 @@ const DAMAGE_NUMBER_SCENE: PackedScene = preload("res://scenes/damage_number.tsc
 @export var hop_squash := 0.08
 @export var hop_velocidade := 2.0
 
-@export var distancia_fuga := 200.0
-@export var multiplicador_fuga := 1.2
+@export var distancia_fuga := 125.0
+@export var multiplicador_fuga := 0.9
 
 @export var knockback_mult := 0.4
 @export var fuga_desvio_max := 80.0   # graus de desvio para cada lado
@@ -75,6 +76,8 @@ var _last_move_position := Vector2.ZERO
 var _stuck_timer := 0.0
 var _detour_timer := 0.0
 var _detour_target := Vector2.ZERO
+var _cooldown_reposition_index := 0
+var _cooldown_route_timer := 0.0
 
 
 # ===================== EFEITOS DE ITEM =====================
@@ -101,6 +104,23 @@ func aplicar_efeitos_antes_do_hit(ctx: HitContext) -> void:
 func aplicar_efeitos_apos_o_hit(ctx: HitContext, dano_aplicado: int) -> void:
 	for efeito in efeitos:
 		efeito.ao_causar_dano(ctx, dano_aplicado)
+
+func aplicar_dano_de_ataque(alvo_atingido: CreatureBattleTemplate, ataque: AttackBase, dano: int, critico: bool) -> int:
+	if not is_instance_valid(alvo_atingido) or alvo_atingido.creature_dados == null:
+		return 0
+	var ctx := HitContext.new()
+	ctx.atacante = self
+	ctx.alvo = alvo_atingido
+	ctx.ataque = ataque
+	ctx.dano = dano
+	ctx.critico = critico
+	aplicar_efeitos_antes_do_hit(ctx)
+	var categoria_dano := "critico" if critico else "normal"
+	var dano_aplicado := alvo_atingido.creature_dados.receber_dano(ctx.dano, categoria_dano)
+	aplicar_efeitos_apos_o_hit(ctx, dano_aplicado)
+	if critico:
+		critical_hit_confirmed.emit(self, alvo_atingido)
+	return dano_aplicado
 # ===========================================================
 
 func _carregar_creature_data(dados: CreatureResource) -> void:
@@ -109,8 +129,8 @@ func _carregar_creature_data(dados: CreatureResource) -> void:
 	creature_dados.hp_changed.connect(update_life_bar)
 	creature_dados.hp_changed.connect(_anim_on_hp_changed)
 	creature_dados.defeated.connect(_on_defeated)
-	if not creature_dados.damage_received.is_connected(_on_damage_received):
-		creature_dados.damage_received.connect(_on_damage_received)
+	if not creature_dados.damage_event.is_connected(_on_damage_received):
+		creature_dados.damage_event.connect(_on_damage_received)
 	attack_manager.inicializar(creature_dados.basic_attack)
 	sprite.sprite_frames = dados.creature_sprite_sheet
 	sprite.stop()
@@ -118,13 +138,13 @@ func _carregar_creature_data(dados: CreatureResource) -> void:
 	print("Criatura carregada: ", creature_dados.creature_name)
 	update_life_bar()
 
-func _on_damage_received(amount: int) -> void:
+func _on_damage_received(amount: int, category: String = "normal") -> void:
 	if amount <= 0 or not is_inside_tree():
 		return
 	var damage_number := DAMAGE_NUMBER_SCENE.instantiate() as DamageNumber
 	get_parent().add_child(damage_number)
 	damage_number.global_position = global_position + Vector2(randf_range(-8.0, 8.0), -14.0)
-	damage_number.configure(amount)
+	damage_number.configure(amount, category)
 
 
 func update_life_bar() -> void:
@@ -173,17 +193,19 @@ func apply_knockback(force: Vector2, duration: float, attack_damage: int = 0) ->
 		for collision_index in get_slide_collision_count():
 			var collision := get_slide_collision(collision_index)
 			var obstacle: Object = collision.get_collider()
-			if obstacle == null:
+			if obstacle == null or obstacle is CreatureBattleTemplate:
 				continue
 			var obstacle_id := obstacle.get_instance_id()
 			if impacted_environment.has(obstacle_id):
 				continue
+			impacted_environment[obstacle_id] = true
+			var intensidade := clampf(vel.length() / 300.0, 0.0, 1.0)
+			var collision_damage := roundi(float(maxi(attack_damage, 0)) * 0.25 * intensidade)
+			if collision_damage > 0:
+				creature_dados.receber_dano(collision_damage, "knockback")
 			for controller in get_tree().get_nodes_in_group("environment_destruction_controllers"):
-				if bool(controller.call("apply_impact", obstacle, collision.get_collider_rid(), maxi(attack_damage, 1))):
-					impacted_environment[obstacle_id] = true
-					var collision_damage := maxi(roundi(float(attack_damage) * 0.25), 0)
-					if collision_damage > 0:
-						creature_dados.receber_dano(collision_damage)
+				if controller.has_method("apply_impact"):
+					controller.call("apply_impact", obstacle, collision.get_collider_rid(), maxi(attack_damage, 1), collision.get_position())
 					break
 		if creature_dados.creature_current_hp <= 0:
 			break
@@ -207,7 +229,23 @@ func _physics_process(delta: float) -> void:
 	attack_manager.use_basic_attack(creature_dados.basic_attack, self, alvo)
 	# Durante o cooldown, mantenha a posição de combate quando já estiver no alcance.
 	var fugindo: bool = attack_manager.todos_em_cooldown()
+	if fugindo != _fugindo_antes:
+		_detour_timer = 0.0
+		_fuga_timer = 0.0
+		_cooldown_route_timer = 0.0
 	if fugindo:
+		# So troca o destino ao chegar, ou depois de confirmar que a rota realmente falhou.
+		if global_position.distance_to(_fuga_destino) < 20.0:
+			_detour_timer = 0.0
+			_fuga_timer = 0.0
+			_cooldown_route_timer = 0.0
+		elif nav_agent.is_navigation_finished():
+			_cooldown_route_timer += delta
+			if _cooldown_route_timer >= 0.35:
+				_detour_timer = 0.0
+				_fuga_timer = 0.0
+		else:
+			_cooldown_route_timer = 0.0
 		_detour_timer = maxf(0.0, _detour_timer - delta)
 		if _detour_timer > 0.0:
 			nav_agent.target_position = _detour_target
@@ -222,11 +260,19 @@ func _physics_process(delta: float) -> void:
 	_fugindo_antes = fugindo
 
 	if nav_agent.is_navigation_finished():
+		if fugindo:
+			var direcao_alternativa := _direcao_reposicionamento_direta()
+			velocity = direcao_alternativa * creature_dados.creature_speed * multiplicador_fuga
+			move_and_slide()
+			_last_move_position = global_position
+			return
 		velocity = Vector2.ZERO
 		return
 
 	var proximo_ponto := nav_agent.get_next_path_position()
 	var direcao_nav = (proximo_ponto - global_position).normalized()
+	if fugindo and direcao_nav == Vector2.ZERO:
+		direcao_nav = _direcao_reposicionamento_direta()
 	var velocidade := creature_dados.creature_speed * (multiplicador_fuga if fugindo else 1.0)
 	velocity = direcao_nav * velocidade
 
@@ -258,12 +304,16 @@ func _criar_desvio() -> void:
 	var nav_map := nav_agent.get_navigation_map()
 	var best := global_position
 	var best_score := INF
+	var camera := get_viewport().get_camera_2d()
+	var centro_arena := global_position
+	if camera != null:
+		centro_arena = Vector2((camera.limit_left + camera.limit_right) * 0.5, (camera.limit_top + camera.limit_bottom) * 0.5)
 	for degrees in [-75.0, 75.0, -120.0, 120.0]:
-		var candidate := global_position + toward.rotated(deg_to_rad(degrees)) * 64.0
+		var candidate: Vector2 = global_position + toward.rotated(deg_to_rad(degrees)) * 64.0
 		candidate = NavigationServer2D.map_get_closest_point(nav_map, candidate)
 		var score := global_position.distance_to(candidate)
 		if fugindo:
-			score -= candidate.distance_to(alvo.global_position) * 0.35
+			score = absf(candidate.distance_to(alvo.global_position) - distancia_fuga) + candidate.distance_to(centro_arena) * 0.06
 		else:
 			score += candidate.distance_to(alvo.global_position) * 0.35
 		if candidate.distance_to(global_position) > 12.0 and score < best_score:
@@ -274,11 +324,20 @@ func _criar_desvio() -> void:
 		_detour_timer = 0.9
 
 func _ponto_de_fuga(delta: float, comecou: bool) -> Vector2:
+	if not is_instance_valid(alvo):
+		return global_position
 	_fuga_timer -= delta
 	if comecou or _fuga_timer <= 0.0 or global_position.distance_to(_fuga_destino) < 20.0:
 		_fuga_destino = _escolher_destino_fuga()
-		_fuga_timer = randf_range(fuga_troca_min, fuga_troca_max)
+		_fuga_timer = randf_range(fuga_troca_min, fuga_troca_max) * 1.4
 	return _fuga_destino
+
+func _esta_perto_do_limite() -> bool:
+	var camera := get_viewport().get_camera_2d()
+	if camera == null:
+		return false
+	var margem := 78.0
+	return global_position.x <= camera.limit_left + margem or global_position.x >= camera.limit_right - margem or global_position.y <= camera.limit_top + margem or global_position.y >= camera.limit_bottom - margem
 
 
 func _escolher_destino_fuga() -> Vector2:
@@ -288,8 +347,9 @@ func _escolher_destino_fuga() -> Vector2:
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT.rotated(randf() * TAU)
 	var nav_map := nav_agent.get_navigation_map()
+	var nav_ativo := nav_map.is_valid() and not NavigationServer2D.map_get_regions(nav_map).is_empty()
 	var melhor := global_position
-	var melhor_nota := -INF
+	var melhor_nota: float = -INF
 	var area_query := PhysicsShapeQueryParameters2D.new()
 	var area_shape := CircleShape2D.new()
 	area_shape.radius = 26.0
@@ -297,29 +357,101 @@ func _escolher_destino_fuga() -> Vector2:
 	area_query.collision_mask = 1
 	area_query.collide_with_bodies = true
 	area_query.collide_with_areas = false
+	area_query.exclude = [get_rid()]
 
 	# sorteia alguns candidatos e fica com o que dá mais distância do inimigo
-	for degrees in [-80.0, -55.0, -30.0, 0.0, 30.0, 55.0, 80.0, 140.0, -140.0]:
+	var camera := get_viewport().get_camera_2d()
+	var centro_arena := global_position
+	if camera != null:
+		centro_arena = Vector2((camera.limit_left + camera.limit_right) * 0.5, (camera.limit_top + camera.limit_bottom) * 0.5)
+	var passo := clampf(distancia_fuga - global_position.distance_to(alvo.global_position), 36.0, 92.0)
+	for degrees in [-75.0, -45.0, -20.0, 0.0, 20.0, 45.0, 75.0, 125.0, -125.0]:
 		var direction := away.rotated(deg_to_rad(degrees))
-		var distance := randf_range(distancia_fuga * 0.65, distancia_fuga)
-		var candidate := NavigationServer2D.map_get_closest_point(nav_map, global_position + direction * distance)
+		var distance := passo * randf_range(0.75, 1.15)
+		var candidate: Vector2 = global_position + direction * distance
+		if nav_ativo:
+			candidate = NavigationServer2D.map_get_closest_point(nav_map, candidate)
 		if candidate.distance_to(global_position) < 28.0:
 			continue
-		var path := NavigationServer2D.map_get_path(nav_map, global_position, candidate, true)
-		if path.size() < 2:
-			continue
+		var path := PackedVector2Array()
+		if nav_ativo:
+			path = NavigationServer2D.map_get_path(nav_map, global_position, candidate, true)
+			if path.size() < 2:
+				continue
 		var path_length := 0.0
 		for point_index in range(1, path.size()):
 			path_length += path[point_index - 1].distance_to(path[point_index])
 		area_query.transform = Transform2D(0.0, candidate)
 		var blockers := get_world_2d().direct_space_state.intersect_shape(area_query, 8)
 		var open_bonus := 1.0 / (1.0 + float(blockers.size()))
-		var away_score := (candidate - global_position).normalized().dot(away)
-		var score := candidate.distance_to(alvo.global_position) + open_bonus * 70.0 + away_score * 45.0 - absf(path_length - distance) * 0.25
+		var distance_error := absf(candidate.distance_to(alvo.global_position) - distancia_fuga)
+		var side_bonus := 10.0 if absf(degrees) >= 35.0 else 0.0
+		var score := -distance_error * 1.4 + open_bonus * 18.0 + side_bonus - candidate.distance_to(centro_arena) * 0.06 - absf(path_length - distance) * 0.2
 		if score > melhor_nota:
 			melhor_nota = score
 			melhor = candidate
+	if melhor.distance_to(global_position) >= 28.0:
+		return melhor
+	return _escolher_destino_livre(away, area_query, nav_map, nav_ativo)
+
+func _escolher_destino_livre(away: Vector2, area_query: PhysicsShapeQueryParameters2D, nav_map: RID, nav_ativo: bool) -> Vector2:
+	var melhor := global_position
+	var melhor_nota: float = -INF
+	var angulos: Array[float] = [35.0, -35.0, 70.0, -70.0, 110.0, -110.0, 150.0, -150.0]
+	area_query.exclude = [get_rid()]
+	for indice in angulos.size():
+		var direcao_local := away.rotated(deg_to_rad(angulos[indice]))
+		var candidato: Vector2 = global_position + direcao_local * 58.0
+		if nav_ativo:
+			candidato = NavigationServer2D.map_get_closest_point(nav_map, candidato)
+		if candidato.distance_to(global_position) < 24.0:
+			continue
+		area_query.transform = Transform2D(0.0, candidato)
+		var blockers := get_world_2d().direct_space_state.intersect_shape(area_query, 1)
+		if not blockers.is_empty():
+			continue
+		if nav_ativo and NavigationServer2D.map_get_path(nav_map, global_position, candidato, true).size() < 2:
+			continue
+		var desired_distance := absf(candidato.distance_to(alvo.global_position) - distancia_fuga)
+		var alternancia := 12.0 if indice == _cooldown_reposition_index % angulos.size() else 0.0
+		var nota := -desired_distance + alternancia - candidato.distance_to(global_position) * 0.1
+		if nota > melhor_nota:
+			melhor_nota = nota
+			melhor = candidato
+	_cooldown_reposition_index = (_cooldown_reposition_index + 1) % angulos.size()
+	if melhor.distance_to(global_position) < 24.0:
+		if nav_ativo:
+			return _escolher_destino_livre(away, area_query, nav_map, false)
+		# Todas as alternativas estao bloqueadas: tenta o desvio mais curto, deixando
+		# move_and_slide contornar a quina e o detector de travamento recalcular a rota.
+		var tentativa: Vector2 = global_position + away.rotated(deg_to_rad(angulos[_cooldown_reposition_index])).normalized() * 36.0
+		return NavigationServer2D.map_get_closest_point(nav_map, tentativa) if nav_ativo else tentativa
 	return melhor
+
+func _direcao_reposicionamento_direta() -> Vector2:
+	var away := (global_position - alvo.global_position).normalized()
+	if away == Vector2.ZERO:
+		away = Vector2.RIGHT
+	var query := PhysicsShapeQueryParameters2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = 18.0
+	query.shape = shape
+	query.collision_mask = 1
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	query.exclude = [get_rid()]
+	var space := get_world_2d().direct_space_state
+	var angulos: Array[float] = [35.0, -35.0, 70.0, -70.0, 110.0, -110.0, 150.0, -150.0, 0.0]
+	for indice in angulos.size():
+		var direction := away.rotated(deg_to_rad(angulos[(_cooldown_reposition_index + indice) % angulos.size()]))
+		var destination := global_position + direction * 58.0
+		query.transform = Transform2D(0.0, destination)
+		if not space.intersect_shape(query, 1).is_empty():
+			continue
+		var ray_query := PhysicsRayQueryParameters2D.create(global_position, destination, 1, [get_rid()])
+		if space.intersect_ray(ray_query).is_empty():
+			return direction
+	return away.orthogonal() if away != Vector2.ZERO else Vector2.RIGHT
 
 func _sortear_nova_direcao() -> void:
 	var angulo := randf_range(0, TAU)

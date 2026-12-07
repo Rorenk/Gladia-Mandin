@@ -24,6 +24,15 @@ script = ExtResource("1_si12h")
 criatura_pre = ExtResource("3_8i8vs")
 criatura_pos = ExtResource("3_tqs4r")
 
+[node name="FundoTelaCheia" type="ColorRect" parent="." unique_id=2174982231]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.06666667, 0.043137256, 0.14901961, 1)
+
 [node name="ColorRect" type="ColorRect" parent="." unique_id=607924295]
 offset_left = -42.0
 offset_top = -39.0

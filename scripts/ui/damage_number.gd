@@ -11,8 +11,15 @@ var _elapsed := 0.0
 var _origin := Vector2.ZERO
 var _drift_direction := 1.0
 
-func configure(amount: int) -> void:
+func configure(amount: int, category: String = "normal") -> void:
 	label.text = str(amount)
+	match category:
+		"critico":
+			label.add_theme_color_override("font_color", Color("#ff4b4b"))
+		"knockback":
+			label.add_theme_color_override("font_color", Color("#b8bec9"))
+		_:
+			label.add_theme_color_override("font_color", Color("#ffd147"))
 	_origin = global_position
 	_drift_direction = -1.0 if randf() < 0.5 else 1.0
 

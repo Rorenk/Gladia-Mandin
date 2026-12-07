@@ -16,6 +16,7 @@ const MAPAS := {
 	"halloween": preload("res://scenes/halloween_map.tscn"),
 }
 const CENA_EVOLUCAO := preload("res://scenes/evolution_screen.tscn")
+const ENVIRONMENT_DESTRUCTION_CONTROLLER := preload("res://scripts/scenes/environment_destruction_controller.gd")
 const PASTA_CREATURES := "res://resources/creatures/"
 
 # Quanto (em pixels) outro inimigo precisa estar mais perto para o mandinho trocar de alvo
@@ -24,6 +25,10 @@ const MARGEM_TROCA_ALVO := 20.0
 var jogadores: Array[CreatureBattleTemplate] = []
 var inimigos: Array[CreatureBattleTemplate] = []
 var timer_aceleracao: Timer
+var _escala_tempo_batalha := 1.0
+var _slowmo_critico_ativo := false
+var _slowmo_critico_id := 0
+var _slowmo_critico_tween: Tween
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
@@ -33,11 +38,17 @@ func _ready() -> void:
 	timer_aceleracao.ignore_time_scale = true
 	timer_aceleracao.timeout.connect(_acelerar_batalha)
 	add_child(timer_aceleracao)
-	var chave: String = MAPAS.keys().pick_random()
+	var variacao_mapa: Dictionary = GameState.sortear_variacao_mapa(MAPAS.keys())
+	var chave: String = str(variacao_mapa.get("mapa", MAPAS.keys()[0]))
 	var mapa: MapaBase = MAPAS[chave].instantiate()
 	add_child(mapa)
 	move_child(mapa, 0)
-	await get_tree().physics_frame
+	var destruction_controller := ENVIRONMENT_DESTRUCTION_CONTROLLER.new()
+	add_child(destruction_controller)
+	var navegacao_pronta: bool = await _aguardar_navegacao(mapa)
+	if not navegacao_pronta:
+		push_error("A arena nao registrou uma navegacao valida. O combate nao sera liberado para evitar criaturas sem rotas.")
+		return
 
 	var dados_jogador := _mandinhos_do_jogador()
 	var dados_cpu := _sortear_creatures_cpu(dados_jogador, _quantidade_inimigos(dados_jogador.size()))
@@ -56,11 +67,63 @@ func _ready() -> void:
 	if not batalha_encerrada:
 		timer_aceleracao.start()
 
+func _aguardar_navegacao(mapa: Node) -> bool:
+	var regioes: Array[NavigationRegion2D] = []
+	if mapa is NavigationRegion2D:
+		regioes.append(mapa as NavigationRegion2D)
+	for node in mapa.find_children("*", "NavigationRegion2D", true, false):
+		regioes.append(node as NavigationRegion2D)
+	if regioes.is_empty():
+		return false
+	for regiao in regioes:
+		if regiao.navigation_polygon == null or regiao.navigation_polygon.get_polygon_count() == 0:
+			return false
+		var nav_map := regiao.get_navigation_map()
+		var frames := 0
+		var registrada := false
+		while frames < 120:
+			await get_tree().physics_frame
+			frames += 1
+			if not is_instance_valid(regiao) or not nav_map.is_valid():
+				break
+			if NavigationServer2D.map_get_iteration_id(nav_map) > 0 and regiao.get_rid() in NavigationServer2D.map_get_regions(nav_map):
+				registrada = true
+				break
+		if not registrada:
+			return false
+	return true
+
 func _acelerar_batalha() -> void:
 	if not batalha_encerrada:
-		Engine.time_scale += 0.2
+		_escala_tempo_batalha += 0.2
+		if not _slowmo_critico_ativo:
+			if _slowmo_critico_tween != null and _slowmo_critico_tween.is_running():
+				_slowmo_critico_tween.kill()
+			Engine.time_scale = _escala_tempo_batalha
+
+func _ao_acerto_critico(atacante: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> void:
+	if batalha_encerrada or not is_instance_valid(atacante) or not is_instance_valid(alvo):
+		return
+	$Camera2D.destacar_critico(alvo.global_position)
+	_slowmo_critico_id += 1
+	var id_atual := _slowmo_critico_id
+	if _slowmo_critico_tween != null and _slowmo_critico_tween.is_running():
+		_slowmo_critico_tween.kill()
+	_slowmo_critico_ativo = true
+	Engine.time_scale = _escala_tempo_batalha * 0.25
+	await get_tree().create_timer(0.85, true, false, true).timeout
+	if id_atual != _slowmo_critico_id or batalha_encerrada:
+		return
+	_slowmo_critico_ativo = false
+	_slowmo_critico_tween = create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_slowmo_critico_tween.tween_property(Engine, "time_scale", _escala_tempo_batalha, 0.48)
 
 func _restaurar_tempo_batalha() -> void:
+	_slowmo_critico_id += 1
+	_slowmo_critico_ativo = false
+	_escala_tempo_batalha = 1.0
+	if _slowmo_critico_tween != null and _slowmo_critico_tween.is_running():
+		_slowmo_critico_tween.kill()
 	Engine.time_scale = 1.0
 	if is_instance_valid(timer_aceleracao):
 		timer_aceleracao.stop()
@@ -97,6 +160,7 @@ func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, m
 		c._carregar_creature_data(dados_batalha)
 		c.definir_efeitos(efeitos)
 		c.definir_time(meu_time, [time_inimigo])
+		c.critical_hit_confirmed.connect(_ao_acerto_critico)
 		c.creature_defeated.connect(_on_creature_defeated)
 		time.append(c)
 	return time
@@ -241,7 +305,7 @@ func _mostrar_mensagem(texto: String, cor: Color) -> void:
 	add_child(camada)
 
 	var label := Label.new()
-	label.text = texto
+	label.text = GameState.texto_sem_acentos(texto)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

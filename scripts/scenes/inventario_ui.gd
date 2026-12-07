@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(vbox)
 
 	var titulo := Label.new()
-	titulo.text = "Inventário"
+	titulo.text = "INVENTARIO"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", COR_TEXTO)
 	titulo.add_theme_font_size_override("font_size", 16)
@@ -64,10 +64,13 @@ func _ready() -> void:
 	_grade.columns = COLUNAS
 	_grade.add_theme_constant_override("h_separation", 6)
 	_grade.add_theme_constant_override("v_separation", 6)
-	vbox.add_child(_grade)
+	var grade_centralizada := CenterContainer.new()
+	grade_centralizada.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grade_centralizada.add_child(_grade)
+	vbox.add_child(grade_centralizada)
 
 	var dica := Label.new()
-	dica.text = "Arraste um móvel para a sala"
+	dica.text = "ARRASTE UM MOVEL PARA A SALA"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dica.add_theme_color_override("font_color", COR_TEXTO_SUAVE)
 	dica.add_theme_font_size_override("font_size", 11)
@@ -114,8 +117,8 @@ func _criar_slot(m: mobiliaRS) -> Button:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	b.add_theme_constant_override("icon_max_width", int(TAM_SLOT.x) - 16)
-	b.tooltip_text = m.nome
-	b.tooltip_text += "\nClique direito para vender por $%d" % m.preco_venda
+	b.tooltip_text = GameState.texto_sem_acentos(m.nome)
+	b.tooltip_text += "\nCLIQUE DIREITO PARA VENDER POR DINHEIRO %d" % m.preco_venda
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_stylebox_override("normal", _estilo(COR_SLOT, COR_BORDA_SLOT, 6, 2, 8))
 	b.add_theme_stylebox_override("hover", _estilo(COR_SLOT_HOVER, COR_BORDA_HOVER, 6, 2, 8))

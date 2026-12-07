@@ -8,6 +8,7 @@ extends Sprite2D
 var criatura_em_cima: Node2D = null
 
 func _ready() -> void:
+	texto_hover = GameState.texto_sem_acentos(texto_hover)
 	texture = textura_normal
 
 func _process(_delta: float) -> void:
