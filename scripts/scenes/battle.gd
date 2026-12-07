@@ -23,8 +23,16 @@ const MARGEM_TROCA_ALVO := 20.0
 
 var jogadores: Array[CreatureBattleTemplate] = []
 var inimigos: Array[CreatureBattleTemplate] = []
+var timer_aceleracao: Timer
 
 func _ready() -> void:
+	Engine.time_scale = 1.0
+	timer_aceleracao = Timer.new()
+	timer_aceleracao.wait_time = 5.0
+	timer_aceleracao.one_shot = false
+	timer_aceleracao.ignore_time_scale = true
+	timer_aceleracao.timeout.connect(_acelerar_batalha)
+	add_child(timer_aceleracao)
 	var chave: String = MAPAS.keys().pick_random()
 	var mapa: MapaBase = MAPAS[chave].instantiate()
 	add_child(mapa)
@@ -45,6 +53,20 @@ func _ready() -> void:
 	anuncio.fonte = FONTE_ANUNCIO
 	add_child(anuncio)
 	await _intro(mapa, anuncio)
+	if not batalha_encerrada:
+		timer_aceleracao.start()
+
+func _acelerar_batalha() -> void:
+	if not batalha_encerrada:
+		Engine.time_scale += 0.2
+
+func _restaurar_tempo_batalha() -> void:
+	Engine.time_scale = 1.0
+	if is_instance_valid(timer_aceleracao):
+		timer_aceleracao.stop()
+
+func _exit_tree() -> void:
+	_restaurar_tempo_batalha()
 
 func _mandinhos_do_jogador() -> Array[CreatureResource]:
 	var lista: Array[CreatureResource] = GameState.mandinhos.duplicate()
@@ -68,7 +90,7 @@ func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, m
 			continue
 		c.global_position = spawns[i].global_position
 		# Os efeitos do item equipado alteram só esta cópia de batalha, nunca o mandinho salvo.
-		var dados_batalha := dados[i].duplicate(true) as CreatureResource
+		var dados_batalha := GameState.aplicar_bonus_mobilias(dados[i])
 		var efeitos := _efeitos_do_item(itens, i)
 		for efeito in efeitos:
 			efeito.modificar_atributos(dados_batalha)
@@ -177,6 +199,7 @@ func _on_creature_defeated(criatura: CreatureBattleTemplate) -> void:
 		return
 
 	batalha_encerrada = true
+	_restaurar_tempo_batalha()
 	_parar_criaturas()
 	for c in (inimigos if jogador_perdeu else jogadores):
 		if _esta_viva(c):

@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 
 [ext_resource type="Texture2D" uid="uid://jagic43bmjmp" path="res://assets/sprites/furniture/sofaLVL1.png" id="1_sofa"]
+[ext_resource type="Resource" path="res://resources/furnitune/sofaLVL1.tres" id="3_furniture"]
 [ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_frame"]
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="3_script"]
 
@@ -13,3 +14,4 @@ card_description = "Aumenta levemente a defesa de um mandinho"
 card_rarity = 1
 card_price = 40
 card_type = "mobilia"
+mobilia_resource = ExtResource("3_furniture")

@@ -19,6 +19,7 @@ var next_from: CreatureResource
 @export var creature_speed: int
 @export var creature_luck: int
 @export var creature_form: int
+var reducao_cooldown_mobilias: float = 0.0
 
 
 ## Ícone usado pelos inventários e pela UI. Prioriza idle e usa a primeira

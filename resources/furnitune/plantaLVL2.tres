@@ -10,4 +10,5 @@ nome = "Samambaia"
 categoria = &"planta"
 textura = ExtResource("2_hljkj")
 atributo_treino = "Vida"
+bonus_vida_percentual = 0.15
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

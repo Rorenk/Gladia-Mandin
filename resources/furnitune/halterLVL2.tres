@@ -13,4 +13,5 @@ chance_ruim = 30
 chance_bom = 45
 chance_excelente = 25
 atributo_treino = "Força"
+bonus_ataque_percentual = 0.12
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

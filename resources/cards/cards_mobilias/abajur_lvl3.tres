@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+[ext_resource type="Script" path="res://scripts/resource/card_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/abajurLVL3.png" id="2_art"]
+[ext_resource type="Texture2D" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="3_frame"]
+[ext_resource type="Resource" path="res://resources/furnitune/abajurLVL3.tres" id="4_furniture"]
+[resource]
+script = ExtResource("1_script")
+card_art = ExtResource("2_art")
+card_frame = ExtResource("3_frame")
+card_name = "Abajur Chique"
+card_description = "Um abajur para a casa."
+card_rarity = 1
+card_price = 150
+card_type = "mobilia"
+mobilia_resource = ExtResource("4_furniture")

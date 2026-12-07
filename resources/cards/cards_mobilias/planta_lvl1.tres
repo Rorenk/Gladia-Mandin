@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://cwvqs4nd0b3qv"]
 
 [ext_resource type="Texture2D" uid="uid://ccrpvvr1inshg" path="res://assets/sprites/furniture/plantaLVL1.png" id="1_v3u33"]
+[ext_resource type="Resource" path="res://resources/furnitune/plantaLVL1.tres" id="3_furniture"]
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_xi1xs"]
 [ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_17pjd"]
 
@@ -13,4 +14,5 @@ card_description = "Aumenta levemente ataque especial de um mandinho"
 card_rarity = 1
 card_price = 40
 card_type = "mobilia"
+mobilia_resource = ExtResource("3_furniture")
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

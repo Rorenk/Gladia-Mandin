@@ -11,15 +11,8 @@ const STAT_FIELDS := ["creature_max_hp", "creature_attack", "creature_defense", 
 
 var creature: CreatureResource
 var _catalog_maxima: Array[float] = []
-var _background_style := StyleBoxFlat.new()
-
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_background_style.bg_color = background_color
-	_background_style.border_color = Color("#766246bb")
-	_background_style.set_border_width_all(1)
-	_background_style.set_corner_radius_all(8)
-	_background_style.set_content_margin_all(4)
 	_catalog_maxima = _load_catalog_limits()
 	queue_redraw()
 
@@ -56,10 +49,11 @@ func _collect_creature_resources(folder: String, paths: Array[String]) -> void:
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
-	if background_color.a > 0.0:
-		draw_style_box(_background_style, Rect2(Vector2.ZERO, size))
 	var center := Vector2(size.x * 0.5, size.y * 0.47)
 	var radius := minf(size.x, size.y) * 0.265
+	if background_color.a > 0.0:
+		draw_circle(center, radius + 4.0, background_color)
+		draw_arc(center, radius + 4.0, 0.0, TAU, 48, Color("#766246bb"), 1.0, true)
 	var axis_directions: Array[Vector2] = []
 	for i in STAT_NAMES.size():
 		var angle := -PI * 0.5 + TAU * float(i) / float(STAT_NAMES.size())
@@ -85,19 +79,27 @@ func _draw() -> void:
 	draw_polyline(outline, chart_color, 2.0, true)
 	var font := ThemeDB.fallback_font
 	var font_size := 8 if compact else 9
-	var label_width := 49.4
+	var label_width := minf(44.0, size.x * 0.48)
 	for i in values.size():
 		draw_circle(points[i], 2.2, chart_color)
-		var label_position := center + axis_directions[i] * (radius + 9.1)
+		var label_position := center + axis_directions[i] * (radius + 12.0)
 		var label := "%s %d" % [STAT_NAMES[i], roundi(values[i])]
-		var alignment := HORIZONTAL_ALIGNMENT_CENTER
-		var text_position := label_position + Vector2(-label_width * 0.5, 3.9)
-		if axis_directions[i].x < -0.5:
-			alignment = HORIZONTAL_ALIGNMENT_LEFT
-			text_position = label_position + Vector2(1.3, 3.9)
-		elif axis_directions[i].x > 0.5:
-			alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			text_position = label_position + Vector2(-label_width - 1.3, 3.9)
+		var alignment := HORIZONTAL_ALIGNMENT_LEFT
+		var text_position := Vector2(0.0, label_position.y + 4.0)
+		match i:
+			0:
+				alignment = HORIZONTAL_ALIGNMENT_CENTER
+				text_position = Vector2(center.x - label_width * 0.5, label_position.y - 1.0)
+			1:
+				alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				text_position = Vector2(size.x - label_width, label_position.y + 4.0)
+			2:
+				alignment = HORIZONTAL_ALIGNMENT_RIGHT
+				text_position = Vector2(size.x - label_width, label_position.y + 7.0)
+			3:
+				text_position = Vector2(0.0, label_position.y + 7.0)
+			4:
+				text_position = Vector2(0.0, label_position.y - 1.0)
 		draw_string(font, text_position, label, alignment, label_width, font_size, Color("#f4f1ff"))
 
 func _values_for_creature() -> Array[float]:

@@ -48,6 +48,7 @@ func comprar(card: CardResource, indice_descarte: int = -1) -> bool:
 	if card.card_type == "mandinho" and not GameState.adicionar_mandinho(card, indice_descarte):
 		return false
 	GameState.dinheiro -= card.card_price
+	GameState.salvar_estado()
 	cartas_compradas.append(card)
 	if card.card_type == "item":
 		GameState.adicionar_item(card)

@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://cdidwly81qrai"]
 
 [ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_7kumh"]
-[ext_resource type="Texture2D" uid="uid://qr7gxxeievee" path="res://assets/sprites/mobilia/abajurV2LVL1.png" id="2_7kumh"]
+[ext_resource type="Texture2D" uid="uid://qr7gxxeievee" path="res://assets/sprites/furniture/abajurV2LVL1.png" id="2_7kumh"]
 
 [resource]
 script = ExtResource("1_7kumh")
-id = &"abajurV2LVL3"
+id = &"abajurV2LVL1"
 nome = "Abajur de Mesa Simples"
 categoria = &"luz"
 textura = ExtResource("2_7kumh")

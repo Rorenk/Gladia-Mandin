@@ -13,6 +13,7 @@ extends Node2D
 		queue_redraw()
 @export var categorias_aceitas: Array[StringName] = []
 @export var sempre_visivel: bool = false
+@export_enum("Nenhuma", "Trabalhar") var atividade_especial: String = "Nenhuma"
 
 var _guia: bool = false
 var mobilia: mobiliaRS = null
@@ -48,7 +49,7 @@ func contem_ponto(p: Vector2) -> bool:
 	return _area_global().has_point(p)
 
 func aceita(m: mobiliaRS) -> bool:
-	if mobilia != null:
+	if mobilia != null or atividade_especial != "Nenhuma":
 		return false
 	return categorias_aceitas.is_empty() or categorias_aceitas.has(m.categoria)
 
@@ -57,6 +58,7 @@ func colocar(m: mobiliaRS) -> bool:
 		return false
 	GameState.inventario.erase(m)
 	GameState.mobilias_colocadas[chave()] = m
+	GameState.salvar_estado()
 	mobilia = m
 	_mostrar(m)
 	queue_redraw()
@@ -67,6 +69,7 @@ func remover() -> void:
 		return
 	GameState.inventario.append(mobilia)
 	GameState.mobilias_colocadas.erase(chave())
+	GameState.salvar_estado()
 	mobilia = null
 	_sprite.texture = null
 	queue_redraw()
@@ -108,6 +111,16 @@ func mostrar_guia(v: bool) -> void:
 	_guia = v
 
 func atributo_treino() -> String:
+	if atividade_especial == "Trabalhar":
+		return "Trabalhar"
 	if mobilia == null or mobilia.atributo_treino == "Nenhum":
 		return ""
 	return mobilia.atributo_treino
+
+func atividade_descricao() -> String:
+	var atividade := atributo_treino()
+	if atividade.is_empty():
+		return ""
+	if atividade == "Trabalhar":
+		return "Trabalhar"
+	return "Treinar " + atividade.to_lower()

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://c6sqmlm5bhfv8"]
 
 [ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_plbvx"]
-[ext_resource type="Texture2D" uid="uid://cb11omaj415we" path="res://assets/sprites/mobilia/abajurV2LVL2.png" id="2_plbvx"]
+[ext_resource type="Texture2D" uid="uid://cb11omaj415we" path="res://assets/sprites/furniture/abajurV2LVL2.png" id="2_plbvx"]
 
 [resource]
 script = ExtResource("1_plbvx")

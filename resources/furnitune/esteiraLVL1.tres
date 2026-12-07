@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3]
+
+[ext_resource type="Script" path="res://scripts/resource/mobiliaRS.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/esteiraLV1.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"esteiraLVL1"
+nome = "Esteira Simples"
+categoria = &"esteira"
+textura = ExtResource("2_texture")
+escala = Vector2(0.3, 0.3)
+atributo_treino = "Velocidade"
+bonus_velocidade_percentual = 0.1
+reducao_cooldown_percentual = 0.1
+preco_compra = 40
+preco_venda = 20

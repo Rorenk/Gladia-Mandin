@@ -115,13 +115,20 @@ func _criar_slot(m: mobiliaRS) -> Button:
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
 	b.add_theme_constant_override("icon_max_width", int(TAM_SLOT.x) - 16)
 	b.tooltip_text = m.nome
+	b.tooltip_text += "\nClique direito para vender por $%d" % m.preco_venda
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.add_theme_stylebox_override("normal", _estilo(COR_SLOT, COR_BORDA_SLOT, 6, 2, 8))
 	b.add_theme_stylebox_override("hover", _estilo(COR_SLOT_HOVER, COR_BORDA_HOVER, 6, 2, 8))
 	b.add_theme_stylebox_override("pressed", _estilo(COR_SLOT_PRESS, COR_BORDA_HOVER, 6, 2, 8))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.button_down.connect(_iniciar_arrasto.bind(m))
+	b.gui_input.connect(_ao_input_item.bind(m))
 	return b
+
+func _ao_input_item(event: InputEvent, m: mobiliaRS) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		if GameState.vender_mobilia(m):
+			atualizar()
 
 func _criar_slot_vazio() -> Panel:
 	var p := Panel.new()

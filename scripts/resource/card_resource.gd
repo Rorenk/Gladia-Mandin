@@ -8,6 +8,7 @@ extends Resource
 @export var card_rarity: int
 @export var card_price: int
 @export var card_type: String
+@export var mobilia_resource: mobiliaRS
 
 
 # Called when the node enters the scene tree for the first time.

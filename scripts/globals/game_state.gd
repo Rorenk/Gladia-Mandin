@@ -8,6 +8,9 @@ var inventario: Array[mobiliaRS] = []
 var inventario_itens: Array[CardResource] = []
 var mobilias_colocadas: Dictionary = {}	
 var dinheiro: int = 100
+var dia_atual: int = 0
+var atividades_do_dia: Dictionary = {}
+var ultimo_dia_pago: int = -1
 var ciclo: Dictionary = {}
 var ultimo_adversario: String = ""
 
@@ -16,6 +19,7 @@ const CENA_MAPA_CAMPANHA := "res://scenes/campaign_map.tscn"
 const CENA_CASA := "res://scenes/training.tscn"
 const CENA_BATALHA := "res://scenes/battle.tscn"
 const CENA_CONCLUSAO := "res://scenes/campaign_ending.tscn"
+const ARQUIVO_SAVE := "user://gladia_save.cfg"
 
 var campanha_ativa := false
 var batalhas_concluidas := 0
@@ -111,6 +115,8 @@ const PASTA_MOBILIAS := "res://resources/furnitune/"
 func mobilia_da_carta(card: CardResource) -> mobiliaRS:
 	if card == null:
 		return null
+	if card.mobilia_resource != null:
+		return card.mobilia_resource
 	var nome_carta := card.card_name.strip_edges().to_lower()
 	if nome_carta == "":
 		return null
@@ -128,7 +134,122 @@ func adicionar_mobilia(card: CardResource) -> bool:
 		push_error("Nenhum mobiliaRS encontrado para a carta '%s'." % (card.card_name if card else "null"))
 		return false
 	inventario.append(m)
+	salvar_estado()
 	return true
+
+func vender_mobilia(m: mobiliaRS) -> bool:
+	if m == null or not inventario.has(m):
+		return false
+	inventario.erase(m)
+	dinheiro += maxi(m.preco_venda, 0)
+	salvar_estado()
+	return true
+
+func bonus_mobilias() -> Dictionary:
+	var total := {"vida": 0.0, "ataque": 0.0, "defesa": 0.0, "velocidade": 0.0, "cooldown": 0.0}
+	for variante in mobilias_colocadas.values():
+		var m := variante as mobiliaRS
+		if m == null:
+			continue
+		total["vida"] += m.bonus_vida_percentual
+		total["ataque"] += m.bonus_ataque_percentual
+		total["defesa"] += m.bonus_defesa_percentual
+		total["velocidade"] += m.bonus_velocidade_percentual
+		total["cooldown"] += m.reducao_cooldown_percentual
+	for chave in total:
+		total[chave] = minf(float(total[chave]), 0.75 if chave == "cooldown" else 3.0)
+	return total
+
+func aplicar_bonus_mobilias(dados: CreatureResource) -> CreatureResource:
+	if dados == null:
+		return null
+	var resultado := dados.duplicate(true) as CreatureResource
+	var bonus := bonus_mobilias()
+	resultado.creature_max_hp = maxi(1, _aplicar_bonus_percentual(resultado.creature_max_hp, bonus["vida"]))
+	resultado.creature_attack = _aplicar_bonus_percentual(resultado.creature_attack, bonus["ataque"])
+	resultado.creature_defense = _aplicar_bonus_percentual(resultado.creature_defense, bonus["defesa"])
+	resultado.creature_speed = _aplicar_bonus_percentual(resultado.creature_speed, bonus["velocidade"])
+	resultado.reducao_cooldown_mobilias = float(bonus["cooldown"])
+	resultado.creature_current_hp = mini(resultado.creature_current_hp, resultado.creature_max_hp)
+	return resultado
+
+func _aplicar_bonus_percentual(valor: int, percentual: float) -> int:
+	if percentual <= 0.0 or valor <= 0:
+		return maxi(0, valor)
+	return maxi(valor + 1, roundi(valor * (1.0 + percentual)))
+
+func registrar_atividade_do_dia(indice_criatura: int, atividade: String) -> bool:
+	if indice_criatura < 0 or indice_criatura >= mandinhos.size() or atividade.is_empty() or dia_atual >= 5:
+		return false
+	var nova_mobilia := _mobilia_para_atividade(atividade) if atividade != "Trabalhar" else null
+	for indice in atividades_do_dia:
+		if int(indice) == indice_criatura or atividade == "Trabalhar":
+			continue
+		var outra_atividade := str(atividades_do_dia[indice])
+		if outra_atividade == atividade:
+			return false
+		var outra_mobilia := _mobilia_para_atividade(outra_atividade)
+		if nova_mobilia != null and outra_mobilia != null and nova_mobilia.atributo_treino == outra_mobilia.atributo_treino:
+			return false
+	atividades_do_dia[indice_criatura] = atividade
+	return true
+
+func passar_dia() -> Dictionary:
+	if dia_atual >= 5 or (mandinhos.is_empty() and creature_escolhida == null):
+		return {"ok": false, "erro": "Não há dia disponível para avançar."}
+	if ultimo_dia_pago == dia_atual:
+		return {"ok": false, "erro": "Este dia já foi processado."}
+	var trabalhadoras := 0
+	var resultados_treino: Dictionary = {}
+	var criaturas_do_dia: Array[CreatureResource] = mandinhos.duplicate()
+	if criaturas_do_dia.is_empty():
+		criaturas_do_dia.append(creature_escolhida)
+	for indice in range(criaturas_do_dia.size()):
+		var atividade := str(atividades_do_dia.get(indice, ""))
+		if atividade.is_empty():
+			resultados_treino[indice] = {"atividade": "descanso"}
+			continue
+		if atividade == "Trabalhar":
+			trabalhadoras += 1
+			resultados_treino[indice] = {"atividade": "trabalho"}
+			continue
+		var slot := _mobilia_para_atividade(atividade)
+		if slot != null and slot.atributo_treino != "Nenhum":
+			var prop: String = STAT_POR_ATRIBUTO.get(slot.atributo_treino, "")
+			var valor_atual: int = int(criaturas_do_dia[indice].get(prop))
+			var q := _sortear_qualidade(slot)
+			var novo := valor_atual + maxi(roundi(valor_atual * float(q["bonus"])), 1)
+			criaturas_do_dia[indice].set(prop, novo)
+			resultados_treino[indice] = {
+				"atividade": "treino",
+				"qualidade": str(q["nome"]),
+				"atributo": slot.atributo_treino,
+				"antes": valor_atual,
+				"depois": novo,
+			}
+			var nome_atividade := "%s · %s" % [criaturas_do_dia[indice].creature_name, slot.atributo_treino]
+			var registro: Dictionary = ciclo.get(nome_atividade, {"antes": valor_atual, "depois": valor_atual, "treinos": 0})
+			registro["depois"] = novo
+			registro["treinos"] += 1
+			ciclo[nome_atividade] = registro
+			if slot.atributo_treino == "Vida":
+				criaturas_do_dia[indice].creature_current_hp = mini(criaturas_do_dia[indice].creature_current_hp, criaturas_do_dia[indice].creature_max_hp)
+			criaturas_do_dia[indice].hp_changed.emit()
+	var recompensa := 100 if mandinhos.size() == 2 and trabalhadoras == 2 else 0
+	ultimo_dia_pago = dia_atual
+	dia_atual += 1
+	dias_restantes = maxi(0, 5 - dia_atual)
+	atividades_do_dia.clear()
+	if recompensa > 0:
+		adicionar_dinheiro(recompensa)
+	salvar_estado()
+	return {"ok": true, "recompensa": recompensa, "dias_restantes": dias_restantes, "resultados_treino": resultados_treino}
+
+func _mobilia_para_atividade(id_atividade: String) -> mobiliaRS:
+	for chave in mobilias_colocadas:
+		if String(chave) == id_atividade:
+			return mobilias_colocadas[chave] as mobiliaRS
+	return null
 
 # ===================== MANDINHOS =====================
 const MAX_MANDINHOS := 2
@@ -240,10 +361,57 @@ const STAT_POR_ATRIBUTO := {
 }
 
 func _ready() -> void:
-	pass
+	_carregar_estado()
+
+func salvar_estado() -> void:
+	var save := ConfigFile.new()
+	save.set_value("jogo", "dinheiro", dinheiro)
+	save.set_value("jogo", "dia_atual", dia_atual)
+	save.set_value("jogo", "ultimo_dia_pago", ultimo_dia_pago)
+	var colocadas := {}
+	for chave in mobilias_colocadas:
+		var m := mobilias_colocadas[chave] as mobiliaRS
+		if m != null:
+			colocadas[str(chave)] = m.resource_path
+	save.set_value("mobilias", "colocadas", colocadas)
+	var itens: Array[String] = []
+	for m in inventario:
+		if m != null:
+			itens.append(m.resource_path)
+	save.set_value("mobilias", "inventario", itens)
+	var resultado_save := save.save(ARQUIVO_SAVE)
+	if resultado_save != OK:
+		push_error("Falha ao salvar o estado do jogo (%s)." % error_string(resultado_save))
+
+func _carregar_estado() -> void:
+	var save := ConfigFile.new()
+	if save.load(ARQUIVO_SAVE) != OK:
+		return
+	mobilias_colocadas.clear()
+	inventario.clear()
+	dinheiro = int(save.get_value("jogo", "dinheiro", dinheiro))
+	dia_atual = clampi(int(save.get_value("jogo", "dia_atual", dia_atual)), 0, 5)
+	dias_restantes = 5 - dia_atual
+	ultimo_dia_pago = int(save.get_value("jogo", "ultimo_dia_pago", ultimo_dia_pago))
+	var colocadas: Dictionary = save.get_value("mobilias", "colocadas", {})
+	for chave in colocadas:
+		var m := load(str(colocadas[chave])) as mobiliaRS
+		if m != null:
+			mobilias_colocadas[str(chave)] = m
+	var itens: Array = save.get_value("mobilias", "inventario", [])
+	for caminho in itens:
+		var m := load(str(caminho)) as mobiliaRS
+		if m != null:
+			inventario.append(m)
+
+func limpar_save() -> void:
+	var dir := DirAccess.open("user://")
+	if dir != null and dir.file_exists("gladia_save.cfg"):
+		dir.remove("gladia_save.cfg")
 
 func adicionar_dinheiro(recompensa_dinheiro: int):
 	dinheiro += recompensa_dinheiro
+	salvar_estado()
 
 func _sortear_qualidade(m: mobiliaRS) -> Dictionary:
 	var pesos := [m.chance_ruim, m.chance_bom, m.chance_excelente]
@@ -309,10 +477,17 @@ func treinar(atributo: String, mobilia: mobiliaRS, criatura_em_cena: Resource = 
 func novo_ciclo() -> void:
 	dias_restantes = 5
 	ciclo.clear()
+	dia_atual = 0
+	ultimo_dia_pago = -1
+	atividades_do_dia.clear()
+	salvar_estado()
 
 ## Zera tudo o que é progressão da partida (volta ao estado de um jogo novo).
 func resetar() -> void:
 	dias_restantes = 5
+	dia_atual = 0
+	ultimo_dia_pago = -1
+	atividades_do_dia.clear()
 	dinheiro = 100
 	ciclo.clear()
 	ultimo_adversario = ""
@@ -325,6 +500,7 @@ func resetar() -> void:
 	inventario.clear()
 	inventario_itens.clear()
 	mobilias_colocadas.clear()
+	limpar_save()
 
 	treinamento = false
 	mapa_escolhido = ""

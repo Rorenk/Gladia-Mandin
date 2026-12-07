@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://dvwb3i3uqwl43"]
 
 [ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_6to0e"]
-[ext_resource type="Texture2D" uid="uid://co33lt07gehfq" path="res://assets/sprites/furniture/mesaLVL2.png" id="2_6to0e"]
+[ext_resource type="Texture2D" uid="uid://c1do8pmmf6qe7" path="res://assets/sprites/furniture/mesaLVL1.png" id="2_6to0e"]
 
 [resource]
 script = ExtResource("1_6to0e")
@@ -9,5 +9,6 @@ id = &"mesaLVL1"
 nome = "Mesa de Mangue"
 categoria = &"mesa"
 textura = ExtResource("2_6to0e")
-atributo_treino = "Velocidade"
+atributo_treino = "Defesa"
+bonus_defesa_percentual = 0.08
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

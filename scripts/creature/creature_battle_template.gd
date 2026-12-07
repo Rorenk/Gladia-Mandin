@@ -40,6 +40,7 @@ const FRAME_ATTACK := 4
 const TEMPO_POS_DANO := 0.7
 const TEMPO_POS_ATAQUE := 0.5
 const INTERVALO_VITORIA := 0.6
+const INTERVALO_REACAO_TREINAMENTO := 0.28
 
 
 var estado_anim: EstadoAnim = EstadoAnim.IDLE
@@ -48,6 +49,9 @@ var _anim_vitorioso := false
 var _anim_dano_timer := 0.0
 var _anim_ataque_timer := 0.0
 var _anim_vitoria_tempo := 0.0
+var _reacao_treinamento: String = ""
+var _reacao_treinamento_timer := 0.0
+var _reacao_treinamento_tempo := 0.0
 var _hp_anterior := 0
 # --------------------------------
 
@@ -85,6 +89,7 @@ func definir_efeitos(lista: Array[ItemEffect]) -> void:
 			efeitos.append(efeito.duplicate() as ItemEffect)
 
 func cooldown_com_efeitos(base: float) -> float:
+	base *= 1.0 - clampf(creature_dados.reducao_cooldown_mobilias, 0.0, 0.75)
 	for efeito in efeitos:
 		base = efeito.modificar_cooldown(base)
 	return base
@@ -362,6 +367,15 @@ func anim_vitoria() -> void:
 	_anim_vitoria_tempo = 0.0
 	_anim_ataque_timer = 0.0
 
+func animar_reacao_treinamento(resultado: String, duracao: float = 1.5) -> void:
+	_reacao_treinamento = resultado
+	_reacao_treinamento_timer = maxf(duracao, 0.0)
+	_reacao_treinamento_tempo = 0.0
+	_anim_ataque_timer = 0.0
+	_anim_dano_timer = 0.0
+	if sprite != null:
+		sprite.frame = FRAME_IDLE
+
 func _anim_on_hp_changed() -> void:
 	var hp := creature_dados.creature_current_hp
 	if hp < _hp_anterior:   # só dano; cura não dispara a animação
@@ -369,6 +383,22 @@ func _anim_on_hp_changed() -> void:
 	_hp_anterior = hp
 
 func _atualizar_animacao(delta: float) -> void:
+	if _reacao_treinamento_timer > 0.0:
+		_reacao_treinamento_timer = maxf(0.0, _reacao_treinamento_timer - delta)
+		_reacao_treinamento_tempo += delta
+		if _reacao_treinamento_timer <= 0.0:
+			_reacao_treinamento = ""
+			sprite.frame = FRAME_IDLE
+			return
+		var frame_reacao := FRAME_IDLE
+		var fase_reacao := int(_reacao_treinamento_tempo / INTERVALO_REACAO_TREINAMENTO) % 2 == 1
+		if fase_reacao and _reacao_treinamento == "excelente":
+			frame_reacao = FRAME_HAPPY
+		elif fase_reacao and _reacao_treinamento == "ruim":
+			frame_reacao = FRAME_DEFEAT
+		sprite.frame = frame_reacao
+		return
+
 	# Damage: durante o knockback o timer fica cheio; ao acabar, corre 0,5 s
 	if is_in_knockback:
 		_anim_dano_timer = TEMPO_POS_DANO

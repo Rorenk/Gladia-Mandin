@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://do1m2tesqugc"]
 
 [ext_resource type="Texture2D" uid="uid://co33lt07gehfq" path="res://assets/sprites/furniture/mesaLVL2.png" id="1_4oppn"]
+[ext_resource type="Resource" path="res://resources/furnitune/mesaLVL2.tres" id="3_furniture"]
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_7l8ik"]
 [ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_7fwn3"]
 
@@ -10,7 +11,8 @@ card_art = ExtResource("1_4oppn")
 card_frame = ExtResource("2_7fwn3")
 card_name = "Mesa de Carvalho"
 card_description = "Aumenta moderadamente a defesa de um mandinho"
-card_rarity = 2
+card_rarity = 1
 card_price = 100
 card_type = "mobilia"
+mobilia_resource = ExtResource("3_furniture")
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

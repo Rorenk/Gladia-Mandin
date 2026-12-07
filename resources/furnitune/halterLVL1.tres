@@ -10,4 +10,5 @@ nome = "Frangalhos"
 categoria = &"halter"
 textura = ExtResource("2_t1gtt")
 atributo_treino = "Força"
+bonus_ataque_percentual = 0.08
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"

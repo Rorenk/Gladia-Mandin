@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="mobiliaRS" format=3]
+
+[ext_resource type="Script" path="res://scripts/resource/mobiliaRS.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/furniture/estanteLVL3.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"estanteLVL3"
+nome = "Estante Especial"
+categoria = &"estante"
+textura = ExtResource("2_texture")
+atributo_treino = "Nenhum"
+bonus_ataque_percentual = 0.04
+bonus_defesa_percentual = 0.04
+preco_compra = 150
+preco_venda = 75

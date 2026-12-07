@@ -8,6 +8,9 @@ func _ready():
 	#Engine.time_scale = 1.5
 
 func _on_jogar_pressed() -> void:
+	# Cada clique em Jogar inicia uma partida nova, sem reaproveitar o save anterior.
+	GameState.resetar()
+	LojaGlobal.sortear_loja()
 	GameState.treinamento = false
 	get_tree().change_scene_to_file("res://scenes/creature_selection.tscn")
 

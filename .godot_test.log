@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+WARNING: res://scenes/music_controller.tscn:4 - ext_resource, invalid UID: uid://dllt3m314wg13 - using text path instead: res://assets/audio/music/MainMenuOST.mp3
+   at: load (scene/resources/resource_format_text.cpp:501)
+WARNING: res://scenes/sfx_controller.tscn:4 - ext_resource, invalid UID: uid://b8xgfsfnfg2qu - using text path instead: res://assets/audio/sfx/sair.mp3
+   at: load (scene/resources/resource_format_text.cpp:501)
+ERROR: Attempt to open script 'res://addons/godot_ai/runtime/game_helper.gd' resulted in error 'File not found'.
+   at: load_source_code (modules/gdscript/gdscript.cpp:1139)
+ERROR: Failed loading resource: res://addons/godot_ai/runtime/game_helper.gd.
+   at: _load (core/io/resource_loader.cpp:317)
+ERROR: Failed to instantiate an autoload, can't load from path: res://addons/godot_ai/runtime/game_helper.gd.
+   at: start (main/main.cpp:4533)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+WARNING: res://scenes/ice_map.tscn:3 - ext_resource, invalid UID: uid://i5m8a73uwne1 - using text path instead: res://scripts/scenes/mapa_base.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://scripts/_temporary_activity_test.gd:12)
+WARNING: res://scenes/halloween_map.tscn:3 - ext_resource, invalid UID: uid://i5m8a73uwne1 - using text path instead: res://scripts/scenes/mapa_base.gd
+   at: load (scene/resources/resource_format_text.cpp:501)
+   GDScript backtrace (most recent call first):
+       [0] _run (res://scripts/_temporary_activity_test.gd:12)
+PASS: scripts, 18 cartas/resources, efeitos, venda, persistência e recompensa diária idempotente

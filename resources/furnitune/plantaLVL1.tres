@@ -10,4 +10,5 @@ nome = "Plantinha"
 categoria = &"planta"
 textura = ExtResource("2_8xv2u")
 atributo_treino = "Vida"
+bonus_vida_percentual = 0.1
 metadata/_custom_type_script = "uid://cclm4gpmxxjdt"
