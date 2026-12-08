@@ -22,6 +22,9 @@ func _ready() -> void:
 func apply_impact(obstacle: Object, collider_rid: RID, damage: int, hit_position: Vector2 = Vector2.INF) -> bool:
 	if obstacle == null or not is_instance_valid(obstacle):
 		return false
+	# Barreiras invisiveis da arena sao inquebraveis (e nao devem quebrar tiles vizinhos).
+	if obstacle is Node and (obstacle as Node).is_in_group("barreira_inquebravel"):
+		return false
 	var amount := float(maxi(damage, 1))
 	if obstacle is TileMapLayer:
 		return _impact_tile(obstacle as TileMapLayer, collider_rid, amount, hit_position)
