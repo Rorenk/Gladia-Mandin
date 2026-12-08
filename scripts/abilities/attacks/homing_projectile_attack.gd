@@ -10,4 +10,5 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 	var projetil := criar_projetil(usuario, alvo, direcao)
 	projetil.homing_target = alvo
 	projetil.homing_turn_rate = turn_rate_degrees
+	usuario.modificar_projetil(projetil)
 	return true

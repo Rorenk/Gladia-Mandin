@@ -12,4 +12,5 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 	projetil.ricochet_range = ricochet_range
 	projetil.homing_turn_rate = 10000.0
 	projetil.homing_target = alvo
+	usuario.modificar_projetil(projetil)
 	return true

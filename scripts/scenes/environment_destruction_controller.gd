@@ -136,9 +136,48 @@ func _impact_tile(layer: TileMapLayer, collider_rid: RID, damage: float, hit_pos
 	_spawn_tile_fragments(layer.tile_set, source_id, atlas_coords, destroyed_at, layer.global_scale, layer.global_rotation)
 	layer.erase_cell(cell)
 	layer.update_internals()
+	_remover_tiles_visuais_sobrepostos(layer, cell, source_id, atlas_coords)
 	ATTACK_EFFECTS.spawn(BREAK_EFFECT, get_parent(), destroyed_at)
 	_request_navigation_rebake(layer)
 	return true
+
+## Alguns objetos do tileset sao compostos por uma celula com colisao e outra
+## celula apenas visual (por exemplo, o rosto sobre o tronco da arvore). Ao
+## destruir a celula fisica, remove tambem as celulas visuais sobrepostas que
+## usam a mesma textura, para a composicao inteira desaparecer de uma vez.
+func _remover_tiles_visuais_sobrepostos(camada_origem: TileMapLayer, celula_origem: Vector2i, source_id: int, atlas_coords: Vector2i) -> void:
+	var mapa := camada_origem.get_parent() as TileMap
+	if mapa == null or camada_origem.tile_set == null:
+		return
+	var atlas_origem := camada_origem.tile_set.get_source(source_id) as TileSetAtlasSource
+	if atlas_origem == null or atlas_origem.texture == null:
+		return
+	var tamanho_origem := atlas_origem.get_tile_size_in_atlas(atlas_coords)
+	var tamanho_celula := Vector2(camada_origem.tile_set.tile_size) * camada_origem.global_scale.abs()
+	var centro_origem := camada_origem.to_global(camada_origem.map_to_local(celula_origem))
+	var extensao_origem := tamanho_celula * Vector2(tamanho_origem)
+	# Os tiles auxiliares podem estar deslocados em relacao a celula de colisao.
+	# A busca usa uma distancia baseada no tamanho do sprite, incluindo tiles
+	# auxiliares com colisao propria.
+	var raio_busca := maxf(extensao_origem.length() * 0.6, tamanho_celula.length() * 2.0)
+
+	for node in mapa.find_children("*", "TileMapLayer", true, false):
+		var camada := node as TileMapLayer
+		if camada.tile_set == null:
+			continue
+		for celula in camada.get_used_cells():
+			var id_fonte := camada.get_cell_source_id(celula)
+			var atlas_camada := camada.tile_set.get_source(id_fonte) as TileSetAtlasSource
+			if atlas_camada == null or atlas_camada.texture != atlas_origem.texture:
+				continue
+			var centro_celula := camada.to_global(camada.map_to_local(celula))
+			if centro_origem.distance_to(centro_celula) > raio_busca:
+				continue
+			var coords_atlas := camada.get_cell_atlas_coords(celula)
+			var posicao_fragmento := centro_celula
+			_spawn_tile_fragments(camada.tile_set, id_fonte, coords_atlas, posicao_fragmento, camada.global_scale, camada.global_rotation)
+			camada.erase_cell(celula)
+			camada.update_internals()
 
 func _spawn_tile_fragments(tile_set: TileSet, source_id: int, atlas_coords: Vector2i, world_position: Vector2, world_scale: Vector2, world_rotation: float) -> void:
 	var source := tile_set.get_source(source_id) as TileSetAtlasSource
@@ -250,6 +289,13 @@ func _spawn_node_fragments(node: Node2D) -> void:
 		if texture != null:
 			var center_world: Vector2 = animated.global_transform * animated.offset
 			_spawn_texture_fragments(texture, Rect2(Vector2.ZERO, texture.get_size()), center_world, animated.global_scale, animated.global_rotation)
+
+func fragmentar_criatura(criatura: Node2D) -> void:
+	if criatura == null or not is_instance_valid(criatura):
+		return
+	_spawn_node_fragments(criatura)
+	for animated in criatura.find_children("*", "AnimatedSprite2D", true, false):
+		(animated as AnimatedSprite2D).hide()
 
 func _set_collision_enabled(parent: Node, enabled: bool) -> void:
 	for child in parent.get_children():

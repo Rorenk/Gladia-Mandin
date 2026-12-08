@@ -10,4 +10,6 @@ func ao_causar_dano(ctx: HitContext, dano_aplicado: int) -> void:
 	var dados := ctx.atacante.creature_dados
 	if dados == null or dados.creature_current_hp <= 0:
 		return   # quem já caiu não é revivido
-	dados.curar(maxi(roundi(float(dano_aplicado) * percentual), 1))
+	var cura := roundi(float(dano_aplicado) * percentual)
+	if cura > 0:
+		dados.curar(cura)

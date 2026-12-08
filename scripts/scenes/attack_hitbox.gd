@@ -43,6 +43,9 @@ func hitbox_config(shape: Shape2D, dano: int, duration: float, texture: Texture2
 		queue_free()
 
 func _physics_process(delta: float) -> void:
+	if homing_turn_rate > 0.0:
+		if not _alvo_homing_valido(homing_target):
+			homing_target = _achar_alvo_homing()
 	if homing_turn_rate > 0.0 and is_instance_valid(homing_target):
 		var desired := (homing_target.global_position - global_position).normalized()
 		if velocity.length() > 0.0:
@@ -64,6 +67,30 @@ func _physics_process(delta: float) -> void:
 		_check_projectile_overlap()
 		if is_queued_for_deletion():
 			return
+
+func _alvo_homing_valido(alvo_homing: CreatureBattleTemplate) -> bool:
+	if not is_instance_valid(caster) or not is_instance_valid(alvo_homing):
+		return false
+	if alvo_homing == caster or alvo_homing.creature_dados == null or alvo_homing.creature_dados.creature_current_hp <= 0:
+		return false
+	return (alvo_homing.collision_layer & caster.inimigos_mask) != 0
+
+func _achar_alvo_homing() -> CreatureBattleTemplate:
+	if not is_instance_valid(caster):
+		return null
+	var melhor: CreatureBattleTemplate = null
+	var menor_distancia: float = INF
+	for node in get_tree().get_nodes_in_group("battle_creatures"):
+		if not node is CreatureBattleTemplate or node == caster:
+			continue
+		var criatura := node as CreatureBattleTemplate
+		if criatura.creature_dados == null or criatura.creature_dados.creature_current_hp <= 0 or (criatura.collision_layer & caster.inimigos_mask) == 0:
+			continue
+		var distancia := global_position.distance_squared_to(criatura.global_position)
+		if distancia < menor_distancia:
+			menor_distancia = distancia
+			melhor = criatura
+	return melhor
 
 func _check_projectile_overlap() -> void:
 	var collision := get_node_or_null("AttackHitboxCollision") as CollisionShape2D

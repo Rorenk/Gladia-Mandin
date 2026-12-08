@@ -1,5 +1,10 @@
 extends Node2D
 
+signal itens_equipados_changed(indice: int)
+
+const CREATURE_CATALOG = preload("res://scripts/globals/creature_catalog.gd")
+const SHOP_RESOURCE_CATALOG = preload("res://scripts/globals/shop_resource_catalog.gd")
+
 var dias_restantes: int = 5
 var creature_escolhida: CreatureResource = null
 var treinamento: bool = false
@@ -42,10 +47,7 @@ func iniciar_campanha() -> void:
 
 	var mesma_forma: Array[CreatureResource] = []
 	var outras_formas: Array[CreatureResource] = []
-	for arquivo in DirAccess.get_files_at(PASTA_MANDINHOS):
-		if not arquivo.ends_with(".tres"):
-			continue
-		var adversario := load(PASTA_MANDINHOS + arquivo) as CreatureResource
+	for adversario in CREATURE_CATALOG.todos():
 		if adversario == null or adversario.creature_name == creature_escolhida.creature_name:
 			continue
 		if adversario.creature_form == creature_escolhida.creature_form:
@@ -97,8 +99,6 @@ func continuar_do_mapa_campanha() -> void:
 func adicionar_item(card: CardResource) -> void:
 	inventario_itens.append(card)
 
-const PASTA_ITENS := "res://resources/itens/"
-
 ## Acha o ItemResource cujo item_name bate com o nome da carta de item
 ## (mesmo padrão de mobilia_da_carta). Retorna null se não houver.
 func item_da_carta(card: CardResource) -> ItemResource:
@@ -107,15 +107,10 @@ func item_da_carta(card: CardResource) -> ItemResource:
 	var nome_carta := _normalizar_nome(card.card_name)
 	if nome_carta == "":
 		return null
-	for arquivo in DirAccess.get_files_at(PASTA_ITENS):
-		if not arquivo.ends_with(".tres"):
-			continue
-		var item := load(PASTA_ITENS + arquivo) as ItemResource
+	for item in SHOP_RESOURCE_CATALOG.itens():
 		if item != null and _normalizar_nome(item.item_name) == nome_carta:
 			return item
 	return null
-
-const PASTA_MOBILIAS := "res://resources/furnitune/"
 
 func mobilia_da_carta(card: CardResource) -> mobiliaRS:
 	if card == null:
@@ -125,10 +120,7 @@ func mobilia_da_carta(card: CardResource) -> mobiliaRS:
 	var nome_carta := card.card_name.strip_edges().to_lower()
 	if nome_carta == "":
 		return null
-	for arquivo in DirAccess.get_files_at(PASTA_MOBILIAS):
-		if not arquivo.ends_with(".tres"):
-			continue
-		var m := load(PASTA_MOBILIAS + arquivo) as mobiliaRS
+	for m in SHOP_RESOURCE_CATALOG.mobilias():
 		if m != null and m.nome.strip_edges().to_lower() == nome_carta:
 			return m
 	return null
@@ -281,7 +273,6 @@ func _mobilia_para_atividade(id_atividade: String) -> mobiliaRS:
 
 # ===================== MANDINHOS =====================
 const MAX_MANDINHOS := 2
-const PASTA_MANDINHOS := "res://resources/creatures/"
 const TROCAS_ACENTOS := {
 	"ç": "c", "á": "a", "à": "a", "ã": "a", "â": "a", "é": "e", "ê": "e",
 	"í": "i", "ó": "o", "õ": "o", "ô": "o", "ú": "u",
@@ -335,18 +326,12 @@ func mandinho_da_carta(card: CardResource) -> CreatureResource:
 	var nome := _normalizar_nome(card.card_name)
 	if nome == "":
 		return null
-	var arquivos := DirAccess.get_files_at(PASTA_MANDINHOS)
-	for arquivo in arquivos:
-		if arquivo.ends_with(".tres") and _normalizar_nome(arquivo.get_basename()) == nome:
-			var c := load(PASTA_MANDINHOS + arquivo) as CreatureResource
-			if c != null:
-				var copia := c.duplicate(true) as CreatureResource
-				copia.evolution_base_path = c.resource_path
-				return copia
-	for arquivo in arquivos:
-		if not arquivo.ends_with(".tres"):
-			continue
-		var c := load(PASTA_MANDINHOS + arquivo) as CreatureResource
+	for c in CREATURE_CATALOG.todos():
+		if c != null and _normalizar_nome(c.resource_path.get_file().get_basename()) == nome:
+			var copia := c.duplicate(true) as CreatureResource
+			copia.evolution_base_path = c.resource_path
+			return copia
+	for c in CREATURE_CATALOG.todos():
 		if c != null and _normalizar_nome(c.creature_name) == nome:
 			var copia := c.duplicate(true) as CreatureResource
 			copia.evolution_base_path = c.resource_path
@@ -386,6 +371,7 @@ func equipar_item(indice: int, item: CardResource) -> bool:
 	desequipar_item(indice)
 	inventario_itens.erase(item)
 	itens_equipados[indice] = item
+	itens_equipados_changed.emit(indice)
 	return true
 
 func desequipar_item(indice: int) -> void:
@@ -395,6 +381,7 @@ func desequipar_item(indice: int) -> void:
 	if atual != null:
 		inventario_itens.append(atual)
 		itens_equipados[indice] = null
+		itens_equipados_changed.emit(indice)
 # =====================================================
 
 const QUALIDADES := [

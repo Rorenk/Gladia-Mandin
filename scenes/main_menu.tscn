@@ -96,14 +96,6 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_vf4ef")
 theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
 text = "JOGAR"
 
-[node name="Opções" type="Button" parent="Button_Manager/VBoxContainer" unique_id=491200159]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
-theme_override_fonts/font = ExtResource("2_ekxnf")
-theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
-theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
-text = "OPCOES"
-
 [node name="Creditos" type="Button" parent="Button_Manager/VBoxContainer" unique_id=456129629]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
@@ -122,6 +114,5 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
 text = "SAIR"
 
 [connection signal="pressed" from="Button_Manager/VBoxContainer/Jogar" to="." method="_on_jogar_pressed"]
-[connection signal="pressed" from="Button_Manager/VBoxContainer/Opções" to="." method="_on_opções_pressed"]
 [connection signal="pressed" from="Button_Manager/VBoxContainer/Creditos" to="." method="_on_creditos_pressed"]
 [connection signal="pressed" from="Button_Manager/VBoxContainer/Sair" to="." method="_on_sair_pressed"]

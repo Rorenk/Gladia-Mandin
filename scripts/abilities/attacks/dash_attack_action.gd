@@ -26,6 +26,11 @@ func _run() -> void:
 	direction = (target.global_position - caster.global_position).normalized()
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
+	if caster.movimento_bloqueado:
+		_check_targets()
+		ATTACK_EFFECTS.spawn(attack.attack_particle, caster.get_parent(), caster.global_position, direction.angle())
+		queue_free()
+		return
 	await get_tree().physics_frame
 	if not is_instance_valid(caster):
 		queue_free()

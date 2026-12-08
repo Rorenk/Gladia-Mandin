@@ -28,6 +28,7 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 	hitbox.collision_mask = usuario.inimigos_mask
 
 	hitbox.knockback_direction = direction
+	usuario.modificar_projetil(hitbox)
 	if has_knockback:
 		hitbox.knockback_force = knockback_force
 		hitbox.knockback_duration = knockback_duration

@@ -23,6 +23,7 @@ func criar_projetil(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplat
 	if has_knockback:
 		hitbox.knockback_force = knockback_force
 		hitbox.knockback_duration = knockback_duration
+	usuario.modificar_projetil(hitbox)
 	usuario.get_parent().add_child(hitbox)
 	hitbox.global_position = usuario.global_position + direcao * 14.0
 	hitbox.hitbox_config(hitbox_shape, damage, hitbox_duration, attack_texture)

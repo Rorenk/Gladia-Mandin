@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3 uid="uid://d2yv6fe0pklvb"]
+
+[ext_resource type="Script" uid="uid://c4haer8eq40bj" path="res://scripts/resource/item_resource.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://51vn7v6tjgnb" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_raiva.png" id="2_art"]
+[ext_resource type="Script" uid="uid://dp7ngh8ushqw0" path="res://scripts/resource/item_effect.gd" id="3_base"]
+[ext_resource type="Script" uid="uid://cbeypnlqm3bfe" path="res://scripts/item_effects/efeito_furia_crescente.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="Effect"]
+script = ExtResource("4_effect")
+
+[resource]
+script = ExtResource("1_item")
+item_art = ExtResource("2_art")
+item_name = "FURIA CRESCENTE"
+efeitos = Array[ExtResource("3_base")]([SubResource("Effect")])

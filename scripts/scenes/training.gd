@@ -6,6 +6,7 @@ const FONTE_EVOLUCAO: Font = preload("res://assets/sprites/effects/fonteff.png")
 const SHADER_EVOLUCAO: Shader = preload("res://scripts/ui/evolution_screen.gdshader")
 const CENA_EVOLUCAO: PackedScene = preload("res://scenes/evolution_screen.tscn")
 @export var quarto := Rect2(0, 0, 640, 360)
+@export var area_piso := Rect2(0, 146, 640, 214)
 @export var escala_longe := 2.0
 @export var escala_perto := 2.0
 @export var intensidade_squash := 0.15
@@ -28,6 +29,7 @@ var slots_atividade: Dictionary = {}
 var criaturas: Array[CreatureBattleTemplate] = []
 var _dados_originais := {}   # criatura em cena -> CreatureResource no GameState
 var _tempo_animacao := {}    # criatura em cena -> fase do squash
+var _retornando_para_area: Dictionary = {}
 var arrastando := false
 var _arrastando_mobilia := false
 var _mobilia_em_arrasto: mobiliaRS = null
@@ -187,6 +189,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _soltar() -> void:
 	arrastando = false
 	criatura.set_meta("sendo_arrastado", false)
+	var limites := _limites_movimento(criatura)
+	if not limites.has_point(criatura.global_position):
+		_retornando_para_area[criatura] = true
+	else:
+		_retornando_para_area.erase(criatura)
 	_checar_treino()
 
 
@@ -240,8 +247,9 @@ func _atualizar_arrasto_mobilia_da_casa() -> void:
 		_slot_mobilia_pressionado = null
 
 func _arrastar_criatura(delta: float) -> void:
-	var limites := _limites_movimento(criatura)
-	var destino := get_global_mouse_position().clamp(limites.position, limites.end)
+	# O jogador pode levar o mandinho para fora do piso; ao soltar, ele volta
+	# andando para a area permitida em vez de ser teletransportado de volta.
+	var destino := get_global_mouse_position().clamp(to_global(quarto.position), to_global(quarto.end))
 	criatura.global_position = destino
 	criatura.velocity = Vector2.ZERO
 
@@ -254,11 +262,18 @@ func _arrastar_criatura(delta: float) -> void:
 	criatura.scale = criatura.scale.lerp(escala_achatada, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
 func _mover_criatura(c: CreatureBattleTemplate, delta: float) -> void:
-	if not c.pode_andar:
+	var retornando := bool(_retornando_para_area.get(c, false))
+	if not c.pode_andar and not retornando:
 		c.scale = c.scale.lerp(Vector2.ONE * _escala_atual(c), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 		return
+	var limites := _limites_movimento(c)
+	var destino_area := c.global_position.clamp(limites.position, limites.end)
+	if retornando or not limites.has_point(c.global_position):
+		_retornando_para_area[c] = true
+		retornando = true
+		c.direcao = (destino_area - c.global_position).normalized()
 
-	c.velocity = c.direcao * c.creature_dados.creature_speed
+	c.velocity = c.direcao * (maxf(float(c.creature_dados.creature_speed), 40.0) if retornando else c.creature_dados.creature_speed)
 
 	if c.direcao.x < 0:
 		c.sprite.flip_h = true
@@ -273,24 +288,32 @@ func _mover_criatura(c: CreatureBattleTemplate, delta: float) -> void:
 	)
 	c.scale = c.scale.lerp(escala_squash, clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
-	c.trocar_direcao_timer -= delta
-	if c.trocar_direcao_timer <= 0:
-		c._sortear_nova_direcao()
+	if retornando:
+		c.trocar_direcao_timer = maxf(c.trocar_direcao_timer, 0.1)
+	else:
+		c.trocar_direcao_timer -= delta
+		if c.trocar_direcao_timer <= 0:
+			c._sortear_nova_direcao()
 
 	c.move_and_slide()
 	_checar_paredes(c)
 	_limitar_movimento(c)
+	if retornando and _limites_movimento(c).has_point(c.global_position):
+		_retornando_para_area.erase(c)
+		c._sortear_nova_direcao()
 
 func _limites_movimento(c: CreatureBattleTemplate) -> Rect2:
 	var escala := Vector2(absf(c.scale.x), absf(c.scale.y))
 	var margem := Vector2(14.0, 14.0) * escala
-	var inicio := to_global(quarto.position) + margem
-	var fim := to_global(quarto.end) - margem
+	var inicio := to_global(area_piso.position) + margem
+	var fim := to_global(area_piso.end) - margem
 	return Rect2(inicio, fim - inicio)
 
 func _limitar_movimento(c: CreatureBattleTemplate) -> void:
 	var limites := _limites_movimento(c)
 	var posicao_anterior := c.global_position
+	if bool(_retornando_para_area.get(c, false)):
+		return
 	var posicao_limitada := posicao_anterior.clamp(limites.position, limites.end)
 	if posicao_limitada.distance_squared_to(posicao_anterior) <= 0.01:
 		return
@@ -304,7 +327,11 @@ func _checar_paredes(c: CreatureBattleTemplate) -> void:
 		var colisao := c.get_slide_collision(i)
 		var objeto := colisao.get_collider() as Node
 		if objeto != null and objeto.is_in_group("limite"):
-			c.direcao = (quarto.get_center() - c.global_position).normalized()
+			var limites := _limites_movimento(c)
+			var destino := c.global_position.clamp(limites.position, limites.end)
+			c.direcao = (destino - c.global_position).normalized()
+			if c.direcao == Vector2.ZERO:
+				c.direcao = (limites.get_center() - c.global_position).normalized()
 			break
 
 func _escala_atual(c: CreatureBattleTemplate) -> float:
@@ -370,26 +397,36 @@ func _area_slot_tela(slot: SlotMobilia) -> Rect2:
 	return Rect2(p0, p1 - p0)
 
 func _manter_no_slot(c: CreatureBattleTemplate, slot: SlotMobilia, delta: float) -> void:
-	c.global_position = _ponto_de_treino(slot)
+	c.global_position = _ponto_de_treino_dentro_da_area(c, slot)
 	c.velocity = Vector2.ZERO
 	c.scale = c.scale.lerp(Vector2.ONE * _escala_atual(c), clampf(delta * velocidade_transicao_escala, 0.0, 1.0))
 
 func _ponto_de_treino(slot: SlotMobilia) -> Vector2:
 	return slot.global_position + Vector2(0, slot.tamanho.y / 2.0)
 
+func _ponto_de_treino_dentro_da_area(c: CreatureBattleTemplate, slot: SlotMobilia) -> Vector2:
+	var limites := _limites_movimento(c)
+	return _ponto_de_treino(slot).clamp(limites.position, limites.end)
+
+func _area_atividade_na_area(c: CreatureBattleTemplate, slot: SlotMobilia) -> Rect2:
+	var ponto := _ponto_de_treino_dentro_da_area(c, slot)
+	return Rect2(ponto - slot.tamanho * 0.5, slot.tamanho)
+
 func _checar_treino() -> void:
 	if GameState.dias_restantes <= 0 or resumo.visible:
 		return
 	for slot in _slots():
 		var atividade_tipo := slot.atributo_treino()
-		if atividade_tipo == "" or not slot.contem_ponto(criatura.global_position):
+		var dentro_do_slot := slot.contem_ponto(criatura.global_position)
+		var dentro_do_ponto_no_piso := _area_atividade_na_area(criatura, slot).has_point(criatura.global_position)
+		if atividade_tipo == "" or (not dentro_do_slot and not dentro_do_ponto_no_piso):
 			continue
 		var indice := criaturas.find(criatura)
 		var atividade := "Trabalhar" if atividade_tipo == "Trabalhar" else slot.chave()
 		if indice < 0 or not GameState.registrar_atividade_do_dia(indice, atividade):
 			return
 		slots_atividade[criatura] = slot
-		criatura.global_position = _ponto_de_treino(slot)
+		criatura.global_position = _ponto_de_treino_dentro_da_area(criatura, slot)
 		criatura.velocity = Vector2.ZERO
 		_atualizar_dias()
 		_atualizar_guias()

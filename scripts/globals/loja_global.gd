@@ -1,5 +1,7 @@
 extends Node
 
+const SHOP_RESOURCE_CATALOG = preload("res://scripts/globals/shop_resource_catalog.gd")
+
 ## Estado global da loja: cartas sorteadas e cartas já compradas.
 ## Persiste entre trocas de cena (Autoload). Resetado ao fim de cada batalha.
 
@@ -56,38 +58,26 @@ func comprar(card: CardResource, indice_descarte: int = -1) -> bool:
 
 
 func _pegar_lista_de_cartas_mandinhos() -> Array[CardResource]:
-	var arquivos = DirAccess.get_files_at("res://resources/cards/cards_mandinhos/")
 	var cards: Array[CardResource] = []
-
-	for arquivo in arquivos:
-		if arquivo.ends_with(".tres"):
-			var card: CardResource = load("res://resources/cards/cards_mandinhos/" + arquivo)
-			if card.card_rarity <= card_rarity_sort:
-				cards.append(card)
+	for card in SHOP_RESOURCE_CATALOG.cartas_mandinhos():
+		if card.card_rarity <= card_rarity_sort:
+			cards.append(card)
 	return cards
 
 
 func _pegar_lista_de_cartas_mobilias() -> Array[CardResource]:
-	var arquivos = DirAccess.get_files_at("res://resources/cards/cards_mobilias/")
 	var cards: Array[CardResource] = []
-
-	for arquivo in arquivos:
-		if arquivo.ends_with(".tres"):
-			var card: CardResource = load("res://resources/cards/cards_mobilias/" + arquivo)
-			if card.card_rarity == card_rarity_sort:
-				cards.append(card)
+	for card in SHOP_RESOURCE_CATALOG.cartas_mobilias():
+		if card.card_rarity == card_rarity_sort:
+			cards.append(card)
 	return cards
 
 
 func _pegar_lista_de_cartas_itens() -> Array[CardResource]:
-	var arquivos = DirAccess.get_files_at("res://resources/cards/cards_itens/")
 	var cards: Array[CardResource] = []
-
-	for arquivo in arquivos:
-		if arquivo.ends_with(".tres"):
-			var card: CardResource = load("res://resources/cards/cards_itens/" + arquivo)
-			if card.card_rarity == card_rarity_sort:
-				cards.append(card)
+	for card in SHOP_RESOURCE_CATALOG.cartas_itens():
+		if card.card_rarity == card_rarity_sort:
+			cards.append(card)
 	return cards
 
 

@@ -11,13 +11,13 @@ const FUMIGA_INDICE := 0
 const time_player : int = 2
 const time_cpu : int = 3
 const MAPAS := {
-	"floresta": preload("res://scenes/forest_map.tscn"),
-	"gelo": preload("res://scenes/ice_map.tscn"),
+	#"floresta": preload("res://scenes/forest_map.tscn"),
+	#"gelo": preload("res://scenes/ice_map.tscn"),
 	"halloween": preload("res://scenes/halloween_map.tscn"),
 }
 const CENA_EVOLUCAO := preload("res://scenes/evolution_screen.tscn")
 const ENVIRONMENT_DESTRUCTION_CONTROLLER := preload("res://scripts/scenes/environment_destruction_controller.gd")
-const PASTA_CREATURES := "res://resources/creatures/"
+const CREATURE_CATALOG = preload("res://scripts/globals/creature_catalog.gd")
 
 # Quanto (em pixels) outro inimigo precisa estar mais perto para o mandinho trocar de alvo
 const MARGEM_TROCA_ALVO := 20.0
@@ -31,6 +31,8 @@ var _slowmo_critico_id := 0
 var _slowmo_critico_tween: Tween
 
 func _ready() -> void:
+	if not GameState.itens_equipados_changed.is_connected(_ao_mudar_item_equipado):
+		GameState.itens_equipados_changed.connect(_ao_mudar_item_equipado)
 	Engine.time_scale = 1.0
 	timer_aceleracao = Timer.new()
 	timer_aceleracao.wait_time = 5.0
@@ -57,7 +59,8 @@ func _ready() -> void:
 	inimigos = _preparar_time([$CreatureCpuUm, $CreatureCpuDois], dados_cpu, [mapa.spawn_cpu, mapa.spawn_cpu_dois], time_cpu, time_player)
 	_atualizar_alvos()
 
-	$Camera2D.definir_mapa(mapa.limites)
+	var limites_mapa_global: Rect2 = mapa.global_transform * mapa.limites
+	$Camera2D.definir_mapa(limites_mapa_global)
 	$Camera2D.definir_alvos(jogadores + inimigos)
 
 	var anuncio := AnuncioCreature.new()
@@ -130,6 +133,13 @@ func _restaurar_tempo_batalha() -> void:
 
 func _exit_tree() -> void:
 	_restaurar_tempo_batalha()
+	if GameState.itens_equipados_changed.is_connected(_ao_mudar_item_equipado):
+		GameState.itens_equipados_changed.disconnect(_ao_mudar_item_equipado)
+
+func _ao_mudar_item_equipado(indice: int) -> void:
+	if indice < 0 or indice >= jogadores.size() or batalha_encerrada:
+		return
+	jogadores[indice].definir_efeitos(_efeitos_do_item(GameState.itens_equipados, indice))
 
 func _mandinhos_do_jogador() -> Array[CreatureResource]:
 	var lista: Array[CreatureResource] = GameState.mandinhos.duplicate()
@@ -155,8 +165,6 @@ func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, m
 		# Os efeitos do item equipado alteram só esta cópia de batalha, nunca o mandinho salvo.
 		var dados_batalha := GameState.aplicar_bonus_mobilias(dados[i])
 		var efeitos := _efeitos_do_item(itens, i)
-		for efeito in efeitos:
-			efeito.modificar_atributos(dados_batalha)
 		c._carregar_creature_data(dados_batalha)
 		c.definir_efeitos(efeitos)
 		c.definir_time(meu_time, [time_inimigo])
@@ -171,7 +179,7 @@ func _efeitos_do_item(itens: Array, indice: int) -> Array[ItemEffect]:
 		var carta := itens[indice] as CardResource
 		var item := GameState.item_da_carta(carta)
 		if item == null:
-			push_warning("Nenhum ItemResource em %s para a carta '%s'." % [GameState.PASTA_ITENS, carta.card_name])
+			push_warning("Nenhum ItemResource em res://resources/itens/ para a carta '%s'." % carta.card_name)
 		else:
 			efeitos.append_array(item.efeitos)
 	return efeitos
@@ -210,7 +218,7 @@ func _escolher_alvo(c: CreatureBattleTemplate, adversarios: Array[CreatureBattle
 func _intro(mapa: MapaBase, anuncio: AnuncioCreature) -> void:
 	var cam: Camera2D = $Camera2D
 	var todos := jogadores + inimigos
-	var centro: Vector2 = mapa.limites.get_center()
+	var centro: Vector2 = mapa.to_global(mapa.limites.get_center())
 
 	for c in todos:
 		c.visible = false
@@ -264,6 +272,8 @@ func _on_creature_defeated(criatura: CreatureBattleTemplate) -> void:
 
 	batalha_encerrada = true
 	_restaurar_tempo_batalha()
+	for participante in jogadores + inimigos:
+		participante.encerrar_efeitos_batalha()
 	_parar_criaturas()
 	for c in (inimigos if jogador_perdeu else jogadores):
 		if _esta_viva(c):
@@ -360,10 +370,7 @@ func _frame_do_sheet(sheet: Texture2D, largura: int, altura: int, indice: int) -
 func _sortear_creatures_cpu(do_jogador: Array[CreatureResource], quantidade: int) -> Array[CreatureResource]:
 	var nomes_jogador: Array = do_jogador.map(func(c): return c.creature_name)
 	var anteriores := GameState.ultimo_adversario.split("|", false)
-	var todas: Array[CreatureResource] = []
-	for arquivo in DirAccess.get_files_at(PASTA_CREATURES):
-		if arquivo.ends_with(".tres"):
-			todas.append(load(PASTA_CREATURES + arquivo))
+	var todas: Array[CreatureResource] = CREATURE_CATALOG.todos()
 
 	var sorteadas: Array[CreatureResource] = []
 	var nomes_sorteados := PackedStringArray()

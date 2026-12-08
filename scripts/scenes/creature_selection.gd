@@ -1,5 +1,7 @@
 extends Node2D
 
+const CREATURE_CATALOG = preload("res://scripts/globals/creature_catalog.gd")
+
 var creature_sorteada: Array[CreatureResource] = []
 var creature_form_sort = 1
 var radar_chart: CreatureRadarChart
@@ -40,15 +42,11 @@ func _ao_pairar_criatura(dados: CreatureResource) -> void:
 func _ao_sair_criatura(_dados: CreatureResource) -> void:
 	radar_chart.hide()
 
-func _pegar_lista_de_creatures() -> Array:
-	var arquivos = DirAccess.get_files_at("res://resources/creatures/")
+func _pegar_lista_de_creatures() -> Array[CreatureResource]:
 	var creatures: Array[CreatureResource] = []
-
-	for arquivo in arquivos:
-		if arquivo.ends_with(".tres"):
-			var creature: CreatureResource = load("res://resources/creatures/" + arquivo)
-			if creature.creature_form == creature_form_sort:
-				creatures.append(creature)
+	for creature in CREATURE_CATALOG.todos():
+		if creature.creature_form == creature_form_sort:
+			creatures.append(creature)
 	return creatures
 
 func _sortear_tres(todas: Array) -> Array:

@@ -30,6 +30,7 @@ func atacar(usuario: CreatureBattleTemplate, alvo: CreatureBattleTemplate) -> bo
 	hitbox.configurar_ataque(self, usuario, damage)
 	hitbox.attack_texture = attack_texture
 	hitbox.hit_particle = attack_particle
+	usuario.modificar_projetil(hitbox)
 	usuario.get_parent().add_child(hitbox)
 	var offset: float = min(distancia, attack_range)
 	hitbox.global_position = usuario.global_position + direction

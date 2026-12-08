@@ -2,6 +2,7 @@ extends Control
 class_name CreatureRadarChart
 
 const GAME_FONT: Font = preload("res://assets/sprites/effects/fonteff.png")
+const CREATURE_CATALOG = preload("res://scripts/globals/creature_catalog.gd")
 
 const STAT_NAMES := ["HP", "ATQ", "DEF", "VEL", "SORTE"]
 const STAT_FIELDS := ["creature_max_hp", "creature_attack", "creature_defense", "creature_speed", "creature_luck"]
@@ -24,36 +25,18 @@ func set_creature(value: CreatureResource) -> void:
 
 func _load_catalog_limits() -> Array[float]:
 	var maxima: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0]
-	var resource_paths: Array[String] = []
-	_collect_creature_resources("res://resources/creatures/", resource_paths)
-	for resource_path in resource_paths:
-		var resource_text := FileAccess.get_file_as_string(resource_path)
-		if resource_text.is_empty():
-			continue
-		for i in STAT_FIELDS.size():
-			var value_regex := RegEx.new()
-			value_regex.compile("(?m)^" + STAT_FIELDS[i] + "\\s*=\\s*(-?[0-9]+)")
-			var match_value := value_regex.search(resource_text)
-			if match_value != null:
-				maxima[i] = maxf(maxima[i], float(match_value.get_string(1)))
+	for criatura in CREATURE_CATALOG.todos():
+		var valores: Array[float] = [float(criatura.creature_max_hp), float(criatura.creature_attack), float(criatura.creature_defense), float(criatura.creature_speed), float(criatura.creature_luck)]
+		for i in valores.size():
+			maxima[i] = maxf(maxima[i], valores[i])
 	return maxima
-
-func _collect_creature_resources(folder: String, paths: Array[String]) -> void:
-	var directory := DirAccess.open(folder)
-	if directory == null:
-		return
-	for file_name in directory.get_files():
-		if file_name.ends_with(".tres"):
-			paths.append(folder.path_join(file_name))
-	for subfolder in directory.get_directories():
-		_collect_creature_resources(folder.path_join(subfolder) + "/", paths)
 
 func _draw() -> void:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return
 	var center := Vector2(size.x * 0.5, size.y * 0.47)
 	# Reserve room around the spider for full stat labels and values.
-	var radius := minf(size.x, size.y) * 0.22
+	var radius := minf(size.x, size.y) * 0.18
 	if background_color.a > 0.0:
 		draw_circle(center, radius + 4.0, background_color)
 		draw_arc(center, radius + 4.0, 0.0, TAU, 48, Color("#766246bb"), 1.0, true)
@@ -97,7 +80,7 @@ func _draw() -> void:
 				side_width = maxf(1.0, size.x - side_x - 2.0)
 			else:
 				side_x = 2.0
-				side_width = maxf(1.0, center.x - radius - 5.0)
+				side_width = maxf(1.0, center.x - radius - 2.5)
 				side_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			var side_y := clampf(label_position.y - 5.0, 10.0, size.y - 18.0)
 			draw_string(font, Vector2(side_x, side_y), STAT_NAMES[i] + ":", side_alignment, side_width, font_size, Color("#f4f1ff"))

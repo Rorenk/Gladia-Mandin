@@ -65,9 +65,12 @@ var trocar_direcao_timer := 0.0
 var escala_base := 0.7
 var pode_andar := true
 var creature_dados: CreatureResource
+var _dados_batalha_sem_itens: CreatureResource
 var alvo: CreatureBattleTemplate
 var is_in_knockback := false
 var dash_attack_active := false
+var movimento_bloqueado := false
+var _morte_processada := false
 var inimigos_mask := 0
 var _hop_fase := 0.0
 var _sprite_pos_base := Vector2.ZERO
@@ -86,10 +89,48 @@ var _cooldown_route_timer := 0.0
 var efeitos: Array[ItemEffect] = []
 
 func definir_efeitos(lista: Array[ItemEffect]) -> void:
+	for efeito_antigo in efeitos:
+		efeito_antigo.ao_remover(self)
 	efeitos.clear()
 	for efeito in lista:
 		if efeito != null:
 			efeitos.append(efeito.duplicate() as ItemEffect)
+	if creature_dados != null:
+		if _dados_batalha_sem_itens == null:
+			_dados_batalha_sem_itens = creature_dados.duplicate(true) as CreatureResource
+		_reconstruir_dados_com_efeitos()
+	for efeito in efeitos:
+		efeito.ao_equipar(self)
+
+func _reconstruir_dados_com_efeitos() -> void:
+	if _dados_batalha_sem_itens == null:
+		return
+	var vida_atual := creature_dados.creature_current_hp if creature_dados != null else _dados_batalha_sem_itens.creature_max_hp
+	var vida_maxima_anterior := creature_dados.creature_max_hp if creature_dados != null else _dados_batalha_sem_itens.creature_max_hp
+	var proporcao_vida := float(vida_atual) / float(maxi(vida_maxima_anterior, 1))
+	var dados_com_efeitos := _dados_batalha_sem_itens.duplicate(true) as CreatureResource
+	for efeito in efeitos:
+		efeito.modificar_atributos(dados_com_efeitos)
+	dados_com_efeitos.creature_current_hp = clampi(roundi(proporcao_vida * dados_com_efeitos.creature_max_hp), 0, dados_com_efeitos.creature_max_hp)
+	var vida_calculada := dados_com_efeitos.creature_current_hp
+	_carregar_creature_data(dados_com_efeitos)
+	creature_dados.creature_current_hp = vida_calculada
+	creature_dados.hp_changed.emit()
+
+func processar_efeitos_batalha(delta: float) -> void:
+	if creature_dados == null or creature_dados.creature_current_hp <= 0:
+		return
+	for efeito in efeitos:
+		efeito.processar_batalha(delta, self)
+
+func encerrar_efeitos_batalha() -> void:
+	for efeito in efeitos:
+		efeito.ao_encerrar_batalha(self)
+	definir_efeitos([])
+
+func modificar_projetil(projetil: AttackHitbox) -> void:
+	for efeito in efeitos:
+		efeito.modificar_projetil(projetil, self)
 
 func cooldown_com_efeitos(base: float) -> float:
 	base *= 1.0 - clampf(creature_dados.reducao_cooldown_mobilias, 0.0, 0.75)
@@ -124,13 +165,22 @@ func aplicar_dano_de_ataque(alvo_atingido: CreatureBattleTemplate, ataque: Attac
 # ===========================================================
 
 func _carregar_creature_data(dados: CreatureResource) -> void:
+	if creature_dados != null:
+		if creature_dados.hp_changed.is_connected(update_life_bar):
+			creature_dados.hp_changed.disconnect(update_life_bar)
+		if creature_dados.hp_changed.is_connected(_anim_on_hp_changed):
+			creature_dados.hp_changed.disconnect(_anim_on_hp_changed)
+		if creature_dados.defeated.is_connected(_on_defeated):
+			creature_dados.defeated.disconnect(_on_defeated)
+		if creature_dados.damage_event.is_connected(_on_damage_received):
+			creature_dados.damage_event.disconnect(_on_damage_received)
 	creature_dados = dados
 	creature_dados.inicializar()
 	creature_dados.hp_changed.connect(update_life_bar)
 	creature_dados.hp_changed.connect(_anim_on_hp_changed)
 	creature_dados.defeated.connect(_on_defeated)
-	if not creature_dados.damage_event.is_connected(_on_damage_received):
-		creature_dados.damage_event.connect(_on_damage_received)
+	creature_dados.damage_event.connect(_on_damage_received)
+	_morte_processada = false
 	attack_manager.inicializar(creature_dados.basic_attack)
 	sprite.sprite_frames = dados.creature_sprite_sheet
 	sprite.stop()
@@ -152,8 +202,13 @@ func update_life_bar() -> void:
 		life_bar.value = creature_dados.creature_current_hp
 
 func _on_defeated() -> void:
+	if _morte_processada:
+		return
+	_morte_processada = true
 	_anim_derrotado = true
 	alvo = null
+	for efeito in efeitos:
+		efeito.ao_morrer(self)
 	creature_defeated.emit(self)
 
 func _ready() -> void:
@@ -175,6 +230,8 @@ func _on_creature_battle_template_area_2d_mouse_exited() -> void:
 
 
 func apply_knockback(force: Vector2, duration: float, attack_damage: int = 0) -> void:
+	if movimento_bloqueado:
+		return
 	force *= knockback_mult
 	duration *= knockback_mult
 	is_in_knockback = true
@@ -221,12 +278,16 @@ func _process(delta: float) -> void:
 	_atualizar_animacao(delta)
 
 func _physics_process(delta: float) -> void:
+	processar_efeitos_batalha(delta)
 	if is_in_knockback or dash_attack_active: return
 	scale = Vector2.ONE * escala_base
 	if alvo == null:
 		return
 
 	attack_manager.use_basic_attack(creature_dados.basic_attack, self, alvo)
+	if movimento_bloqueado:
+		velocity = Vector2.ZERO
+		return
 	# Durante o cooldown, mantenha a posição de combate quando já estiver no alcance.
 	var fugindo: bool = attack_manager.todos_em_cooldown()
 	if fugindo != _fugindo_antes:
