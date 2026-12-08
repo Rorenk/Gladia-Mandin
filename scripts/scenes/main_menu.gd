@@ -12,7 +12,7 @@ func _on_jogar_pressed() -> void:
 	GameState.resetar()
 	LojaGlobal.sortear_loja()
 	GameState.treinamento = false
-	get_tree().change_scene_to_file("res://scenes/creature_selection.tscn")
+	get_tree().change_scene_to_file("res://scenes/tutorial_choice.tscn")
 
 func _on_sair_pressed() -> void:
 	SFXController.trocar("res://assets/audio/sfx/sair.mp3")

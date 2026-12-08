@@ -6,6 +6,7 @@ signal stats_hover_exited(creature: CreatureResource)
 
 @onready var sprite: AnimatedSprite2D = $CreatureSelectionTemplateAnimatedSprite2D
 @onready var spotlight: PointLight2D = $PointLight2D
+@onready var area_interacao: Area2D = $CreatureSelectionTemplateArea2D
 
 var velocidade := 15.0
 var direcao := Vector2.ZERO
@@ -18,6 +19,13 @@ var tempo_animacao := 0.0
 var intensidade_squash := 0.15 
 var velocidade_squash := 8.0
 var creature_dados: CreatureResource
+
+func definir_selecao_ativa(ativa: bool) -> void:
+	area_interacao.input_pickable = ativa
+	if not ativa:
+		pode_andar = true
+		spotlight.enabled = false
+		sprite.frame = 0
 
 func _carregar_creature_data(dados: CreatureResource) -> void:
 	creature_dados = dados

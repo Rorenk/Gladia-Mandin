@@ -8,6 +8,8 @@ const SHOP_RESOURCE_CATALOG = preload("res://scripts/globals/shop_resource_catal
 var dias_restantes: int = 5
 var creature_escolhida: CreatureResource = null
 var treinamento: bool = false
+var tutorial_pendente: bool = false
+var tutorial_casa_pendente: bool = false
 var mapa_escolhido: String = ""
 var inventario: Array[mobiliaRS] = []
 var inventario_itens: Array[CardResource] = []
@@ -631,6 +633,8 @@ func resetar() -> void:
 	limpar_save()
 
 	treinamento = false
+	tutorial_pendente = false
+	tutorial_casa_pendente = false
 	mapa_escolhido = ""
 	campanha_ativa = false
 	batalhas_concluidas = 0

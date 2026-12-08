@@ -4,6 +4,7 @@ const CENA_LOJA := "res://scenes/loja_scenes/loja_mandinhos.tscn"
 const CENA_BATALHA := "res://scenes/battle.tscn"
 const FONTE_EVOLUCAO: Font = preload("res://assets/sprites/effects/fonteff.png")
 const SHADER_EVOLUCAO: Shader = preload("res://scripts/ui/evolution_screen.gdshader")
+const SHADER_SPOTLIGHT_TUTORIAL: Shader = preload("res://scripts/ui/tutorial_spotlight_mask.gdshader")
 const CENA_EVOLUCAO: PackedScene = preload("res://scenes/evolution_screen.tscn")
 @export var quarto := Rect2(0, 0, 640, 360)
 @export var area_piso := Rect2(0, 146, 640, 214)
@@ -40,6 +41,20 @@ var label_dias: Label
 var tooltip_atividade: Label
 var resumo: ResumoTreinoPanel
 var botao_passar_dia: Button
+var _tutorial_casa_ativo := false
+var _tutorial_casa_passo := 0
+var _tutorial_casa_mensagem := 0
+var _tutorial_casa_passos: Array[Dictionary] = []
+var _tutorial_spotlight_layer: CanvasLayer
+var _tutorial_spotlight_mask: ColorRect
+var _tutorial_spotlight_material: ShaderMaterial
+var _tutorial_botao_avancar: Button
+var _tutorial_mensagem: Label
+var _tutorial_foco_inicializado := false
+var _tutorial_foco_centro := Vector2.ZERO
+var _tutorial_foco_tamanho := Vector2.ZERO
+var _tutorial_foco_alvo_centro := Vector2.ZERO
+var _tutorial_foco_alvo_tamanho := Vector2.ZERO
 
 func _ready() -> void:
 	_criar_mandinhos()
@@ -64,6 +79,8 @@ func _ready() -> void:
 	$UI.add_child(resumo)
 	resumo.continuar.connect(_ir_para_batalha)
 	_atualizar_guias()
+	if GameState.tutorial_casa_pendente and not GameState.treinamento:
+		_iniciar_tutorial_casa()
 	# Adicionado por último para ficar por cima dos outros painéis.
 
 # Um mandinho em cena para cada mandinho possuído.
@@ -158,6 +175,10 @@ func _fechar_outros_paineis(manter: Control) -> void:
 # TAB faz o mesmo que clicar no botão do inventário de mandinhos.
 # Usa _input para a UI não consumir o TAB na navegação de foco.
 func _input(event: InputEvent) -> void:
+	if _tutorial_casa_ativo:
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		return
 	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
 		return
 	get_viewport().set_input_as_handled()
@@ -165,6 +186,8 @@ func _input(event: InputEvent) -> void:
 	_alternar_inventario_mandinhos()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _tutorial_casa_ativo:
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and inventario.visible:
 		for slot in _slots():
 			if slot.mobilia != null and slot.contem_ponto(get_global_mouse_position()):
@@ -198,6 +221,8 @@ func _soltar() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _tutorial_casa_ativo:
+		return
 	if arrastando and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_soltar()
 
@@ -210,8 +235,207 @@ func _physics_process(delta: float) -> void:
 			_mover_criatura(c, delta)
 
 func _process(_delta: float) -> void:
+	if _tutorial_casa_ativo:
+		_atualizar_spotlight_casa(_delta)
 	_atualizar_arrasto_mobilia_da_casa()
 	_atualizar_tooltip_atividade()
+
+func _iniciar_tutorial_casa() -> void:
+	_tutorial_casa_passos = [
+		{
+			"alvo": botao_loja,
+			"forma": "circle",
+			"textos": [
+				"AQUI FICA A LOJA! COMPRE NOVOS MANDINHOS E ITENS PARA FORTALECER SUA EQUIPE.",
+				"VOCE PODE EQUIPAR ATE 2 ITENS. CONFIRA AS HABILIDADES DO MANDINHO PARA ESCOLHER ITENS QUE COMBINEM COM ELE.",
+				"A LOJA TAMBEM VENDE MOVEIS. ELES AJUDAM SEUS MANDINHOS A RELAXAR E TREINAR, AUMENTANDO SEUS ATRIBUTOS."
+			]
+		},
+		{
+			"alvo": botao_inventario,
+			"forma": "rounded",
+			"textos": [
+				"AQUI VOCE ORGANIZA E DECORA SUA CASA.",
+				"ARRASTE OS MOVEIS PARA POSICIONA-LOS. VOCE PODE COLOCAR, REMOVER E REPOSICIONAR SUA MOBILIA.",
+				"OS MOVEIS TAMBEM PERMITEM QUE SEUS MANDINHOS RELAXEM E TREINEM PARA AUMENTAR SEUS ATRIBUTOS."
+			]
+		},
+		{
+			"alvo": botao_inventario_mandinhos,
+			"forma": "rounded",
+			"textos": [
+				"AQUI VOCE GERENCIA SEUS MANDINHOS.",
+				"CONFIRA AS HABILIDADES DE CADA CRIATURA E EQUIPE OS ITENS QUE DESEJA USAR.",
+				"ANALISE HABILIDADES E ATRIBUTOS PARA ESCOLHER EQUIPAMENTOS QUE COMBINEM COM CADA MANDINHO."
+			]
+		},
+		{
+			"alvo": get_node("Trabalhar") as SlotMobilia,
+			"forma": "rounded",
+			"textos": [
+				"AQUI VOCE ENVIA SEUS MANDINHOS PARA TRABALHAR.",
+				"ESCOLHA 1 OU 2 MANDINHOS PARA ACOMPANHA-LO E GANHAR DINHEIRO.",
+				"CADA MANDINHO RENDE 50 MOEDAS POR DIA. COM 2 TRABALHANDO, VOCE GANHA 100."
+			]
+		},
+		{
+			"alvo": botao_passar_dia,
+			"forma": "rounded",
+			"textos": [
+				"QUANDO TERMINAR DE ORGANIZAR A CASA E TREINAR, VOCE PODE PASSAR O DIA.",
+				"O DIA AVANCA E SUAS ATIVIDADES DIARIAS SAO PROCESSADAS.",
+				"PLANEJE SUAS ACOES ANTES DE AVANCAR PARA O PROXIMO DIA."
+			]
+		}
+	]
+	_tutorial_casa_ativo = true
+	_tutorial_casa_passo = 0
+	_tutorial_casa_mensagem = 0
+	_tutorial_spotlight_layer = CanvasLayer.new()
+	_tutorial_spotlight_layer.name = "TutorialCasaSpotlight"
+	_tutorial_spotlight_layer.layer = 40
+	add_child(_tutorial_spotlight_layer)
+
+	_tutorial_spotlight_mask = ColorRect.new()
+	_tutorial_spotlight_mask.name = "SpotlightMask"
+	_tutorial_spotlight_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_tutorial_spotlight_mask.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tutorial_spotlight_material = ShaderMaterial.new()
+	_tutorial_spotlight_material.shader = SHADER_SPOTLIGHT_TUTORIAL
+	_tutorial_spotlight_material.set_shader_parameter("dim_alpha", 0.68)
+	_tutorial_spotlight_mask.material = _tutorial_spotlight_material
+	_tutorial_spotlight_layer.add_child(_tutorial_spotlight_mask)
+	_criar_dialogo_tutorial_casa()
+	_atualizar_dialogo_tutorial_casa()
+	_atualizar_spotlight_casa(1.0)
+
+func _criar_dialogo_tutorial_casa() -> void:
+	var caixa := PanelContainer.new()
+	caixa.name = "DialogoTutorialCasa"
+	caixa.anchor_left = 0.025
+	caixa.anchor_top = 0.81
+	caixa.anchor_right = 0.975
+	caixa.anchor_bottom = 0.975
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = Color("#110b28")
+	estilo.border_color = Color("#9a7ba9")
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(7)
+	estilo.set_content_margin_all(8.0)
+	caixa.add_theme_stylebox_override("panel", estilo)
+	_tutorial_spotlight_layer.add_child(caixa)
+
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 4)
+	caixa.add_child(coluna)
+	_tutorial_mensagem = Label.new()
+	_tutorial_mensagem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_mensagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tutorial_mensagem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tutorial_mensagem.add_theme_font_override("font", FONTE_EVOLUCAO)
+	_tutorial_mensagem.add_theme_font_size_override("font_size", 9)
+	_tutorial_mensagem.add_theme_color_override("font_color", Color("#fddfb6"))
+	coluna.add_child(_tutorial_mensagem)
+	var rodape := HBoxContainer.new()
+	rodape.alignment = BoxContainer.ALIGNMENT_END
+	coluna.add_child(rodape)
+	_tutorial_botao_avancar = Button.new()
+	_tutorial_botao_avancar.text = GameState.texto_sem_acentos("CONTINUAR")
+	_tutorial_botao_avancar.custom_minimum_size = Vector2(100.0, 25.0)
+	_tutorial_botao_avancar.add_theme_font_override("font", FONTE_EVOLUCAO)
+	_tutorial_botao_avancar.add_theme_font_size_override("font_size", 9)
+	_tutorial_botao_avancar.add_theme_color_override("font_color", Color("#fddfb6"))
+	_tutorial_botao_avancar.add_theme_stylebox_override("normal", _estilo_botao_tutorial_casa(Color("#3c2c43"), Color("#9a7ba9")))
+	_tutorial_botao_avancar.add_theme_stylebox_override("hover", _estilo_botao_tutorial_casa(Color("#5f446b"), Color("#ffc944")))
+	_tutorial_botao_avancar.pressed.connect(_avancar_tutorial_casa)
+	rodape.add_child(_tutorial_botao_avancar)
+
+func _atualizar_dialogo_tutorial_casa() -> void:
+	if _tutorial_casa_passo < 0 or _tutorial_casa_passo >= _tutorial_casa_passos.size():
+		return
+	var passo: Dictionary = _tutorial_casa_passos[_tutorial_casa_passo]
+	var textos: Array = passo["textos"]
+	_tutorial_mensagem.text = GameState.texto_sem_acentos(str(textos[_tutorial_casa_mensagem]))
+	var ultima_mensagem := _tutorial_casa_passo == _tutorial_casa_passos.size() - 1 and _tutorial_casa_mensagem == textos.size() - 1
+	_tutorial_botao_avancar.text = GameState.texto_sem_acentos("CONCLUIR" if ultima_mensagem else "CONTINUAR")
+
+func _avancar_tutorial_casa() -> void:
+	if not _tutorial_casa_ativo:
+		return
+	var passo_atual: Dictionary = _tutorial_casa_passos[_tutorial_casa_passo]
+	var textos: Array = passo_atual["textos"]
+	if _tutorial_casa_mensagem < textos.size() - 1:
+		_tutorial_casa_mensagem += 1
+		_atualizar_dialogo_tutorial_casa()
+		return
+	if _tutorial_casa_passo < _tutorial_casa_passos.size() - 1:
+		_tutorial_casa_passo += 1
+		_tutorial_casa_mensagem = 0
+		_atualizar_dialogo_tutorial_casa()
+		return
+	_tutorial_casa_ativo = false
+	GameState.tutorial_casa_pendente = false
+	_tutorial_spotlight_layer.queue_free()
+
+func _atualizar_spotlight_casa(delta: float) -> void:
+	if _tutorial_casa_passos.is_empty() or not is_instance_valid(_tutorial_spotlight_material):
+		return
+	var passo: Dictionary = _tutorial_casa_passos[_tutorial_casa_passo]
+	var alvo: CanvasItem = passo.get("alvo") as CanvasItem
+	if not is_instance_valid(alvo):
+		return
+	var retangulo := _retangulo_tela_tutorial(alvo)
+	var margem: float = float(passo.get("margem", 8.0))
+	_tutorial_foco_alvo_centro = retangulo.get_center()
+	_tutorial_foco_alvo_tamanho = retangulo.size * 0.5 + Vector2(margem, margem)
+	if not _tutorial_foco_inicializado:
+		_tutorial_foco_centro = _tutorial_foco_alvo_centro
+		_tutorial_foco_tamanho = _tutorial_foco_alvo_tamanho
+		_tutorial_foco_inicializado = true
+	else:
+		var suavizacao := 1.0 - exp(-delta * 12.0)
+		_tutorial_foco_centro = _tutorial_foco_centro.lerp(_tutorial_foco_alvo_centro, suavizacao)
+		_tutorial_foco_tamanho = _tutorial_foco_tamanho.lerp(_tutorial_foco_alvo_tamanho, suavizacao)
+	var raio: float = minf(_tutorial_foco_tamanho.x, _tutorial_foco_tamanho.y)
+	if str(passo.get("forma", "rounded")) == "circle":
+		raio = maxf(_tutorial_foco_tamanho.x, _tutorial_foco_tamanho.y)
+	else:
+		raio = minf(raio, 8.0)
+	_tutorial_spotlight_material.set_shader_parameter("screen_size", get_viewport_rect().size)
+	_tutorial_spotlight_material.set_shader_parameter("focus_center", _tutorial_foco_centro)
+	_tutorial_spotlight_material.set_shader_parameter("focus_half_size", _tutorial_foco_tamanho)
+	_tutorial_spotlight_material.set_shader_parameter("corner_radius", raio)
+	_tutorial_spotlight_material.set_shader_parameter("focus_circle", str(passo.get("forma", "rounded")) == "circle")
+
+func _retangulo_tela_tutorial(alvo: CanvasItem) -> Rect2:
+	var tamanho: Vector2
+	var origem_local := Vector2.ZERO
+	if alvo is Control:
+		tamanho = (alvo as Control).size
+	elif alvo is SlotMobilia:
+		var slot := alvo as SlotMobilia
+		tamanho = slot.tamanho
+		origem_local = Vector2(-tamanho.x * 0.5, 0.0)
+	else:
+		return Rect2(alvo.get_global_transform_with_canvas().origin, Vector2.ZERO)
+	var transformacao: Transform2D = alvo.get_global_transform_with_canvas()
+	var ponto_a := transformacao * origem_local
+	var ponto_b := transformacao * (origem_local + Vector2(tamanho.x, 0.0))
+	var ponto_c := transformacao * (origem_local + Vector2(0.0, tamanho.y))
+	var ponto_d := transformacao * (origem_local + tamanho)
+	var esquerda := minf(minf(ponto_a.x, ponto_b.x), minf(ponto_c.x, ponto_d.x))
+	var direita := maxf(maxf(ponto_a.x, ponto_b.x), maxf(ponto_c.x, ponto_d.x))
+	var topo := minf(minf(ponto_a.y, ponto_b.y), minf(ponto_c.y, ponto_d.y))
+	var baixo := maxf(maxf(ponto_a.y, ponto_b.y), maxf(ponto_c.y, ponto_d.y))
+	return Rect2(Vector2(esquerda, topo), Vector2(direita - esquerda, baixo - topo))
+
+func _estilo_botao_tutorial_casa(fundo: Color, borda: Color) -> StyleBoxFlat:
+	var estilo := StyleBoxFlat.new()
+	estilo.bg_color = fundo
+	estilo.border_color = borda
+	estilo.set_border_width_all(2)
+	estilo.set_corner_radius_all(5)
+	return estilo
 
 func _atualizar_arrasto_mobilia_da_casa() -> void:
 	if _slot_mobilia_pressionado == null:
@@ -760,7 +984,7 @@ func _criar_tooltip_atividade() -> void:
 	$UI.add_child(tooltip_atividade)
 
 func _atualizar_tooltip_atividade() -> void:
-	if resumo != null and resumo.visible:
+	if _tutorial_casa_ativo or (resumo != null and resumo.visible):
 		tooltip_atividade.hide()
 		return
 	for slot in _slots():
