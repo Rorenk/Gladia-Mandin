@@ -11,6 +11,6 @@ card_frame = ExtResource("2_cupcy")
 card_name = "POCAO DE RAIVA"
 card_description = "UM ITEM QUE AUMENTA A VELOCIDADE DE ATAQUE DE SEU MANDINHO EM 10%"
 card_rarity = 1
-card_price = 30
+card_price = 70
 card_type = "item"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"
