@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://bfltpod5my2i8"]
+
+[ext_resource type="Resource" uid="uid://bk78odsyng7as" path="res://resources/abilities/attack/rapid_burst.tres" id="1_62a1r"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_gtefn"]
+[ext_resource type="Texture2D" uid="uid://b76qpecyn6vqp" path="res://assets/sprites/creatures/gadanha.png" id="2_5wsgb"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_viwal"]
+atlas = ExtResource("2_5wsgb")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pdsfe"]
+atlas = ExtResource("2_5wsgb")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n5iu3"]
+atlas = ExtResource("2_5wsgb")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e88pc"]
+atlas = ExtResource("2_5wsgb")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_arvvk"]
+atlas = ExtResource("2_5wsgb")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gs6h5"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_viwal")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pdsfe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n5iu3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e88pc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_arvvk")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("1_gtefn")
+basic_attack = ExtResource("1_62a1r")
+creature_sprite_sheet = SubResource("SpriteFrames_gs6h5")
+creature_name = "GADANHA"
+creature_max_hp = 100
+creature_attack = 60
+creature_defense = 50
+creature_speed = 80
+creature_luck = 70
+creature_form = 3
+metadata/_custom_type_script = "uid://cq26uefm0qhsr"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://ddehy41tu35wx"]
+
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_efjad"]
+[ext_resource type="Texture2D" uid="uid://dt5f6rpc8elab" path="res://assets/sprites/card_sprites/card_sprites_mandinhos/gadanha_sprite_1.png" id="1_mk3ms"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_sma2n"]
+
+[resource]
+script = ExtResource("1_efjad")
+card_art = ExtResource("1_mk3ms")
+card_frame = ExtResource("2_sma2n")
+card_name = "GADANHA"
+card_description = "UM MANDINHO COM ATAQUES A DISTANCIA"
+card_rarity = 1
+card_price = 100
+card_type = "mandinho"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

@@ -2,15 +2,15 @@
 
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_8fyjw"]
 [ext_resource type="Texture2D" uid="uid://blojgi1buqbnx" path="res://assets/sprites/furniture/plantaLVL2.png" id="1_oxkf4"]
-[ext_resource type="Resource" path="res://resources/furnitune/plantaLVL2.tres" id="3_furniture"]
 [ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="2_j0ftl"]
+[ext_resource type="Resource" uid="uid://dm1nodvgeqshi" path="res://resources/furnitune/plantaLVL2.tres" id="3_furniture"]
 
 [resource]
 script = ExtResource("1_8fyjw")
 card_art = ExtResource("1_oxkf4")
 card_frame = ExtResource("2_j0ftl")
 card_name = "Samambaia"
-card_description = "Aumenta moderadamente ataque especial de um mandinho"
+card_description = "Aumenta moderadamente a vida de um mandinho"
 card_rarity = 1
 card_price = 100
 card_type = "mobilia"
