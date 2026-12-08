@@ -3,6 +3,7 @@
 [ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_esk5k"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_l2vdw"]
 [ext_resource type="Texture2D" uid="uid://y7p436a0o6b0" path="res://assets/sprites/creatures/foice.png" id="2_8j2tb"]
+[ext_resource type="Resource" uid="uid://bfltpod5my2i8" path="res://resources/creatures/gadanha.tres" id="3_esk5k"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g5sab"]
 atlas = ExtResource("2_8j2tb")
@@ -58,4 +59,6 @@ creature_defense = 40
 creature_speed = 80
 creature_luck = 70
 creature_form = 2
+evolution_requirement_form_2 = 600
+evolution_form_2 = ExtResource("3_esk5k")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"

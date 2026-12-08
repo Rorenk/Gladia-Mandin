@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://b2lnhsbwvtku3"]
+
+[ext_resource type="Resource" uid="uid://bk78odsyng7as" path="res://resources/abilities/attack/rapid_burst.tres" id="1_thjbn"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_ytneo"]
+[ext_resource type="Texture2D" uid="uid://b5h0osveuujhf" path="res://assets/sprites/creatures/anjoftres.png" id="2_1i3ef"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_au2nu"]
+atlas = ExtResource("2_1i3ef")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xifca"]
+atlas = ExtResource("2_1i3ef")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yfc1i"]
+atlas = ExtResource("2_1i3ef")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ilies"]
+atlas = ExtResource("2_1i3ef")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ol87o"]
+atlas = ExtResource("2_1i3ef")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_qn1dr"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_au2nu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xifca")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yfc1i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ilies")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ol87o")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("1_ytneo")
+basic_attack = ExtResource("1_thjbn")
+creature_sprite_sheet = SubResource("SpriteFrames_qn1dr")
+creature_name = "ANJOFTRE"
+creature_max_hp = 500
+creature_attack = 60
+creature_defense = 80
+creature_speed = 50
+creature_luck = 10
+creature_form = 3
+metadata/_custom_type_script = "uid://cq26uefm0qhsr"

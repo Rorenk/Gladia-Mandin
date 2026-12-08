@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://bk2gw0txkr3xa"]
+
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_vn340"]
+
+[resource]
+script = ExtResource("1_vn340")
+card_name = "ANJOFTRES"
+card_description = "UM MANDINHO COMATAQUES A LONGA DISTANCIA"
+card_rarity = 3
+card_price = 100
+card_type = "mandinho"
+metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

@@ -22,6 +22,18 @@ var ciclo: Dictionary = {}
 var ultimo_adversario: String = ""
 
 const TOTAL_BATALHAS_CAMPANHA := 5
+
+## Dificuldade fixa da campanha. O indice e batalhas_concluidas (0 = primeira batalha).
+## "formas": uma entrada por inimigo, com a forma (1, 2 ou 3) do mandinho sorteado.
+## "bonus_status": aumento percentual aplicado a todos os atributos (0.15 = +15%).
+## O mandinho em si continua sendo sorteado; so a forma e os status seguem o plano.
+const PLANO_BATALHAS := [
+	{"formas": [1], "bonus_status": 0.0},        # 1a: 1 mandinho de forma 1, status base
+	{"formas": [1, 1], "bonus_status": 0.15},    # 2a: 2 de forma 1, status +15%
+	{"formas": [2, 1], "bonus_status": 0.0},     # 3a: 1 evoluido (forma 2) e 1 de forma 1
+	{"formas": [2, 2], "bonus_status": 0.0},     # 4a: 2 de forma 2
+	{"formas": [3, 3], "bonus_status": 0.0},     # 5a: 2 de forma 3
+]
 const CENA_MAPA_CAMPANHA := "res://scenes/campaign_map.tscn"
 const CENA_CASA := "res://scenes/training.tscn"
 const CENA_BATALHA := "res://scenes/battle.tscn"
@@ -69,6 +81,27 @@ func obter_adversario_campanha() -> CreatureResource:
 	if batalhas_concluidas >= adversarios_campanha.size():
 		return null
 	return adversarios_campanha[batalhas_concluidas]
+
+## Plano da batalha atual da campanha, ou {} fora dela (a batalha usa entao as regras antigas).
+func plano_batalha_atual() -> Dictionary:
+	if not campanha_ativa or batalhas_concluidas < 0 or batalhas_concluidas >= PLANO_BATALHAS.size():
+		return {}
+	return PLANO_BATALHAS[batalhas_concluidas] as Dictionary
+
+## Copia do mandinho com todos os atributos aumentados em `bonus_percentual` (0.15 = +15%).
+## Atributos positivos sempre sobem pelo menos 1, mesmo quando 15% arredonda para 0.
+func escalar_atributos(dados: CreatureResource, bonus_percentual: float) -> CreatureResource:
+	if dados == null:
+		return null
+	var resultado := dados.duplicate(true) as CreatureResource
+	if bonus_percentual <= 0.0:
+		return resultado
+	resultado.creature_max_hp = maxi(1, _aplicar_bonus_percentual(resultado.creature_max_hp, bonus_percentual))
+	resultado.creature_attack = _aplicar_bonus_percentual(resultado.creature_attack, bonus_percentual)
+	resultado.creature_defense = _aplicar_bonus_percentual(resultado.creature_defense, bonus_percentual)
+	resultado.creature_speed = _aplicar_bonus_percentual(resultado.creature_speed, bonus_percentual)
+	resultado.creature_luck = _aplicar_bonus_percentual(resultado.creature_luck, bonus_percentual)
+	return resultado
 
 func registrar_vitoria_campanha() -> void:
 	if campanha_ativa and batalhas_concluidas < TOTAL_BATALHAS_CAMPANHA:

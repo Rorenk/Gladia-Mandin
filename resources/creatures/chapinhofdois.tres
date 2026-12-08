@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_keaej"]
 [ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_xexu6"]
 [ext_resource type="Texture2D" uid="uid://c3fungguhomt0" path="res://assets/sprites/creatures/chapinhofdois.png" id="2_3vvf6"]
+[ext_resource type="Resource" uid="uid://dyc2clfaok551" path="res://resources/creatures/chapinhoftres.tres" id="3_xexu6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_miibc"]
 atlas = ExtResource("2_3vvf6")
@@ -58,4 +59,6 @@ creature_defense = 120
 creature_speed = 40
 creature_luck = 50
 creature_form = 2
+evolution_requirement_form_3 = 15
+evolution_form_3 = ExtResource("3_xexu6")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"
