@@ -306,14 +306,15 @@ func _parar_criaturas() -> void:
 
 func _vitoria() -> void:
 	GameState.adicionar_dinheiro(RECOMPENSA_VITORIA)
-	LojaGlobal.sortear_loja()
 	_mostrar_mensagem("VITORIA", Color(1.0, 0.85, 0.2))
 	await get_tree().create_timer(7.0, false).timeout
 	if GameState.campanha_ativa:
 		GameState.registrar_vitoria_campanha()
+		LojaGlobal.sortear_loja()
 		var destino := "ending" if GameState.batalhas_concluidas >= GameState.TOTAL_BATALHAS_CAMPANHA else "house"
 		GameState.abrir_mapa_campanha(destino)
 	else:
+		LojaGlobal.sortear_loja()
 		get_tree().change_scene_to_file("res://scenes/loja_scenes/loja_mandinhos.tscn")
 
 func _derrota() -> void:

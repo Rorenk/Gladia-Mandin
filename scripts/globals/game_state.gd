@@ -36,7 +36,7 @@ const PLANO_BATALHAS := [
 	{"formas": [1, 1], "bonus_status": 0.15},    # 2a: 2 de forma 1, status +15%
 	{"formas": [2, 1], "bonus_status": -0.10},     # 3a: 1 evoluido (forma 2) e 1 de forma 1
 	{"formas": [2, 2], "bonus_status": 0.0},     # 4a: 2 de forma 2
-	{"formas": [3, 3], "bonus_status": 0.0},     # 5a: 2 de forma 3
+	{"formas": [3, 3], "bonus_status": -0.15},     # 5a: 2 de forma 3
 ]
 const CENA_MAPA_CAMPANHA := "res://scenes/campaign_map.tscn"
 const CENA_CASA := "res://scenes/training.tscn"

@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 card_art = ExtResource("1_pc0h2")
 card_frame = ExtResource("3_frame")
-card_name = "SACRIFICIO DA MOBILIDADE"
+card_name = "SEM MOBILIDADE"
 card_description = "FICA IMOVEL. GANHA 60% DE DEFESA E 50% DE DANO."
 card_rarity = 1
 card_price = 190
