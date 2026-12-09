@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://jgabp6ks42m6" path="res://scenes/particle_scenes/explosao_2.tscn" id="1_uwe27"]
 [ext_resource type="Script" uid="uid://dgcku7hl1wfxi" path="res://scripts/abilities/attacks/melee_base_attack.gd" id="1_ytex0"]
-[ext_resource type="Texture2D" uid="uid://b5i776hnv57al" path="res://icon.svg" id="2_dxjfd"]
+[ext_resource type="Texture2D" uid="uid://goyodypv18al" path="res://assets/sprites/attack_sprites/punch.png" id="2_uwe27"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dxjfd"]
 
@@ -17,5 +17,6 @@ skill_name = "soco"
 cooldown = 3.0
 has_knockback = true
 skill_description = "teste"
-skill_icon = ExtResource("2_dxjfd")
+skill_icon = ExtResource("2_uwe27")
 attack_particle = ExtResource("1_uwe27")
+attack_texture = ExtResource("2_uwe27")

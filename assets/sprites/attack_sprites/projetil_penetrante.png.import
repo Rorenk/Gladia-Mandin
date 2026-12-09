@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://25cmfdhm638x"
-path="res://.godot/imported/projetil_prenetrante.png-0281d8cf1d82eac21f82c27801e72e8a.ctex"
+uid="uid://b756dv8wyx17n"
+path="res://.godot/imported/projetil_penetrante.png-d1f53e78f14a908bec58bfc8f8a1302b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/attack_sprites/projetil_prenetrante.png"
-dest_files=["res://.godot/imported/projetil_prenetrante.png-0281d8cf1d82eac21f82c27801e72e8a.ctex"]
+source_file="res://assets/sprites/attack_sprites/projetil_penetrante.png"
+dest_files=["res://.godot/imported/projetil_penetrante.png-d1f53e78f14a908bec58bfc8f8a1302b.ctex"]
 
 [params]
 

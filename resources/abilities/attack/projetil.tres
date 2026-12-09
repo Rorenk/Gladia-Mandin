@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cm7b8hknvil8" path="res://scripts/abilities/attacks/ranged_base_attack.gd" id="1_pba5g"]
 [ext_resource type="PackedScene" uid="uid://dpsbas2pe7mrx" path="res://scenes/particle_scenes/particula_teste.tscn" id="1_t7pkp"]
-[ext_resource type="Texture2D" uid="uid://b0o22ekldfsbj" path="res://assets/sprites/hud/lifebar.png" id="2_t7pkp"]
+[ext_resource type="Texture2D" uid="uid://cp5yi25le6k2p" path="res://assets/sprites/attack_sprites/projetil.png" id="3_t7pkp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ibkhc"]
 
@@ -17,8 +17,7 @@ hitbox_shape = SubResource("CircleShape2D_ibkhc")
 skill_name = "projetil"
 cooldown = 2.0
 skill_description = "atira"
-skill_icon = ExtResource("2_t7pkp")
+skill_icon = ExtResource("3_t7pkp")
 attack_particle = ExtResource("1_t7pkp")
 hitbox_duration = 5.0
 metadata/_custom_type_script = "uid://cm7b8hknvil8"
-strength_scaling = 0.1
