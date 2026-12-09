@@ -1,28 +1,28 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://bolgd00xfdw22"]
 
-[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_keaej"]
-[ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_xexu6"]
-[ext_resource type="Texture2D" uid="uid://c3fungguhomt0" path="res://assets/sprites/creatures/chapinhofdois.png" id="2_3vvf6"]
-[ext_resource type="Resource" uid="uid://dyc2clfaok551" path="res://resources/creatures/chapinhoftres.tres" id="3_xexu6"]
+[ext_resource type="Resource" uid="uid://bbfrfjqns7ek" path="res://resources/abilities/attack/charged_punch.tres" id="1_tv1fy"]
+[ext_resource type="Texture2D" uid="uid://c3fungguhomt0" path="res://assets/sprites/creatures/chapinhofdois.png" id="2_prh8o"]
+[ext_resource type="Resource" uid="uid://dyc2clfaok551" path="res://resources/creatures/chapao.tres" id="3_8vi0d"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="4_nw2l1"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_miibc"]
-atlas = ExtResource("2_3vvf6")
+atlas = ExtResource("2_prh8o")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3xo5s"]
-atlas = ExtResource("2_3vvf6")
+atlas = ExtResource("2_prh8o")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_mf6ix"]
-atlas = ExtResource("2_3vvf6")
+atlas = ExtResource("2_prh8o")
 region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_81ohy"]
-atlas = ExtResource("2_3vvf6")
+atlas = ExtResource("2_prh8o")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6h70w"]
-atlas = ExtResource("2_3vvf6")
+atlas = ExtResource("2_prh8o")
 region = Rect2(128, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_d27vy"]
@@ -49,10 +49,10 @@ animations = [{
 }]
 
 [resource]
-script = ExtResource("1_keaej")
-basic_attack = ExtResource("1_xexu6")
+script = ExtResource("4_nw2l1")
+basic_attack = ExtResource("1_tv1fy")
 creature_sprite_sheet = SubResource("SpriteFrames_d27vy")
-creature_name = "Chapinhofdois"
+creature_name = "Chapa"
 creature_max_hp = 100
 creature_attack = 120
 creature_defense = 120
@@ -60,5 +60,5 @@ creature_speed = 40
 creature_luck = 50
 creature_form = 2
 evolution_requirement_form_3 = 15
-evolution_form_3 = ExtResource("3_xexu6")
+evolution_form_3 = ExtResource("3_8vi0d")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"

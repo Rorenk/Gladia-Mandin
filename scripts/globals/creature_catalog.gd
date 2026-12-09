@@ -1,9 +1,9 @@
 extends RefCounted
 
 const CREATURE_RESOURCES := [
-	preload("res://resources/creatures/chapinhofum.tres"),
-	preload("res://resources/creatures/chapinhofdois.tres"),
-	preload("res://resources/creatures/chapinhoftres.tres"),
+	preload("res://resources/creatures/chapinho.tres"),
+	preload("res://resources/creatures/chapa.tres"),
+	preload("res://resources/creatures/chapao.tres"),
 	preload("res://resources/creatures/Cebolita.tres"),
 	preload("res://resources/creatures/foice.tres"),
 	preload("res://resources/creatures/fumiga.tres"),
@@ -12,7 +12,7 @@ const CREATURE_RESOURCES := [
 	preload("res://resources/creatures/Querubim.tres"),
 	preload("res://resources/creatures/Seraphin.tres"),
 	preload("res://resources/creatures/gadanha.tres"),
-	preload("res://resources/creatures/anjoformatres.tres"),
+	preload("res://resources/creatures/serafiel.tres"),
 ]
 
 static func todos() -> Array[CreatureResource]:

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://d3n5cpio08xjv"]
 
-[ext_resource type="Resource" uid="uid://brmnofvbx1k72" path="res://resources/abilities/attack/ring_attack.tres" id="1_0it6p"]
+[ext_resource type="Resource" uid="uid://dh0d80x4i78vk" path="res://resources/abilities/attack/ricochet_projectile.tres" id="1_0it6p"]
 [ext_resource type="Texture2D" uid="uid://8r2omhmtfx44" path="res://assets/sprites/creatures/Micanga.png" id="2_0it6p"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_pdymy"]
 [ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_0it6p"]

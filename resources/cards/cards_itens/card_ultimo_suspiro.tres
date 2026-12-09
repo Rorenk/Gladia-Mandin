@@ -11,5 +11,5 @@ card_frame = ExtResource("3_frame")
 card_name = "ULTIMO SUSPIRO"
 card_description = "AO MORRER, EXPLODE, CAUSA DANO E SE DESPEDACA."
 card_rarity = 1
-card_price = 100
+card_price = 200
 card_type = "item"

@@ -2,9 +2,9 @@ extends RefCounted
 
 const CARDS_MANDINHOS := [
 	preload("res://resources/cards/cards_mandinhos/card_cebolita.tres"),
-	preload("res://resources/cards/cards_mandinhos/card_chapinhofdois.tres"),
-	preload("res://resources/cards/cards_mandinhos/card_chapinhoftres.tres"),
-	preload("res://resources/cards/cards_mandinhos/card_chapinhofum.tres"),
+	preload("res://resources/cards/cards_mandinhos/card_chapa.tres"),
+	preload("res://resources/cards/cards_mandinhos/card_chapao.tres"),
+	preload("res://resources/cards/cards_mandinhos/card_chapinho.tres"),
 	preload("res://resources/cards/cards_mandinhos/card_foice.tres"),
 	preload("res://resources/cards/cards_mandinhos/card_fumiga.tres"),
 	preload("res://resources/cards/cards_mandinhos/card_micanga.tres"),

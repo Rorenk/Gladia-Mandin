@@ -1,27 +1,27 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://dyc2clfaok551"]
 
-[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_j5aj0"]
-[ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_vitqv"]
-[ext_resource type="Texture2D" uid="uid://cqbjslc4qdid8" path="res://assets/sprites/creatures/chapinhoftres.png" id="2_8l510"]
+[ext_resource type="Resource" uid="uid://druu85kqiqiuj" path="res://resources/abilities/attack/piercing_charge.tres" id="1_44f8b"]
+[ext_resource type="Texture2D" uid="uid://cqbjslc4qdid8" path="res://assets/sprites/creatures/chapinhoftres.png" id="2_bbu2n"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_m2dvj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_u4onj"]
-atlas = ExtResource("2_8l510")
+atlas = ExtResource("2_bbu2n")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ma0f3"]
-atlas = ExtResource("2_8l510")
+atlas = ExtResource("2_bbu2n")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t08x4"]
-atlas = ExtResource("2_8l510")
+atlas = ExtResource("2_bbu2n")
 region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a2oww"]
-atlas = ExtResource("2_8l510")
+atlas = ExtResource("2_bbu2n")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ht6a2"]
-atlas = ExtResource("2_8l510")
+atlas = ExtResource("2_bbu2n")
 region = Rect2(128, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_mwr1n"]
@@ -48,10 +48,10 @@ animations = [{
 }]
 
 [resource]
-script = ExtResource("1_j5aj0")
-basic_attack = ExtResource("1_vitqv")
+script = ExtResource("3_m2dvj")
+basic_attack = ExtResource("1_44f8b")
 creature_sprite_sheet = SubResource("SpriteFrames_mwr1n")
-creature_name = "Chapinhoftres"
+creature_name = "Chapao"
 creature_max_hp = 200
 creature_attack = 200
 creature_defense = 200

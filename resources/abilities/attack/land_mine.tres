@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("1")
+damage = 40
 arm_delay = 0.55
 explosion_radius = 56.0
 knockback_force = 180.0

@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_hi8ux"]
 [ext_resource type="Resource" uid="uid://dive66d8lf1on" path="res://resources/abilities/attack/soco.tres" id="1_wdt5j"]
 [ext_resource type="Texture2D" uid="uid://b6ru4uld8r7rt" path="res://assets/sprites/creatures/chapinhofum.png" id="2_ahxwb"]
-[ext_resource type="Resource" uid="uid://bolgd00xfdw22" path="res://resources/creatures/chapinhofdois.tres" id="3_evo2"]
-[ext_resource type="Resource" uid="uid://dyc2clfaok551" path="res://resources/creatures/chapinhoftres.tres" id="4_evo3"]
+[ext_resource type="Resource" uid="uid://bolgd00xfdw22" path="res://resources/creatures/chapa.tres" id="3_evo2"]
+[ext_resource type="Resource" uid="uid://dyc2clfaok551" path="res://resources/creatures/chapao.tres" id="4_evo3"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m14o6"]
 atlas = ExtResource("2_ahxwb")

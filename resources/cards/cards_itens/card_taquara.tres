@@ -11,6 +11,6 @@ card_frame = ExtResource("2_wi8a3")
 card_name = "TAQUARA"
 card_description = "PERMITE QUEBRAR UMA TAQUARA NA CABEÇA DO INIMIGO. PRIMEIRO ACERTO NA BATALHA DOBRADO."
 card_rarity = 1
-card_price = 80
+card_price = 170
 card_type = "item"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"
