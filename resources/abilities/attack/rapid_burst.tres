@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="RapidBurstAttack" format=3 uid="uid://bk78odsyng7as"]
 
 [ext_resource type="Script" uid="uid://ci8hx2f66dnar" path="res://scripts/abilities/attacks/rapid_burst_attack.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://dvsenmo7dbfbx" path="res://assets/sprites/attack_sprites/cortes.png" id="2_lfyuj"]
+[ext_resource type="Texture2D" uid="uid://cp5yi25le6k2p" path="res://assets/sprites/attack_sprites/projetil.png" id="2_lfyuj"]
 [ext_resource type="PackedScene" uid="uid://bdt0g07u6e4i8" path="res://scenes/particle_scenes/explosao_raios.tscn" id="3"]
 
 [sub_resource type="CircleShape2D" id="HitShape"]
@@ -17,7 +17,7 @@ speed = 180.0
 hitbox_shape = SubResource("HitShape")
 skill_name = "Rajada rápida"
 cooldown = 2.5
-skill_description = "Dispara cinco projéteis rápidos em sequência."
+skill_description = "Dispara uma rajada curta de projeteis."
 skill_icon = ExtResource("2_lfyuj")
 attack_particle = ExtResource("3")
 hitbox_duration = 2.5

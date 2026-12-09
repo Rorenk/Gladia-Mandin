@@ -64,7 +64,7 @@ func _draw() -> void:
 	outline.append(points[0])
 	draw_polyline(outline, chart_color, 2.0, true)
 	var font := GAME_FONT
-	var font_size := 8 if compact else 9
+	var font_size := 7 if compact else 8
 	var label_width := minf(76.0, size.x * 0.72)
 	for i in values.size():
 		draw_circle(points[i], 2.2, chart_color)

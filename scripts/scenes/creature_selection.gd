@@ -82,7 +82,7 @@ func _mostrar_pagina_tutorial() -> void:
 	label_titulo.text = GameState.texto_sem_acentos(titulo)
 	label_titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label_titulo.add_theme_font_override("font", FONTE_SELECAO)
-	label_titulo.add_theme_font_size_override("font_size", 9)
+	label_titulo.add_theme_font_size_override("font_size", 8)
 	label_titulo.add_theme_color_override("font_color", Color("#ffc944"))
 	label_titulo.custom_minimum_size.y = 12.0
 	cabecalho.add_child(label_titulo)
@@ -90,7 +90,7 @@ func _mostrar_pagina_tutorial() -> void:
 	continuar.text = GameState.texto_sem_acentos("CONCLUIR" if _pagina_tutorial == 2 else "CONTINUAR")
 	continuar.custom_minimum_size = Vector2(88.0, 22.0)
 	continuar.add_theme_font_override("font", FONTE_SELECAO)
-	continuar.add_theme_font_size_override("font_size", 8)
+	continuar.add_theme_font_size_override("font_size", 7)
 	continuar.add_theme_color_override("font_color", Color("#fddfb6"))
 	continuar.add_theme_stylebox_override("normal", _estilo_botao_tutorial(Color("#3c2c43"), Color("#9a7ba9")))
 	continuar.add_theme_stylebox_override("hover", _estilo_botao_tutorial(Color("#5f446b"), Color("#ffc944")))
@@ -127,7 +127,7 @@ func _criar_linhas_atributos_tutorial(destino: VBoxContainer) -> void:
 		nome.text = GameState.texto_sem_acentos(str(atributo[0]))
 		nome.custom_minimum_size.x = 68.0
 		nome.add_theme_font_override("font", FONTE_SELECAO)
-		nome.add_theme_font_size_override("font_size", 8)
+		nome.add_theme_font_size_override("font_size", 7)
 		nome.add_theme_color_override("font_color", Color("#ffc944"))
 		linha.add_child(nome)
 		var descricao := Label.new()
@@ -135,7 +135,7 @@ func _criar_linhas_atributos_tutorial(destino: VBoxContainer) -> void:
 		descricao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		descricao.add_theme_font_override("font", FONTE_SELECAO)
-		descricao.add_theme_font_size_override("font_size", 8)
+		descricao.add_theme_font_size_override("font_size", 7)
 		descricao.add_theme_color_override("font_color", Color("#fddfb6"))
 		linha.add_child(descricao)
 
@@ -146,7 +146,7 @@ func _adicionar_texto_dialogo(destino: VBoxContainer, texto: String, tamanho: in
 	mensagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mensagem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	mensagem.add_theme_font_override("font", FONTE_SELECAO)
-	mensagem.add_theme_font_size_override("font_size", tamanho)
+	mensagem.add_theme_font_size_override("font_size", roundi(tamanho * 0.85))
 	mensagem.add_theme_color_override("font_color", Color("#fddfb6"))
 	destino.add_child(mensagem)
 

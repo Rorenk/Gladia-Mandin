@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="mobiliaRS" format=3]
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://hej2lpo26op5"]
 
-[ext_resource type="Script" path="res://scripts/resource/mobiliaRS.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/esteiraLV2.png" id="2_texture"]
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bb0hiwfi4b114" path="res://assets/sprites/furniture/esteiraLV2.png" id="2_texture"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,8 +10,9 @@ nome = "Esteira Reforçada"
 categoria = &"esteira"
 textura = ExtResource("2_texture")
 escala = Vector2(0.3, 0.3)
-atributo_treino = "Velocidade"
-bonus_velocidade_percentual = 0.15
-reducao_cooldown_percentual = 0.15
+atributo_treino = "Cooldown"
 preco_compra = 100
 preco_venda = 50
+bonus_velocidade_percentual = 0.15
+reducao_cooldown_percentual = 0.15
+reducao_cooldown_treino_percentual = 0.03

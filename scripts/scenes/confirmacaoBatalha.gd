@@ -57,7 +57,7 @@ func _criar_texto(txt: String, cor: Color, tamanho_fonte: int) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", cor)
-	l.add_theme_font_size_override("font_size", tamanho_fonte)
+	l.add_theme_font_size_override("font_size", roundi(tamanho_fonte * 0.85))
 	return l
 
 static func estilo(cor: Color, borda: Color, raio: int, esp: int, margem: int = 0) -> StyleBoxFlat:
@@ -75,13 +75,34 @@ static func criar_botao(txt: String) -> Button:
 	var b := Button.new()
 	b.text = GameState.texto_sem_acentos(txt)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	aplicar_estilo_botao(b)
+	return b
+
+static func aplicar_estilo_botao(b: Button, tamanho_fonte: int = -1) -> void:
+	b.flat = false
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if tamanho_fonte > 0:
+		b.add_theme_font_size_override("font_size", roundi(tamanho_fonte * 0.85))
 	b.add_theme_color_override("font_color", COR_TEXTO)
+	b.add_theme_color_override("font_hover_color", COR_TEXTO)
+	b.add_theme_color_override("font_pressed_color", COR_TEXTO)
+	b.add_theme_color_override("font_disabled_color", Color(COR_BORDA, 0.62))
 	b.add_theme_stylebox_override("normal", estilo(COR_BOTAO, COR_BORDA, 5, 1, 6))
 	b.add_theme_stylebox_override("hover", estilo(COR_BOTAO_HOVER, COR_DESTAQUE, 5, 2, 6))
 	b.add_theme_stylebox_override("pressed", estilo(COR_PAINEL, COR_DESTAQUE, 5, 2, 6))
+	b.add_theme_stylebox_override("disabled", estilo(Color("#272130"), Color("#5f446b"), 5, 1, 6))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	return b
+
+static func aplicar_estilo_botao_cartao(b: Button) -> void:
+	# O botao ocupa toda a carta; os estados de interacao usam o mesmo roxo e
+	# dourado do jogo sem cobrir a arte e as informacoes da carta.
+	b.flat = true
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("hover", estilo(Color("#5f446b", 0.22), Color("#ffc944", 0.70), 5, 2))
+	b.add_theme_stylebox_override("pressed", estilo(Color("#110b28", 0.32), Color("#ffc944"), 5, 2))
+	b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
 func abrir() -> void:
 	visible = true

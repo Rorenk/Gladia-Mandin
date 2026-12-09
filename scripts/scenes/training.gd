@@ -177,6 +177,21 @@ func _fechar_outros_paineis(manter: Control) -> void:
 
 # TAB faz o mesmo que clicar no botão do inventário de mandinhos.
 # Usa _input para a UI não consumir o TAB na navegação de foco.
+func fechar_interface_com_escape() -> bool:
+	# ESC fecha primeiro o painel aberto; o menu global so aparece num segundo ESC.
+	if inventario.visible:
+		inventario.hide()
+		for slot in _slots():
+			slot.limpar_destaque()
+	elif inventario_itens.visible:
+		inventario_itens.hide()
+	elif inventario_mandinhos.visible:
+		inventario_mandinhos.hide()
+	else:
+		return false
+	_atualizar_guias()
+	return true
+
 func _input(event: InputEvent) -> void:
 	if _tutorial_casa_ativo:
 		if event is InputEventKey:
@@ -214,6 +229,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				radar_chart.set_creature(c.creature_dados)
 				arrastando = true
 				criatura.set_meta("sendo_arrastado", true)
+				_atualizar_guias()
+				queue_redraw()
 				break
 
 func _soltar() -> void:
@@ -225,6 +242,8 @@ func _soltar() -> void:
 	else:
 		_retornando_para_area.erase(criatura)
 	_checar_treino()
+	_atualizar_guias()
+	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
@@ -240,6 +259,17 @@ func _physics_process(delta: float) -> void:
 			_arrastar_criatura(delta)
 		else:
 			_mover_criatura(c, delta)
+	if arrastando:
+		queue_redraw()
+
+func _draw() -> void:
+	if not arrastando or criatura == null:
+		return
+	var limites := _limites_movimento(criatura)
+	if not limites.has_point(criatura.global_position):
+		var posicao_local := to_local(criatura.global_position)
+		draw_circle(posicao_local, 18.0, Color("#fd355c", 0.20))
+		draw_arc(posicao_local, 16.0, 0.0, TAU, 24, Color("#fd355c", 0.78), 1.5, true)
 
 func _process(_delta: float) -> void:
 	if _tutorial_casa_ativo:
@@ -312,12 +342,12 @@ func _iniciar_tutorial_colocacao_movel() -> void:
 		{
 			"alvo": botao_inventario,
 			"forma": "rounded",
-			"textos": ["ABRA O MENU DE MOVEIS PARA ENCONTRAR O MOVEL QUE VOCE COMPROU."]
+			"textos": ["ABRA O MENU DE MOVEIS PARA ENCONTRAR O HALTER QUE VOCE RECEBEU."]
 		},
 		{
 			"alvo": inventario.obter_slot_mobilia(GameState.tutorial_primeiro_movel),
 			"forma": "rounded",
-			"textos": ["SELECIONE O MOVEL QUE COMPROU. CLIQUE NELE PARA COMECAR A ARRASTAR."]
+			"textos": ["SELECIONE O HALTER QUE VOCE RECEBEU. CLIQUE NELE PARA COMECAR A ARRASTAR."]
 		},
 		{
 			"alvo": primeiro_alvo,
@@ -402,7 +432,7 @@ func _criar_dialogo_tutorial_casa() -> void:
 	_tutorial_mensagem.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tutorial_mensagem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_tutorial_mensagem.add_theme_font_override("font", FONTE_EVOLUCAO)
-	_tutorial_mensagem.add_theme_font_size_override("font_size", 9)
+	_tutorial_mensagem.add_theme_font_size_override("font_size", 8)
 	_tutorial_mensagem.add_theme_color_override("font_color", Color("#fddfb6"))
 	coluna.add_child(_tutorial_mensagem)
 	var rodape := HBoxContainer.new()
@@ -412,7 +442,7 @@ func _criar_dialogo_tutorial_casa() -> void:
 	_tutorial_botao_avancar.text = GameState.texto_sem_acentos("CONTINUAR")
 	_tutorial_botao_avancar.custom_minimum_size = Vector2(100.0, 25.0)
 	_tutorial_botao_avancar.add_theme_font_override("font", FONTE_EVOLUCAO)
-	_tutorial_botao_avancar.add_theme_font_size_override("font_size", 9)
+	_tutorial_botao_avancar.add_theme_font_size_override("font_size", 8)
 	_tutorial_botao_avancar.add_theme_color_override("font_color", Color("#fddfb6"))
 	_tutorial_botao_avancar.add_theme_stylebox_override("normal", _estilo_botao_tutorial_casa(Color("#3c2c43"), Color("#9a7ba9")))
 	_tutorial_botao_avancar.add_theme_stylebox_override("hover", _estilo_botao_tutorial_casa(Color("#5f446b"), Color("#ffc944")))
@@ -447,6 +477,9 @@ func _avancar_tutorial_casa() -> void:
 	_tutorial_casa_ativo = false
 	GameState.tutorial_casa_pendente = false
 	_tutorial_spotlight_layer.queue_free()
+	if GameState.tutorial_jornada_ativa and GameState.tutorial_primeiro_movel != null and GameState.inventario.has(GameState.tutorial_primeiro_movel):
+		GameState.tutorial_colocacao_movel_pendente = true
+		call_deferred("_iniciar_tutorial_colocacao_movel")
 
 func _atualizar_spotlight_casa(delta: float) -> void:
 	if _tutorial_casa_passos.is_empty() or not is_instance_valid(_tutorial_spotlight_material):
@@ -686,8 +719,18 @@ func _atualizar_guias() -> void:
 	for slot in _slots():
 		slot.mostrar_guia(_arrastando_mobilia and slot.mobilia == null)
 		var existe_atividade := GameState.dias_restantes > 0 and not resumo.visible and not slot.atributo_treino().is_empty()
-		if existe_atividade and GameState.atividades_do_dia.values().has(slot.chave()):
+		var atividade_registrada: bool = GameState.atividades_do_dia.values().has(slot.chave())
+		var atividade_em_andamento: bool = slots_atividade.values().has(slot)
+		if existe_atividade and atividade_registrada:
 			existe_atividade = false
+		var estado_treinamento := 0
+		if atividade_em_andamento:
+			estado_treinamento = 2
+		elif atividade_registrada:
+			estado_treinamento = 3
+		elif existe_atividade:
+			estado_treinamento = 1
+		slot.mostrar_estado_treinamento(estado_treinamento)
 		var pode_guardar := inventario.visible and slot.mobilia != null
 		var pode_colocar := false
 		if slot.mobilia == null:
@@ -698,7 +741,7 @@ func _atualizar_guias() -> void:
 					if slot.aceita(mobilia_inventario):
 						pode_colocar = true
 						break
-		slot.mostrar_indicador_interacao(existe_atividade or pode_guardar or pode_colocar)
+		slot.mostrar_indicador_interacao(pode_guardar or pode_colocar)
 
 func _nome_criatura() -> String:
 	var n = criatura.creature_dados.get("creature_name")
@@ -879,16 +922,21 @@ func _mostrar_vinheta_resultado(resultados: Dictionary, recompensa: int) -> void
 		match str(detalhe.get("atividade", "descanso")):
 			"treino":
 				var qualidade := str(detalhe.get("qualidade", "bom")).capitalize()
-				var atributo := str(detalhe.get("atributo", "Atributo"))
-				var antes: Variant = detalhe.get("antes", 0)
-				var depois: Variant = detalhe.get("depois", 0)
-				texto_resultado = GameState.texto_sem_acentos("%s %s: %s %s %s" % [qualidade, atributo, _fmt(antes), String.chr(8594), _fmt(depois)])
+				var linhas: Array[String] = []
+				for ganho: Dictionary in detalhe.get("atributos", []):
+					var antes: Variant = ganho.get("antes", 0)
+					var depois: Variant = ganho.get("depois", 0)
+					var atributo := str(ganho.get("atributo", "Atributo"))
+					var valor_antes := "%.0f%%" % (float(antes) * 100.0) if bool(ganho.get("percentual", false)) else _fmt(antes)
+					var valor_depois := "%.0f%%" % (float(depois) * 100.0) if bool(ganho.get("percentual", false)) else _fmt(depois)
+					linhas.append("%s: %s %s %s" % [atributo, valor_antes, String.chr(8594), valor_depois])
+				texto_resultado = GameState.texto_sem_acentos("%s\n%s" % [qualidade, "\n".join(PackedStringArray(linhas))])
 			"trabalho":
 				texto_resultado = "TRABALHOU HOJE"
 		var label_resultado := Label.new()
 		label_resultado.text = GameState.texto_sem_acentos("%s\n%s" % [nome, texto_resultado])
 		label_resultado.add_theme_font_override("font", FONTE_EVOLUCAO)
-		label_resultado.add_theme_font_size_override("font_size", 16 if indices_exibicao.size() == 1 else 13)
+		label_resultado.add_theme_font_size_override("font_size", 14 if indices_exibicao.size() == 1 else 11)
 		label_resultado.add_theme_color_override("font_color", Color("#fddfb6"))
 		label_resultado.add_theme_color_override("font_outline_color", Color.BLACK)
 		label_resultado.add_theme_constant_override("outline_size", 3)
@@ -921,7 +969,7 @@ func _mostrar_vinheta_resultado(resultados: Dictionary, recompensa: int) -> void
 		var recompensa_label := Label.new()
 		recompensa_label.text = "+%d DINHEIRO" % recompensa
 		recompensa_label.add_theme_font_override("font", FONTE_EVOLUCAO)
-		recompensa_label.add_theme_font_size_override("font_size", 14)
+		recompensa_label.add_theme_font_size_override("font_size", 12)
 		recompensa_label.add_theme_color_override("font_color", Color("#ffc944"))
 		recompensa_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		recompensa_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -947,13 +995,13 @@ func _mostrar_vinheta_resultado(resultados: Dictionary, recompensa: int) -> void
 	var botao_continuar := Button.new()
 	botao_continuar.text = "CONTINUAR"
 	botao_continuar.custom_minimum_size = Vector2(122.0, 34.0)
-	botao_continuar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	botao_continuar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	botao_continuar.offset_left = -138.0
-	botao_continuar.offset_top = -48.0
+	botao_continuar.offset_top = 14.0
 	botao_continuar.offset_right = -16.0
-	botao_continuar.offset_bottom = -14.0
+	botao_continuar.offset_bottom = 48.0
 	botao_continuar.add_theme_font_override("font", FONTE_EVOLUCAO)
-	botao_continuar.add_theme_font_size_override("font_size", 12)
+	botao_continuar.add_theme_font_size_override("font_size", 10)
 	botao_continuar.add_theme_color_override("font_color", Color("#fddfb6"))
 	botao_continuar.add_theme_color_override("font_hover_color", Color("#ffc944"))
 	botao_continuar.add_theme_stylebox_override("normal", _estilo_vinheta(Color("#3c2c43"), Color("#9a7ba9"), 6, 2, 6))
@@ -1000,6 +1048,7 @@ func _atualizar_atributos_cena() -> void:
 		atual.creature_speed = atualizado.creature_speed
 		atual.creature_luck = atualizado.creature_luck
 		atual.reducao_cooldown_mobilias = atualizado.reducao_cooldown_mobilias
+		atual.reducao_cooldown_treinada = atualizado.reducao_cooldown_treinada
 		atual.creature_current_hp = mini(atual.creature_current_hp, atual.creature_max_hp)
 		atual.hp_changed.emit()
 		if radar_chart != null and radar_chart.visible:
@@ -1011,7 +1060,11 @@ func _mostrar_resumo() -> void:
 		var reg: Dictionary = GameState.ciclo[atributo]
 		var ganho = reg["depois"] - reg["antes"]
 		var n: int = reg["treinos"]
-		var txt := "%s → %s (+%s) / %d %s" % [_fmt(reg["antes"]), _fmt(reg["depois"]), _fmt(ganho), n, "TREINO" if n == 1 else "TREINOS"]
+		var e_cooldown := str(atributo).contains("COOLDOWN")
+		var antes_texto := "%.0f%%" % (float(reg["antes"]) * 100.0) if e_cooldown else _fmt(reg["antes"])
+		var depois_texto := "%.0f%%" % (float(reg["depois"]) * 100.0) if e_cooldown else _fmt(reg["depois"])
+		var ganho_texto := "+%.0f%%" % (float(ganho) * 100.0) if e_cooldown else "+%s" % _fmt(ganho)
+		var txt := "%s → %s (%s) / %d %s" % [antes_texto, depois_texto, ganho_texto, n, "TREINO" if n == 1 else "TREINOS"]
 		itens.append([atributo, txt])
 	resumo.mostrar(itens)
 	_atualizar_guias()
@@ -1044,7 +1097,7 @@ func _criar_hud_dias() -> void:
 	label_dias.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label_dias.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label_dias.add_theme_color_override("font_color", Color("#ffc944"))
-	label_dias.add_theme_font_size_override("font_size", 14)
+	label_dias.add_theme_font_size_override("font_size", 12)
 	caixa.add_child(label_dias)
 
 	# Coluna no canto superior direito: dia e botão para processar atividades.
@@ -1055,7 +1108,7 @@ func _criar_hud_dias() -> void:
 
 	botao_passar_dia = ConfirmacaoBatalhaPanel.criar_botao("Passar o Dia")
 	botao_passar_dia.custom_minimum_size = Vector2(122, 30)
-	botao_passar_dia.add_theme_font_size_override("font_size", 13)
+	botao_passar_dia.add_theme_font_size_override("font_size", 11)
 	botao_passar_dia.pressed.connect(_passar_dia)
 	coluna.add_child(botao_passar_dia)
 
@@ -1067,7 +1120,7 @@ func _criar_hud_dias() -> void:
 func _criar_tooltip_atividade() -> void:
 	tooltip_atividade = Label.new()
 	tooltip_atividade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tooltip_atividade.add_theme_font_size_override("font_size", 12)
+	tooltip_atividade.add_theme_font_size_override("font_size", 10)
 	tooltip_atividade.add_theme_color_override("font_color", Color("#fff0cf"))
 	tooltip_atividade.add_theme_color_override("font_outline_color", Color("#24192d"))
 	tooltip_atividade.add_theme_constant_override("outline_size", 3)

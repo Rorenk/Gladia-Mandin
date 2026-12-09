@@ -17,6 +17,7 @@ extends Node2D
 
 var _guia: bool = false
 var _indicador_interacao: bool = false
+var _estado_treinamento: int = 0
 var mobilia: mobiliaRS = null
 var _sprite: Sprite2D
 var _destaque: int = 0
@@ -94,6 +95,14 @@ func mostrar_indicador_interacao(v: bool) -> void:
 	_indicador_interacao = v
 	queue_redraw()
 
+## 0 sem atividade, 1 disponivel, 2 criatura treinando, 3 aguardando processamento do dia.
+func mostrar_estado_treinamento(estado: int) -> void:
+	var novo_estado := clampi(estado, 0, 3)
+	if _estado_treinamento == novo_estado:
+		return
+	_estado_treinamento = novo_estado
+	queue_redraw()
+
 func _mostrar(m: mobiliaRS) -> void:
 	_sprite.texture = m.textura
 	if m.textura == null:
@@ -124,7 +133,23 @@ func _draw() -> void:
 		var neutra := Color("#fddfb6")
 		draw_rect(r, Color(neutra, 0.08), true)
 		draw_rect(r, Color(neutra, 0.45), false, _esp())
-	if _indicador_interacao:
+	if _estado_treinamento == 1:
+		# Um brilho pequeno e unico marca os espacos que aceitam treino hoje.
+		var centro_estado := Vector2(tamanho.x * 0.5 - 8.0, 8.0)
+		var cor_estado := Color("#ffc944")
+		draw_colored_polygon(PackedVector2Array([
+			centro_estado + Vector2(0.0, -3.5),
+			centro_estado + Vector2(2.0, -0.8),
+			centro_estado + Vector2(3.5, 0.0),
+			centro_estado + Vector2(2.0, 0.8),
+			centro_estado + Vector2(0.0, 3.5),
+			centro_estado + Vector2(-2.0, 0.8),
+			centro_estado + Vector2(-3.5, 0.0),
+			centro_estado + Vector2(-2.0, -0.8),
+		]), Color(cor_estado, 0.78))
+		draw_line(centro_estado + Vector2(-5.5, 0.0), centro_estado + Vector2(-4.0, 0.0), Color(cor_estado, 0.55), 1.0, true)
+		draw_line(centro_estado + Vector2(4.0, 0.0), centro_estado + Vector2(5.5, 0.0), Color(cor_estado, 0.55), 1.0, true)
+	elif _indicador_interacao:
 		var centro := Vector2(0, tamanho.y * 0.5)
 		var verde := Color("#71e88b")
 		draw_circle(centro, 7.0, Color(verde, 0.22))
@@ -136,9 +161,14 @@ func mostrar_guia(v: bool) -> void:
 func atributo_treino() -> String:
 	if atividade_especial == "Trabalhar":
 		return "Trabalhar"
-	if mobilia == null or mobilia.atributo_treino == "Nenhum":
+	if mobilia == null:
 		return ""
-	return mobilia.atributo_treino
+	return ", ".join(PackedStringArray(mobilia.obter_atributos_treino()))
+
+func atributos_treino() -> Array[String]:
+	if mobilia == null:
+		return []
+	return mobilia.obter_atributos_treino()
 
 func atividade_descricao() -> String:
 	var atividade := atributo_treino()

@@ -1,27 +1,27 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://b2lnhsbwvtku3"]
 
-[ext_resource type="Resource" uid="uid://6hgo1gkiayut" path="res://resources/abilities/attack/circular_blast.tres" id="1_evc4x"]
-[ext_resource type="Texture2D" uid="uid://b5h0osveuujhf" path="res://assets/sprites/creatures/anjoftres.png" id="2_b4cn1"]
-[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_08rqa"]
+[ext_resource type="Resource" uid="uid://du078j2j7m51r" path="res://resources/abilities/attack/creeping_eyes.tres" id="1_thjbn"]
+[ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="1_ytneo"]
+[ext_resource type="Texture2D" uid="uid://b5h0osveuujhf" path="res://assets/sprites/creatures/anjoftres.png" id="2_1i3ef"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_au2nu"]
-atlas = ExtResource("2_b4cn1")
+atlas = ExtResource("2_1i3ef")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xifca"]
-atlas = ExtResource("2_b4cn1")
+atlas = ExtResource("2_1i3ef")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_yfc1i"]
-atlas = ExtResource("2_b4cn1")
+atlas = ExtResource("2_1i3ef")
 region = Rect2(64, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ilies"]
-atlas = ExtResource("2_b4cn1")
+atlas = ExtResource("2_1i3ef")
 region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ol87o"]
-atlas = ExtResource("2_b4cn1")
+atlas = ExtResource("2_1i3ef")
 region = Rect2(128, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_qn1dr"]
@@ -48,8 +48,8 @@ animations = [{
 }]
 
 [resource]
-script = ExtResource("3_08rqa")
-basic_attack = ExtResource("1_evc4x")
+script = ExtResource("1_ytneo")
+basic_attack = ExtResource("1_thjbn")
 creature_sprite_sheet = SubResource("SpriteFrames_qn1dr")
 creature_name = "SERAFIEL"
 creature_max_hp = 500

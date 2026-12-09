@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://dpteaq4s4erv2"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://brrilvf7pwc7h"]
 
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bvxt24uc05ei2" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_vida.png" id="2_art"]
@@ -9,7 +9,7 @@ script = ExtResource("1_script")
 card_art = ExtResource("2_art")
 card_frame = ExtResource("3_frame")
 card_name = "ROUBO DE VIDA"
-card_description = "RECUPERA 5 POR CENTO DO DANO EFETIVO CAUSADO."
+card_description = "RECUPERA 5% DO DANO EFETIVO CAUSADO."
 card_rarity = 1
 card_price = 220
 card_type = "item"

@@ -20,7 +20,7 @@ func configurar(pre: CreatureResource, pos: CreatureResource) -> void:
 func _ready() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	texto.add_theme_font_override("font", FONTE_ANUNCIO)
-	texto.add_theme_font_size_override("font_size", tamanho_fonte)
+	texto.add_theme_font_size_override("font_size", roundi(tamanho_fonte * 0.85))
 	if criatura_pre == null or criatura_pos == null:
 		push_warning("A tela de evolucao recebeu uma forma ausente e sera encerrada.")
 		evolution_finished.emit()

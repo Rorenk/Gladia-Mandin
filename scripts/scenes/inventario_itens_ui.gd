@@ -43,7 +43,7 @@ func _ready() -> void:
 	titulo.text = "INVENTARIO DE ITENS"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
-	titulo.add_theme_font_size_override("font_size", 16)
+	titulo.add_theme_font_size_override("font_size", 14)
 	vbox.add_child(titulo)
 
 	var sep := HSeparator.new()
@@ -64,7 +64,7 @@ func _ready() -> void:
 	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_descricao.add_theme_color_override("font_color", PAL_LILAS)
-	_descricao.add_theme_font_size_override("font_size", 11)
+	_descricao.add_theme_font_size_override("font_size", 9)
 	_descricao.text = TEXTO_PADRAO
 	vbox.add_child(_descricao)
 

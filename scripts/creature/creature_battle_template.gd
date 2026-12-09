@@ -133,7 +133,7 @@ func modificar_projetil(projetil: AttackHitbox) -> void:
 		efeito.modificar_projetil(projetil, self)
 
 func cooldown_com_efeitos(base: float) -> float:
-	base *= 1.0 - clampf(creature_dados.reducao_cooldown_mobilias, 0.0, 0.75)
+	base = GameState.cooldown_ataque_com_modificadores(creature_dados, base)
 	for efeito in efeitos:
 		base = efeito.modificar_cooldown(base)
 	return base

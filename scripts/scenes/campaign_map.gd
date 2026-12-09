@@ -85,11 +85,13 @@ func _draw() -> void:
 func _build_stage_markers() -> void:
 	var progresso := clampi(GameState.batalhas_concluidas, 0, GameState.TOTAL_BATALHAS_CAMPANHA)
 	for i in range(GameState.TOTAL_BATALHAS_CAMPANHA):
-		var inimigo: CreatureResource = GameState.adversarios_campanha[i] if i < GameState.adversarios_campanha.size() else null
-		if inimigo != null:
+		var encontro: Array[CreatureResource] = GameState.obter_encontro_campanha(i)
+		for j in encontro.size():
+			var inimigo := encontro[j]
 			var retrato := AnimatedSprite2D.new()
 			retrato.sprite_frames = inimigo.creature_sprite_sheet
-			retrato.position = stage_positions[i] + Vector2(0.0, -24.0)
+			var deslocamento_x := (float(j) - float(encontro.size() - 1) * 0.5) * 18.0
+			retrato.position = stage_positions[i] + Vector2(deslocamento_x, -24.0)
 			retrato.scale = Vector2.ONE * (0.82 if i == progresso else 0.68)
 			retrato.z_index = 1
 			if i < progresso:
@@ -107,7 +109,7 @@ func _build_stage_markers() -> void:
 		numero.text = str(i + 1)
 		numero.position = stage_positions[i] + Vector2(-6.0, 10.0)
 		numero.size = Vector2(12.0, 12.0)
-		numero.add_theme_font_size_override("font_size", 8)
+		numero.add_theme_font_size_override("font_size", 7)
 		numero.add_theme_color_override("font_color", Color(COR_DESTAQUE, 0.7) if i == progresso else Color(0.82, 0.76, 0.86, 0.55))
 		numero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		numero.z_index = 2

@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dh8xnqrvxxerv" path="res://scripts/abilities/attacks/charged_punch_attack.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://jgabp6ks42m6" path="res://scenes/particle_scenes/explosao_2.tscn" id="2"]
-[ext_resource type="Texture2D" uid="uid://b761pxm0ttwih" path="res://assets/sprites/attack_sprites/charged_punch.png" id="2_bqt14"]
-[ext_resource type="Texture2D" uid="uid://3po67idenvmu" path="res://assets/sprites/attack_sprites/ring_attack.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://goyodypv18al" path="res://assets/sprites/attack_sprites/punch.png" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -19,5 +18,5 @@ has_knockback = true
 skill_description = "Carrega por um instante e avança com um soco poderoso."
 skill_icon = ExtResource("3")
 attack_particle = ExtResource("2")
-attack_texture = ExtResource("2_bqt14")
+attack_texture = ExtResource("3")
 strength_scaling = 0.2

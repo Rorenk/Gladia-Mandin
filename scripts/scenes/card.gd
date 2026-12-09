@@ -9,6 +9,7 @@ func _card_init(card_stats: CardResource = null) -> void:
 var card_frame: TextureRect = TextureRect.new()
 var card_art: TextureRect = TextureRect.new()	
 var card_vendido: TextureRect = TextureRect.new()
+var card_title_background: ColorRect = ColorRect.new()
 
 var card_title: Label = Label.new()
 var card_description: RichTextLabel = RichTextLabel.new()
@@ -30,9 +31,15 @@ func create_visuals() -> void:
 	card_art.custom_minimum_size = Vector2(32, 32)
 	card_art.size = Vector2(32, 32)
 	card_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	card_title_background.position = Vector2(54, 8)
+	card_title_background.size = Vector2(220, 30)
+	card_title_background.color = Color("#24192d", 0.96)
+	card_title_background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(card_title_background)
 	
 	card_title.text = GameState.texto_sem_acentos(card_stats.card_name)
 	card_description.text = GameState.texto_sem_acentos(card_stats.card_description)
+	card_description.add_theme_font_size_override("normal_font_size", 9)
 	
 	add_child(card_title)
 	add_child(card_description)
@@ -46,17 +53,19 @@ func create_visuals() -> void:
 	card_description.offset_right = 278
 	
 	card_price.text = "DINHEIRO: " + str(card_stats.card_price)
+	card_price.add_theme_color_override("font_color", Color("#ffc944"))
+	card_price.add_theme_font_size_override("font_size", 5)
+	card_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	
 	add_child(card_price)
 	
-	card_price.position = Vector2(54, 35)
-	card_price.size = Vector2(32, 32)
+	card_price.position = Vector2(110, 126)
+	card_price.size = Vector2(164, 14)
 	
 	add_child(card_button)
 	
 	card_button.size = Vector2(288, 140)
-	card_button.flat = true
-	card_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ConfirmacaoBatalhaPanel.aplicar_estilo_botao_cartao(card_button)
 	
 	if LojaGlobal.foi_comprada(card_stats):
 		_marcar_vendido()

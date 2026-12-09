@@ -30,7 +30,7 @@ offset_top = 67.200005
 offset_right = -178.5
 offset_bottom = 94.50002
 theme_override_fonts/font = ExtResource("7_ouidq")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "DEMONIO INFERNAL"
 flat = true
 
@@ -59,7 +59,7 @@ offset_top = 65.10001
 offset_right = 320.99997
 offset_bottom = 95.10001
 theme_override_fonts/font = ExtResource("7_ouidq")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 text = "IAKUTI"
 flat = true
 
@@ -69,7 +69,7 @@ offset_top = 65.10001
 offset_right = 59.199978
 offset_bottom = 95.10001
 theme_override_fonts/font = ExtResource("7_ouidq")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 text = "LORENZO"
 flat = true
 

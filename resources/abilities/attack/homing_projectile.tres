@@ -1,8 +1,7 @@
 [gd_resource type="Resource" script_class="HomingProjectileAttack" format=3 uid="uid://be0hjkdbmfkbl"]
 
 [ext_resource type="Script" uid="uid://cdho1qyvgdk6b" path="res://scripts/abilities/attacks/homing_projectile_attack.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://0t1la2pdln41" path="res://assets/sprites/attack_sprites/raio.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://c8j5sfc0ll0ir" path="res://assets/sprites/attack_sprites/homing_projectiles.png" id="2_bw61y"]
+[ext_resource type="Texture2D" uid="uid://c8j5sfc0ll0ir" path="res://assets/sprites/attack_sprites/homing_projectiles.png" id="2"]
 [ext_resource type="PackedScene" uid="uid://bdt0g07u6e4i8" path="res://scenes/particle_scenes/explosao_raios.tscn" id="3"]
 
 [sub_resource type="CircleShape2D" id="HitShape"]
@@ -16,8 +15,8 @@ speed = 90.0
 hitbox_shape = SubResource("HitShape")
 skill_name = "Projétil perseguidor"
 cooldown = 2.8
-skill_description = "Um raio que curva a trajetória para perseguir o alvo."
+skill_description = "Dispara um projetil que curva a trajetoria para perseguir o alvo."
 skill_icon = ExtResource("2")
 attack_particle = ExtResource("3")
 hitbox_duration = 4.0
-attack_texture = ExtResource("2_bw61y")
+attack_texture = ExtResource("2")

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://d02upmih8l85l"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://bcnlvaj54qcal"]
 
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://51vn7v6tjgnb" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_raiva.png" id="2_art"]
@@ -9,7 +9,7 @@ script = ExtResource("1_script")
 card_art = ExtResource("2_art")
 card_frame = ExtResource("3_frame")
 card_name = "FURIA CRESCENTE"
-card_description = "A CADA 3 SEGUNDOS DE COMBATE, GANHA 1 POR CENTO DE DANO."
+card_description = "A CADA 3 SEGUNDOS DE COMBATE, GANHA 1% DE DANO."
 card_rarity = 1
 card_price = 200
 card_type = "item"

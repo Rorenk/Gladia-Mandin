@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://vyvgj5dfa8vb"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://cxgdai3xhpd7o"]
 
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bcjlywupk2c1n" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_velocidade.png" id="2_art"]
@@ -9,7 +9,7 @@ script = ExtResource("1_script")
 card_art = ExtResource("2_art")
 card_frame = ExtResource("3_frame")
 card_name = "PROJETEIS PERSEGUIDORES"
-card_description = "PROJETEIS PERSEGUEM INIMIGOS, MAS CAUSAM 30 POR CENTO MENOS DANO."
+card_description = "PROJETEIS PERSEGUEM INIMIGOS, MAS CAUSAM 30% MENOS DANO."
 card_rarity = 1
 card_price = 180
 card_type = "item"

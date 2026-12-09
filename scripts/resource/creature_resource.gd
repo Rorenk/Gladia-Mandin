@@ -25,6 +25,7 @@ var next_from: CreatureResource
 @export_range(0, 1000000, 1) var evolution_requirement_form_3: int = 0
 @export var evolution_form_3: CreatureResource
 var reducao_cooldown_mobilias: float = 0.0
+@export_range(0.0, 0.9, 0.005) var reducao_cooldown_treinada: float = 0.0
 var evolution_base_path: String = ""
 var evolution_visual_path: String = ""
 

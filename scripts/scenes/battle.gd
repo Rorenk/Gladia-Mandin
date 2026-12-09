@@ -57,10 +57,13 @@ func _ready() -> void:
 	# Na campanha a dificuldade e fixa (GameState.PLANO_BATALHAS); fora dela, a CPU espelha o jogador.
 	var plano_fixo: bool = not GameState.plano_batalha_atual().is_empty()
 	var dados_cpu := _montar_inimigos(dados_jogador)
+	if plano_fixo and dados_cpu.size() != GameState.plano_batalha_atual().get("formas", []).size():
+		push_error("O encontro da campanha nao corresponde ao plano exibido no mapa; batalha cancelada.")
+		return
 
 	jogadores = _preparar_time([$CreaturePlayerUm, $CreaturePlayerDois], dados_jogador, [mapa.spawn_player, mapa.spawn_player_dois], time_player, time_cpu, GameState.itens_equipados)
 	# Com plano fixo os inimigos nao recebem os bonus de mobilia do jogador (so o da propria forma).
-	inimigos = _preparar_time([$CreatureCpuUm, $CreatureCpuDois], dados_cpu, [mapa.spawn_cpu, mapa.spawn_cpu_dois], time_cpu, time_player, [], not plano_fixo)
+	inimigos = _preparar_time([$CreatureCpuUm, $CreatureCpuDois], dados_cpu, [mapa.spawn_cpu, mapa.spawn_cpu_dois], time_cpu, time_player, [], not plano_fixo, plano_fixo)
 	_atualizar_alvos()
 
 	var limites_mapa_global: Rect2 = mapa.global_transform * mapa.limites
@@ -157,7 +160,7 @@ func _quantidade_inimigos(quantidade_jogador: int) -> int:
 	return quantidade_jogador
 
 # Carrega os dados nos nós usados e remove da cena os que sobrarem.
-func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, meu_time: int, time_inimigo: int, itens: Array = [], com_bonus_mobilias: bool = true) -> Array[CreatureBattleTemplate]:
+func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, meu_time: int, time_inimigo: int, itens: Array = [], com_bonus_mobilias: bool = true, dados_prontos: bool = false) -> Array[CreatureBattleTemplate]:
 	var time: Array[CreatureBattleTemplate] = []
 	for i in nos.size():
 		var c: CreatureBattleTemplate = nos[i]
@@ -167,7 +170,13 @@ func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, m
 			continue
 		c.global_position = spawns[i].global_position
 		# Os efeitos do item equipado alteram só esta cópia de batalha, nunca o mandinho salvo.
-		var dados_batalha := GameState.aplicar_bonus_mobilias(dados[i]) if com_bonus_mobilias else GameState.aplicar_bonus_evolucao(dados[i])
+		var dados_batalha: CreatureResource
+		if dados_prontos:
+			dados_batalha = dados[i].duplicate(true) as CreatureResource
+		elif com_bonus_mobilias:
+			dados_batalha = GameState.aplicar_bonus_mobilias(dados[i])
+		else:
+			dados_batalha = GameState.aplicar_bonus_evolucao(dados[i])
 		var efeitos := _efeitos_do_item(itens, i)
 		c._carregar_creature_data(dados_batalha)
 		c.definir_efeitos(efeitos)
@@ -325,7 +334,7 @@ func _mostrar_mensagem(texto: String, cor: Color) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_override("font", FONTE_ANUNCIO)   
-	label.add_theme_font_size_override("font_size", 29)
+	label.add_theme_font_size_override("font_size", 25)
 	label.add_theme_color_override("font_color", cor)
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 5)
@@ -374,46 +383,8 @@ func _montar_inimigos(do_jogador: Array[CreatureResource]) -> Array[CreatureReso
 	var plano: Dictionary = GameState.plano_batalha_atual()
 	if plano.is_empty():
 		return _sortear_creatures_cpu(do_jogador, _quantidade_inimigos(do_jogador.size()))
-	return _sortear_creatures_por_plano(do_jogador, plano)
-
-# Um inimigo por entrada de plano["formas"]. A forma e fixa; qual mandinho daquela
-# forma aparece continua aleatorio. plano["bonus_status"] escala os atributos.
-func _sortear_creatures_por_plano(do_jogador: Array[CreatureResource], plano: Dictionary) -> Array[CreatureResource]:
-	var nomes_jogador: Array = do_jogador.map(func(c): return c.creature_name)
-	var anteriores := GameState.ultimo_adversario.split("|", false)
-	var todas: Array[CreatureResource] = CREATURE_CATALOG.todos()
-	var bonus := float(plano.get("bonus_status", 0.0))
-
-	var sorteadas: Array[CreatureResource] = []
-	var nomes_sorteados := PackedStringArray()
-	for forma in plano.get("formas", []):
-		var da_forma := todas.filter(func(c): return c.creature_form == int(forma))
-		var escolhida := _escolher_adversario(da_forma, nomes_sorteados, nomes_jogador, anteriores)
-		if escolhida == null:
-			push_warning("Nenhum mandinho de forma %d no catalogo para o plano da batalha." % int(forma))
-			continue
-		nomes_sorteados.append(escolhida.creature_name)
-		sorteadas.append(GameState.escalar_atributos(escolhida, bonus))
-
-	GameState.ultimo_adversario = "|".join(nomes_sorteados)
-	return sorteadas
-
-# Sorteia entre as candidatas evitando, nesta ordem de preferencia: repetir inimigo na
-# mesma batalha, usar um mandinho do jogador e repetir os da batalha anterior.
-# So relaxa o filtro mais fraco quando nao sobra ninguem (ex.: so existem 2 de forma 3).
-func _escolher_adversario(candidatas: Array, ja_sorteados: PackedStringArray, nomes_jogador: Array, anteriores: PackedStringArray) -> CreatureResource:
-	if candidatas.is_empty():
-		return null
-	var filtros: Array[Callable] = [
-		func(c): return not c.creature_name in ja_sorteados and not c.creature_name in nomes_jogador and not c.creature_name in anteriores,
-		func(c): return not c.creature_name in ja_sorteados and not c.creature_name in nomes_jogador,
-		func(c): return not c.creature_name in ja_sorteados,
-	]
-	for filtro in filtros:
-		var opcoes := candidatas.filter(filtro)
-		if not opcoes.is_empty():
-			return opcoes.pick_random() as CreatureResource
-	return candidatas.pick_random() as CreatureResource
+	var encontro := GameState.obter_encontro_campanha()
+	return encontro
 
 # Um adversário por vaga, com a mesma forma do mandinho do jogador na mesma posição.
 # Evita os mandinhos do jogador, repetidos na dupla e os da batalha anterior.

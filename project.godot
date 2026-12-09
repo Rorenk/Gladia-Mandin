@@ -25,7 +25,6 @@ MusicController="*uid://cvlall41eb1bj"
 SFXController="*uid://c32nq4wrq5gi2"
 GameState="*uid://dyqik257e83u5"
 LojaGlobal="*uid://dj0ggetwtg6yn"
-_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 PauseMenu="*res://scripts/globals/pause_menu.gd"
 
 [display]
@@ -35,10 +34,6 @@ window/size/viewport_height=360
 window/size/resizable=false
 window/stretch/mode="canvas_items"
 window/stretch/scale_mode="integer"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
 
 [gui]
 

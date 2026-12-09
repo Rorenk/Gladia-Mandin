@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bcrx30h37g8u6" path="res://scripts/abilities/attacks/piercing_charge_attack.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://bdt0g07u6e4i8" path="res://scenes/particle_scenes/explosao_raios.tscn" id="2"]
-[ext_resource type="Texture2D" uid="uid://0t1la2pdln41" path="res://assets/sprites/attack_sprites/raio.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://b756dv8wyx17n" path="res://assets/sprites/attack_sprites/projetil_penetrante.png" id="3"]
 
 [resource]
 script = ExtResource("1")

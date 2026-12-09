@@ -10,6 +10,8 @@ var knockback_force := 0.0
 var knockback_duration := 0.0
 var velocity := Vector2.ZERO
 var destroy_on_hit := true
+## Zero keeps the default one-hit-per-target behavior; positive values allow timed repeat hits.
+var repeat_hit_interval := 0.0
 var caster: CreatureBattleTemplate
 var homing_target: CreatureBattleTemplate
 var homing_turn_rate := 0.0
@@ -21,6 +23,7 @@ var attack_texture: Texture2D
 var attack_resource: AttackBase
 var base_damage := 0
 var _environment_hits: Dictionary = {}
+var _last_hit_time: Dictionary = {}
 
 func configurar_ataque(ataque: AttackBase, usuario: CreatureBattleTemplate, dano_base: int) -> void:
 	attack_resource = ataque
@@ -115,9 +118,19 @@ func _on_body_entered(body: Node2D) -> void:
 	if not body is CreatureBattleTemplate or body == caster:
 		return
 	var criatura := body as CreatureBattleTemplate
-	if criatura.creature_dados == null or criatura.creature_dados.creature_current_hp <= 0 or criatura in already_hit:
+	if criatura.creature_dados == null or criatura.creature_dados.creature_current_hp <= 0:
 		return
-	already_hit.append(criatura)
+	var can_repeat_hit := repeat_hit_interval > 0.0
+	var has_hit_before := already_hit.has(criatura)
+	if has_hit_before and not can_repeat_hit:
+		return
+	var now := float(Time.get_ticks_msec()) / 1000.0
+	var creature_id := criatura.get_instance_id()
+	if has_hit_before and now - float(_last_hit_time.get(creature_id, -INF)) < repeat_hit_interval:
+		return
+	if not has_hit_before:
+		already_hit.append(criatura)
+	_last_hit_time[creature_id] = now
 	var dano_impacto := damage
 	var forca_recuo := knockback_force
 	var foi_critico := false

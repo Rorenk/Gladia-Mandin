@@ -41,7 +41,7 @@ func mostrar(nome: String, textura: Texture2D, esquerda: bool) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if fonte:
 		label.add_theme_font_override("font", fonte)
-	label.add_theme_font_size_override("font_size", tamanho_fonte)
+	label.add_theme_font_size_override("font_size", roundi(tamanho_fonte * 0.85))
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 4)
 
@@ -97,7 +97,7 @@ func mostrar_ready_fight(textura: Texture2D) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if fonte:
 		label.add_theme_font_override("font", fonte)
-	label.add_theme_font_size_override("font_size", tamanho_fonte * 2)
+	label.add_theme_font_size_override("font_size", roundi(tamanho_fonte * 2.0 * 0.85))
 	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	label.add_theme_constant_override("outline_size", 8)
 	label.pivot_offset = label.size / 2.0

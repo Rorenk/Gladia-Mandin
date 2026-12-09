@@ -16,4 +16,4 @@ func modificar_dano_causado(ctx: HitContext) -> void:
 		ctx.dano = maxi(roundi(float(ctx.dano) * (1.0 - reducao_dano)), 0)
 
 func _ataque_e_projetil(ataque: AttackBase) -> bool:
-	return ataque is ProjectileAttackBase or ataque is RangedBaseAttack or ataque is RingAttack
+	return ataque is ProjectileAttackBase or ataque is RangedBaseAttack or ataque is RingAttack or ataque is CreepingEyesAttack

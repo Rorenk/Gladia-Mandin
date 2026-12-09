@@ -37,7 +37,7 @@ func _novo_label(texto: String, cor: Color, tamanho: int, largura: float = 0.0) 
 	l.text = GameState.texto_sem_acentos(texto)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", cor)
-	l.add_theme_font_size_override("font_size", tamanho)
+	l.add_theme_font_size_override("font_size", roundi(tamanho * 0.85))
 	if largura > 0.0:
 		l.custom_minimum_size = Vector2(largura, 0)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

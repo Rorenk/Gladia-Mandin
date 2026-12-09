@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CreepingEyesAttack" format=3 uid="uid://du078j2j7m51r"]
+
+[ext_resource type="Script" uid="uid://cowm7dkxy2yil" path="res://scripts/abilities/attacks/creeping_eyes_attack.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://xw7rwfnmxqgd" path="res://assets/sprites/attack_sprites/eye_energy.png" id="2_eye"]
+[ext_resource type="PackedScene" uid="uid://bdt0g07u6e4i8" path="res://scenes/particle_scenes/explosao_raios.tscn" id="3_particles"]
+[ext_resource type="AudioStream" uid="uid://b7s05a6obilg6" path="res://assets/audio/sfx/eye_charge.wav" id="4_charge"]
+[ext_resource type="AudioStream" uid="uid://dvu71ur8vau2i" path="res://assets/audio/sfx/eye_rush.wav" id="5_rush"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_eye"]
+radius = 9.0
+
+[resource]
+script = ExtResource("1_script")
+damage = 18
+attack_range = 560.0
+rush_speed = 360.0
+rush_distance = 720.0
+hitbox_shape = SubResource("CircleShape2D_eye")
+skill_name = "Olhos rastejantes - Investida"
+cooldown = 3.8
+has_knockback = true
+skill_description = "Olhos surgem no chao e avancam contra o alvo."
+skill_icon = ExtResource("2_eye")
+attack_particle = ExtResource("3_particles")
+cast_sound = ExtResource("4_charge")
+fire_sound = ExtResource("5_rush")
+attack_texture = ExtResource("2_eye")
+strength_scaling = 0.12

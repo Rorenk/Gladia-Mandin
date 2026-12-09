@@ -1,13 +1,11 @@
 [gd_resource type="Resource" script_class="LandMineAttack" format=3 uid="uid://c1xnuscs6slns"]
 
 [ext_resource type="Script" uid="uid://b54q56dhitugf" path="res://scripts/abilities/attacks/land_mine_attack.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://3po67idenvmu" path="res://assets/sprites/attack_sprites/ring_attack.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://d1cdoyd4d3tca" path="res://assets/sprites/attack_sprites/mina.png" id="2_nsmq3"]
+[ext_resource type="Texture2D" uid="uid://d1cdoyd4d3tca" path="res://assets/sprites/attack_sprites/mina.png" id="2"]
 [ext_resource type="PackedScene" uid="uid://duvspvmosnvck" path="res://scenes/particle_scenes/explosao_aneis.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
-damage = 40
 arm_delay = 0.55
 explosion_radius = 56.0
 knockback_force = 180.0
@@ -15,7 +13,7 @@ knockback_duration = 0.18
 skill_name = "Mina terrestre"
 cooldown = 5.5
 has_knockback = true
-skill_description = "Lança uma mina que arma e explode quando um inimigo se aproxima."
+skill_description = "Coloca minas no caminho do inimigo; elas explodem ao contato."
 skill_icon = ExtResource("2")
 attack_particle = ExtResource("3")
-attack_texture = ExtResource("2_nsmq3")
+attack_texture = ExtResource("2")

@@ -52,7 +52,7 @@ func _ready() -> void:
 	titulo.text = "INVENTARIO"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", COR_TEXTO)
-	titulo.add_theme_font_size_override("font_size", 16)
+	titulo.add_theme_font_size_override("font_size", 14)
 	vbox.add_child(titulo)
 
 	var sep := HSeparator.new()
@@ -73,7 +73,7 @@ func _ready() -> void:
 	dica.text = "ARRASTE UM MOVEL PARA A SALA"
 	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dica.add_theme_color_override("font_color", COR_TEXTO_SUAVE)
-	dica.add_theme_font_size_override("font_size", 11)
+	dica.add_theme_font_size_override("font_size", 9)
 	vbox.add_child(dica)
 
 	var camada := CanvasLayer.new()

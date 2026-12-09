@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="mobiliaRS" format=3]
+[gd_resource type="Resource" script_class="mobiliaRS" format=3 uid="uid://co7klix1na1ib"]
 
-[ext_resource type="Script" path="res://scripts/resource/mobiliaRS.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/estanteLVL2.png" id="2_texture"]
+[ext_resource type="Script" uid="uid://cclm4gpmxxjdt" path="res://scripts/resource/mobiliaRS.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dqyw5cd6phd6n" path="res://assets/sprites/furniture/estanteLVL2.png" id="2_texture"]
 
 [resource]
 script = ExtResource("1_script")
@@ -10,7 +10,8 @@ nome = "Estante Reforçada"
 categoria = &"estante"
 textura = ExtResource("2_texture")
 atributo_treino = "Defesa"
-bonus_ataque_percentual = 0.03
-bonus_defesa_percentual = 0.03
+atributos_treino_adicionais = Array[String](["Força"])
 preco_compra = 100
 preco_venda = 50
+bonus_ataque_percentual = 0.03
+bonus_defesa_percentual = 0.03

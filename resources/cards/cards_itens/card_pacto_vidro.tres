@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://mslvyeu7lhgj"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://fppkf8rqpluy"]
 
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://51vn7v6tjgnb" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_raiva.png" id="2_art"]
@@ -9,7 +9,7 @@ script = ExtResource("1_script")
 card_art = ExtResource("2_art")
 card_frame = ExtResource("3_frame")
 card_name = "PACTO DE VIDRO"
-card_description = "PERDE 50 POR CENTO DA VIDA MAXIMA E GANHA 50 POR CENTO DE DANO."
+card_description = "PERDE 50% DA VIDA MAXIMA E GANHA 50% DE DANO."
 card_rarity = 1
 card_price = 190
 card_type = "item"

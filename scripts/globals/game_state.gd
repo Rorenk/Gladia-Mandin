@@ -4,6 +4,7 @@ signal itens_equipados_changed(indice: int)
 
 const CREATURE_CATALOG = preload("res://scripts/globals/creature_catalog.gd")
 const SHOP_RESOURCE_CATALOG = preload("res://scripts/globals/shop_resource_catalog.gd")
+const MOBILIA_INICIAL: mobiliaRS = preload("res://resources/furnitune/halterLVL1.tres")
 
 var dias_restantes: int = 5
 var creature_escolhida: CreatureResource = null
@@ -46,6 +47,7 @@ const ARQUIVO_SAVE := "user://gladia_save.cfg"
 var campanha_ativa := false
 var batalhas_concluidas := 0
 var adversarios_campanha: Array[CreatureResource] = []
+var encontros_campanha: Array = []
 var destino_mapa_campanha := ""
 @export_range(-1, 2147483647, 1) var seed_mapa_debug: int = -1
 var _rng_mapa := RandomNumberGenerator.new()
@@ -58,30 +60,78 @@ func iniciar_campanha() -> void:
 	batalhas_concluidas = 0
 	destino_mapa_campanha = ""
 	adversarios_campanha.clear()
+	encontros_campanha.clear()
 	if creature_escolhida == null:
 		push_error("Não é possível iniciar a campanha sem uma criatura escolhida.")
 		return
 
-	var mesma_forma: Array[CreatureResource] = []
-	var outras_formas: Array[CreatureResource] = []
-	for adversario in CREATURE_CATALOG.todos():
-		if adversario == null or adversario.creature_name == creature_escolhida.creature_name:
-			continue
-		if adversario.creature_form == creature_escolhida.creature_form:
-			mesma_forma.append(adversario)
-		else:
-			outras_formas.append(adversario)
-	mesma_forma.shuffle()
-	outras_formas.shuffle()
-	adversarios_campanha.append_array(mesma_forma)
-	adversarios_campanha.append_array(outras_formas)
-	if adversarios_campanha.size() < TOTAL_BATALHAS_CAMPANHA:
-		push_error("A campanha precisa de cinco adversarios distintos em resources/creatures/.")
+	_gerar_encontros_campanha()
+	if encontros_campanha.size() != TOTAL_BATALHAS_CAMPANHA:
+		push_error("Nao foi possivel preparar todos os encontros da campanha.")
+
+func _gerar_encontros_campanha() -> void:
+	var time_jogador: Array[CreatureResource] = []
+	time_jogador.assign(mandinhos)
+	if time_jogador.is_empty() and creature_escolhida != null:
+		time_jogador.append(creature_escolhida)
+	var nomes_jogador := PackedStringArray()
+	for criatura: CreatureResource in time_jogador:
+		if criatura != null:
+			nomes_jogador.append(criatura.creature_name)
+	var nomes_ja_usados := PackedStringArray()
+	var catalogo: Array[CreatureResource] = CREATURE_CATALOG.todos()
+
+	for plano: Dictionary in PLANO_BATALHAS:
+		var encontro: Array[CreatureResource] = []
+		var nomes_do_encontro := PackedStringArray()
+		var bonus: float = float(plano.get("bonus_status", 0.0))
+		for forma in plano.get("formas", []):
+			var candidatas: Array[CreatureResource] = []
+			for criatura: CreatureResource in catalogo:
+				if criatura != null and criatura.creature_form == int(forma):
+					candidatas.append(criatura)
+			var preferidas: Array[CreatureResource] = []
+			for candidata: CreatureResource in candidatas:
+				if candidata.creature_name not in nomes_jogador and candidata.creature_name not in nomes_ja_usados and candidata.creature_name not in nomes_do_encontro:
+					preferidas.append(candidata)
+			if preferidas.is_empty():
+				for candidata: CreatureResource in candidatas:
+					if candidata.creature_name not in nomes_jogador and candidata.creature_name not in nomes_do_encontro:
+						preferidas.append(candidata)
+			if preferidas.is_empty():
+				for candidata: CreatureResource in candidatas:
+					if candidata.creature_name not in nomes_do_encontro:
+						preferidas.append(candidata)
+			if preferidas.is_empty():
+				preferidas = candidatas
+			if preferidas.is_empty():
+				push_warning("Nenhuma criatura da forma %d encontrada para a campanha." % int(forma))
+				continue
+			var base: CreatureResource = preferidas.pick_random()
+			var preparada := aplicar_bonus_evolucao(escalar_atributos(base, bonus))
+			if preparada != null:
+				encontro.append(preparada)
+				nomes_do_encontro.append(base.creature_name)
+				nomes_ja_usados.append(base.creature_name)
+		if not encontro.is_empty():
+			encontros_campanha.append(encontro)
+			adversarios_campanha.append(encontro[0])
+
+func obter_encontro_campanha(indice: int = -1) -> Array[CreatureResource]:
+	var indice_encontro := batalhas_concluidas if indice < 0 else indice
+	var copia: Array[CreatureResource] = []
+	if indice_encontro < 0 or indice_encontro >= encontros_campanha.size():
+		return copia
+	var encontro: Array = encontros_campanha[indice_encontro]
+	for criatura in encontro:
+		if criatura is CreatureResource:
+			copia.append((criatura as CreatureResource).duplicate(true) as CreatureResource)
+	return copia
 
 func obter_adversario_campanha() -> CreatureResource:
 	if not campanha_ativa or batalhas_concluidas < 0 or batalhas_concluidas >= TOTAL_BATALHAS_CAMPANHA:
 		return null
-	if batalhas_concluidas >= adversarios_campanha.size():
+	if batalhas_concluidas >= encontros_campanha.size() or encontros_campanha[batalhas_concluidas].is_empty():
 		return null
 	return adversarios_campanha[batalhas_concluidas]
 
@@ -208,6 +258,14 @@ func aplicar_bonus_mobilias(dados: CreatureResource) -> CreatureResource:
 	resultado.creature_current_hp = mini(resultado.creature_current_hp, resultado.creature_max_hp)
 	return resultado
 
+## Cooldown efetivo comum a combate e interface; nao altera o AttackBase compartilhado.
+func cooldown_ataque_com_modificadores(dados: CreatureResource, cooldown_base: float) -> float:
+	if dados == null:
+		return maxf(cooldown_base, 0.05)
+	var reducao_mobilia := clampf(float(bonus_mobilias()["cooldown"]), 0.0, 0.75)
+	var reducao_treino := clampf(dados.reducao_cooldown_treinada, 0.0, 0.75)
+	return maxf(cooldown_base * (1.0 - reducao_mobilia) * (1.0 - reducao_treino), 0.05)
+
 ## Cria uma copia com os bonus da forma atual, sem alterar os atributos treinados.
 func aplicar_bonus_evolucao(dados: CreatureResource) -> CreatureResource:
 	if dados == null:
@@ -272,26 +330,31 @@ func passar_dia() -> Dictionary:
 			resultados_treino[indice] = {"atividade": "trabalho"}
 			continue
 		var slot := _mobilia_para_atividade(atividade)
-		if slot != null and slot.atributo_treino != "Nenhum":
-			var prop: String = STAT_POR_ATRIBUTO.get(slot.atributo_treino, "")
-			var valor_atual: int = int(criaturas_do_dia[indice].get(prop))
+		if slot != null and not slot.obter_atributos_treino().is_empty():
 			var q := _sortear_qualidade(slot)
-			var novo := valor_atual + maxi(roundi(valor_atual * float(q["bonus"])), 1)
-			criaturas_do_dia[indice].set(prop, novo)
-			resultados_treino[indice] = {
-				"atividade": "treino",
-				"qualidade": str(q["nome"]),
-				"atributo": slot.atributo_treino,
-				"antes": valor_atual,
-				"depois": novo,
-			}
-			var nome_atividade := "%s · %s" % [criaturas_do_dia[indice].creature_name, slot.atributo_treino]
-			var registro: Dictionary = ciclo.get(nome_atividade, {"antes": valor_atual, "depois": valor_atual, "treinos": 0})
-			registro["depois"] = novo
-			registro["treinos"] += 1
-			ciclo[nome_atividade] = registro
-			if slot.atributo_treino == "Vida":
-				criaturas_do_dia[indice].creature_current_hp = mini(criaturas_do_dia[indice].creature_current_hp, criaturas_do_dia[indice].creature_max_hp)
+			var ganhos: Array[Dictionary] = []
+			for atributo in slot.obter_atributos_treino():
+				if atributo == "Cooldown":
+					var antes_cd := criaturas_do_dia[indice].reducao_cooldown_treinada
+					var escala_qualidade := float(q["bonus"]) / 0.1
+					var ganho_cd := slot.reducao_cooldown_treino_percentual * escala_qualidade
+					criaturas_do_dia[indice].reducao_cooldown_treinada = minf(0.75, antes_cd + ganho_cd)
+					var depois_cd := criaturas_do_dia[indice].reducao_cooldown_treinada
+					ganhos.append({"atributo": atributo, "antes": antes_cd, "depois": depois_cd, "percentual": true})
+					_atualizar_registro_treino("%s · COOLDOWN" % criaturas_do_dia[indice].creature_name, antes_cd, depois_cd)
+					continue
+				var prop: String = STAT_POR_ATRIBUTO.get(atributo, "")
+				if prop.is_empty():
+					continue
+				var antes: int = int(criaturas_do_dia[indice].get(prop))
+				var depois := antes + maxi(roundi(antes * float(q["bonus"])), 1)
+				criaturas_do_dia[indice].set(prop, depois)
+				ganhos.append({"atributo": atributo, "antes": antes, "depois": depois})
+				_atualizar_registro_treino("%s · %s" % [criaturas_do_dia[indice].creature_name, atributo], antes, depois)
+				if atributo == "Vida":
+					criaturas_do_dia[indice].creature_current_hp = mini(criaturas_do_dia[indice].creature_current_hp, criaturas_do_dia[indice].creature_max_hp)
+			if not ganhos.is_empty():
+				resultados_treino[indice] = {"atividade": "treino", "qualidade": str(q["nome"]), "atributos": ganhos}
 			criaturas_do_dia[indice].hp_changed.emit()
 	var recompensa: int = trabalhadoras * 50
 	ultimo_dia_pago = dia_atual
@@ -308,6 +371,12 @@ func _mobilia_para_atividade(id_atividade: String) -> mobiliaRS:
 		if String(chave) == id_atividade:
 			return mobilias_colocadas[chave] as mobiliaRS
 	return null
+
+func _atualizar_registro_treino(chave: String, antes: Variant, depois: Variant) -> void:
+	var registro: Dictionary = ciclo.get(chave, {"antes": antes, "depois": antes, "treinos": 0})
+	registro["depois"] = depois
+	registro["treinos"] = int(registro.get("treinos", 0)) + 1
+	ciclo[chave] = registro
 
 # ===================== MANDINHOS =====================
 const MAX_MANDINHOS := 2
@@ -344,12 +413,12 @@ func texto_sem_acentos(texto: String) -> String:
 	var pares: Dictionary = {225: 97, 224: 97, 226: 97, 227: 97, 228: 97, 233: 101, 232: 101, 234: 101, 235: 101, 237: 105, 236: 105, 238: 105, 239: 105, 243: 111, 242: 111, 244: 111, 245: 111, 246: 111, 250: 117, 249: 117, 251: 117, 252: 117, 231: 99, 193: 65, 192: 65, 194: 65, 195: 65, 196: 65, 201: 69, 200: 69, 202: 69, 203: 69, 205: 73, 204: 73, 206: 73, 207: 73, 211: 79, 210: 79, 212: 79, 213: 79, 214: 79, 218: 85, 217: 85, 219: 85, 220: 85, 199: 67}
 	for codigo in pares:
 		texto = texto.replace(String.chr(int(codigo)), String.chr(int(pares[codigo])))
-	texto = texto.replace("->", String.chr(8594)).replace("$", " DINHEIRO ").replace("%", " POR CENTO ")
+	texto = texto.replace("->", String.chr(8594)).replace("$", " DINHEIRO ")
 	texto = texto.replace(String.chr(8592), " / ").replace(String.chr(183), ":").to_upper()
 	var texto_fonte := ""
 	for caractere in texto:
 		var codigo: int = caractere.unicode_at(0)
-		var permitido := (codigo >= 65 and codigo <= 90) or (codigo >= 48 and codigo <= 57) or codigo in [10, 13, 32, 40, 41, 43, 44, 45, 46, 47, 58, 8594]
+		var permitido := (codigo >= 65 and codigo <= 90) or (codigo >= 48 and codigo <= 57) or codigo in [10, 13, 32, 37, 40, 41, 43, 44, 45, 46, 47, 58, 63, 8594]
 		if permitido:
 			texto_fonte += caractere
 	return texto_fonte
@@ -502,22 +571,28 @@ func salvar_estado() -> void:
 			"velocidade": criatura.creature_speed,
 			"sorte": criatura.creature_luck,
 			"hp_atual": criatura.creature_current_hp,
+			"cooldown_treinado": criatura.reducao_cooldown_treinada,
 		})
 	save.set_value("jogo", "mandinhos", criaturas_salvas)
 	var colocadas := {}
 	for chave in mobilias_colocadas:
 		var m := mobilias_colocadas[chave] as mobiliaRS
 		if m != null:
-			colocadas[str(chave)] = m.resource_path
+			colocadas[str(chave)] = _caminho_mobilia_salvavel(m)
 	save.set_value("mobilias", "colocadas", colocadas)
 	var itens: Array[String] = []
 	for m in inventario:
 		if m != null:
-			itens.append(m.resource_path)
+			itens.append(_caminho_mobilia_salvavel(m))
 	save.set_value("mobilias", "inventario", itens)
 	var resultado_save := save.save(ARQUIVO_SAVE)
 	if resultado_save != OK:
 		push_error("Falha ao salvar o estado do jogo (%s)." % error_string(resultado_save))
+
+func _caminho_mobilia_salvavel(m: mobiliaRS) -> String:
+	if m.resource_path.is_empty() and m.id == MOBILIA_INICIAL.id:
+		return MOBILIA_INICIAL.resource_path
+	return m.resource_path
 
 func _carregar_estado() -> void:
 	var save := ConfigFile.new()
@@ -548,6 +623,7 @@ func _carregar_estado() -> void:
 		criatura.creature_speed = int(dados_salvos.get("velocidade", criatura.creature_speed))
 		criatura.creature_luck = int(dados_salvos.get("sorte", criatura.creature_luck))
 		criatura.creature_current_hp = int(dados_salvos.get("hp_atual", criatura.creature_max_hp))
+		criatura.reducao_cooldown_treinada = clampf(float(dados_salvos.get("cooldown_treinado", criatura.reducao_cooldown_treinada)), 0.0, 0.75)
 		var caminho_visual := str(dados_salvos.get("visual_path", ""))
 		var visual: CreatureResource = null
 		if not caminho_visual.is_empty():
@@ -666,6 +742,9 @@ func resetar() -> void:
 	inventario.clear()
 	inventario_itens.clear()
 	mobilias_colocadas.clear()
+	var movel_inicial := MOBILIA_INICIAL.duplicate(true) as mobiliaRS
+	if movel_inicial != null:
+		inventario.append(movel_inicial)
 	limpar_save()
 
 	treinamento = false
@@ -673,9 +752,10 @@ func resetar() -> void:
 	tutorial_casa_pendente = false
 	tutorial_jornada_ativa = false
 	tutorial_colocacao_movel_pendente = false
-	tutorial_primeiro_movel = null
+	tutorial_primeiro_movel = movel_inicial
 	mapa_escolhido = ""
 	campanha_ativa = false
 	batalhas_concluidas = 0
 	adversarios_campanha.clear()
+	encontros_campanha.clear()
 	destino_mapa_campanha = ""

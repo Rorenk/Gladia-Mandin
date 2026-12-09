@@ -43,7 +43,7 @@ func _montar() -> void:
 	titulo.text = "JOGO PAUSADO"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", Color("#ffc944"))
-	titulo.add_theme_font_size_override("font_size", 18)
+	titulo.add_theme_font_size_override("font_size", 15)
 	vbox.add_child(titulo)
 
 	var continuar := ConfirmacaoBatalhaPanel.criar_botao("CONTINUAR")
@@ -60,11 +60,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if visible:
 		despausar()
-	elif _pode_pausar():
-		pausar()
 	else:
-		return
+		if _fechar_interface_aberta():
+			get_viewport().set_input_as_handled()
+			return
+		if _fechar_loja():
+			get_viewport().set_input_as_handled()
+			return
+		if not _pode_pausar():
+			return
+		pausar()
 	get_viewport().set_input_as_handled()
+
+func _fechar_interface_aberta() -> bool:
+	var cena := get_tree().current_scene
+	if cena != null and cena.has_method("fechar_interface_com_escape"):
+		return bool(cena.call("fechar_interface_com_escape"))
+	return false
+
+func _fechar_loja() -> bool:
+	var cena := get_tree().current_scene
+	if cena == null:
+		return false
+	var caminho := cena.scene_file_path
+	if caminho in [
+		"res://scenes/loja_scenes/loja_mandinhos.tscn",
+		"res://scenes/loja_scenes/loja_itens.tscn",
+		"res://scenes/loja_scenes/loja_mobilia.tscn",
+	]:
+		get_tree().change_scene_to_file("res://scenes/training.tscn")
+		return true
+	return false
 
 func _pode_pausar() -> bool:
 	var cena := get_tree().current_scene

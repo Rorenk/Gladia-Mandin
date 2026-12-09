@@ -47,7 +47,7 @@ func _ready() -> void:
 	titulo.text = "MEUS MANDINHOS"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
-	titulo.add_theme_font_size_override("font_size", 16)
+	titulo.add_theme_font_size_override("font_size", 14)
 	vbox.add_child(titulo)
 
 	var sep := HSeparator.new()
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_descricao.custom_minimum_size = Vector2(180, 0)
 	_descricao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_descricao.add_theme_font_size_override("font_size", 11)
+	_descricao.add_theme_font_size_override("font_size", 9)
 	vbox.add_child(_descricao)
 
 	visibility_changed.connect(_ao_mudar_visibilidade)
@@ -104,7 +104,7 @@ func _criar_rotulo(texto: String) -> Label:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", PAL_CREME)
-	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_font_size_override("font_size", 10)
 	return l
 
 # ---------------------------- slots ----------------------------
@@ -178,9 +178,10 @@ func _resumo_mandinho_com_ataque(mandinho: CreatureResource) -> String:
 	if base_dano is int or base_dano is float:
 		var dano_final := roundi(float(base_dano) + float(maxi(mandinho.creature_attack, 0)) * ataque.strength_scaling)
 		dano_texto = str(maxi(dano_final, 0))
-	var cooldown_texto := "%.1F S" % maxf(ataque.cooldown, 0.0)
+	var cooldown_final := GameState.cooldown_ataque_com_modificadores(mandinho, ataque.cooldown)
+	var cooldown_texto := "%.2f S" % cooldown_final
 	var alcance_texto := "LONGO (RANGED)"
-	if ataque is MeleeBaseAttack or ataque is DashAttackBase:
+	if ataque is MeleeBaseAttack or ataque is DashAttackBase or ataque is CircularBlastAttack:
 		alcance_texto = "CURTO (MELEE)"
 	var descricao := ataque.get_description()
 	if descricao.is_empty():
@@ -233,7 +234,7 @@ func _abrir_mini_hud(indice: int, slot: Control) -> void:
 	titulo.text = "ESCOLHA UM ITEM"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
-	titulo.add_theme_font_size_override("font_size", 12)
+	titulo.add_theme_font_size_override("font_size", 10)
 	vbox.add_child(titulo)
 
 	if GameState.inventario_itens.is_empty():
@@ -241,7 +242,7 @@ func _abrir_mini_hud(indice: int, slot: Control) -> void:
 		vazio.text = "VOCE NAO TEM ITENS."
 		vazio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		vazio.add_theme_color_override("font_color", PAL_LILAS)
-		vazio.add_theme_font_size_override("font_size", 11)
+		vazio.add_theme_font_size_override("font_size", 9)
 		vbox.add_child(vazio)
 	else:
 		var grade := GridContainer.new()
@@ -255,7 +256,7 @@ func _abrir_mini_hud(indice: int, slot: Control) -> void:
 	if GameState.itens_equipados[indice] != null:
 		var remover := Button.new()
 		remover.text = "REMOVER ITEM"
-		remover.add_theme_font_size_override("font_size", 11)
+		remover.add_theme_font_size_override("font_size", 9)
 		_estilizar_botao_mini(remover)
 		remover.pressed.connect(func():
 			GameState.desequipar_item(indice)

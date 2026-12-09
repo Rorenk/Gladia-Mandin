@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://i4km5e6lrd2f"]
 
 [ext_resource type="Script" uid="uid://brgomhxyu67ax" path="res://scripts/scenes/loja_itens.gd" id="1_a1di6"]
-[ext_resource type="Texture2D" uid="uid://cdjcuiw5oswp1" path="res://assets/sprites/backgrounds/ShopBackground.png" id="2_57hxs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/background final.jpeg" id="2_57hxs"]
 [ext_resource type="Script" uid="uid://3ji41cx6a8mb" path="res://scripts/scenes/card.gd" id="3_4so6h"]
 [ext_resource type="Resource" uid="uid://l56l266p286y" path="res://resources/cards/cards_mandinhos/card_cebolita.tres" id="4_kh5lf"]
 [ext_resource type="Texture2D" uid="uid://c3vujxhq7ocvx" path="res://assets/icons/icone_casa.png" id="5_57hxs"]
@@ -11,7 +11,7 @@ script = ExtResource("1_a1di6")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=593099665]
 position = Vector2(322.5, 182.00002)
-scale = Vector2(2.5195313, 1.4218751)
+scale = Vector2(0.47991, 0.48148)
 texture = ExtResource("2_57hxs")
 
 [node name="Card_1" type="Node2D" parent="." unique_id=544625969]
@@ -33,26 +33,26 @@ card_stats = ExtResource("4_kh5lf")
 metadata/_custom_type_script = "uid://3ji41cx6a8mb"
 
 [node name="Botao_mandinho" type="Button" parent="." unique_id=2116307852]
-offset_left = 58.0
-offset_top = 1.0
-offset_right = 238.0
-offset_bottom = 61.0
+offset_left = 95.0
+offset_top = 2.0
+offset_right = 205.0
+offset_bottom = 38.0
 mouse_default_cursor_shape = 2
 text = "MANDINHOS"
 
 [node name="Botao_itens" type="Button" parent="." unique_id=1999572416]
-offset_left = 259.0
-offset_top = 1.0
-offset_right = 439.0
-offset_bottom = 61.0
+offset_left = 265.0
+offset_top = 2.0
+offset_right = 375.0
+offset_bottom = 38.0
 mouse_default_cursor_shape = 2
 text = "ITENS"
 
 [node name="Botao_mobilia" type="Button" parent="." unique_id=1298539003]
-offset_left = 459.0
-offset_top = 1.0
-offset_right = 639.0
-offset_bottom = 61.0
+offset_left = 435.0
+offset_top = 2.0
+offset_right = 545.0
+offset_bottom = 38.0
 mouse_default_cursor_shape = 2
 text = "MOBILIA"
 

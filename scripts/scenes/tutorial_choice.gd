@@ -26,7 +26,7 @@ func _criar_interface() -> void:
 	_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_titulo.add_theme_font_override("font", FONTE_JOGO)
-	_titulo.add_theme_font_size_override("font_size", 22)
+	_titulo.add_theme_font_size_override("font_size", 19)
 	_titulo.add_theme_color_override("font_color", Color(1.0, 0.92, 0.78))
 	_titulo.anchor_left = 0.05
 	_titulo.anchor_top = 0.30
@@ -59,7 +59,7 @@ func _criar_interface() -> void:
 	_mensagem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_mensagem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_mensagem.add_theme_font_override("font", FONTE_JOGO)
-	_mensagem.add_theme_font_size_override("font_size", 18)
+	_mensagem.add_theme_font_size_override("font_size", 15)
 	_mensagem.add_theme_color_override("font_color", Color(1.0, 0.92, 0.78))
 	_mensagem.anchor_left = 0.05
 	_mensagem.anchor_top = 0.78
@@ -75,7 +75,7 @@ func _criar_botao(texto: String, acao: Callable) -> Button:
 	botao.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	botao.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	botao.add_theme_font_override("font", FONTE_JOGO)
-	botao.add_theme_font_size_override("font_size", 14)
+	botao.add_theme_font_size_override("font_size", 12)
 	botao.add_theme_color_override("font_color", Color(1.0, 0.92, 0.78))
 	for estado in ["normal", "hover", "pressed", "focus"]:
 		var estilo := StyleBoxFlat.new()
@@ -94,7 +94,6 @@ func _ao_escolher_sim() -> void:
 	GameState.tutorial_pendente = true
 	GameState.tutorial_jornada_ativa = true
 	GameState.tutorial_colocacao_movel_pendente = false
-	GameState.tutorial_primeiro_movel = null
 	get_tree().change_scene_to_file(PROXIMA_CENA)
 
 func _ao_escolher_nao() -> void:

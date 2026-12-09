@@ -36,6 +36,19 @@ static func spawn(effect_scene: PackedScene, parent: Node, world_position: Vecto
 	_cleanup_after(effect, cleanup_time)
 	return effect
 
+static func play_sound(sound: AudioStream, parent: Node, world_position: Vector2, volume_db: float = -7.0) -> AudioStreamPlayer2D:
+	if sound == null or not is_instance_valid(parent) or not parent.is_inside_tree():
+		return null
+	var player := AudioStreamPlayer2D.new()
+	player.stream = sound
+	player.volume_db = volume_db
+	player.max_distance = 1100.0
+	parent.add_child(player)
+	player.global_position = world_position
+	player.finished.connect(player.queue_free, CONNECT_ONE_SHOT)
+	player.play()
+	return player
+
 static func _cleanup_after(effect: Node, delay: float) -> void:
 	var timer := effect.get_tree().create_timer(delay)
 	timer.timeout.connect(Callable(effect, "queue_free"), CONNECT_ONE_SHOT)

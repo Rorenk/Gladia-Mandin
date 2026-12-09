@@ -8,6 +8,8 @@ extends Resource
 @export var skill_description: String
 @export var skill_icon: Texture2D
 @export var attack_particle: PackedScene
+@export var cast_sound: AudioStream
+@export var fire_sound: AudioStream
 @export var hitbox_duration: float = 0.15
 @export var attack_texture: Texture2D
 ## Fração do ataque da criatura somada ao dano base (0.10 = 10%).

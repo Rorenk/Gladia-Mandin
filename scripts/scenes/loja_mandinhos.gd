@@ -7,7 +7,9 @@ var dinheiro:= str(GameState.dinheiro)
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	_estilizar_botoes_loja()
 	$Label_dinheiro.text = "DINHEIRO: " + dinheiro
+	$Label_dinheiro.add_theme_color_override("font_color", Color("#ffc944"))
 	var sorteadas = LojaGlobal.card_mandinhos_sorteada
 	
 	for card in sorteadas:
@@ -23,6 +25,11 @@ func _ready() -> void:
 	$Card_1.create_visuals()
 	$Card_2.create_visuals()
 	$Card_3.create_visuals()
+
+func _estilizar_botoes_loja() -> void:
+	ConfirmacaoBatalhaPanel.aplicar_estilo_botao($Botao_mandinho as Button, 10)
+	ConfirmacaoBatalhaPanel.aplicar_estilo_botao($Botao_itens as Button, 10)
+	ConfirmacaoBatalhaPanel.aplicar_estilo_botao($Botao_mobilia as Button, 10)
 	
 	
 # Called every frame. 'delta' is the elapsed time since the previous frame.

@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://jgabp6ks42m6" path="res://scenes/particle_scenes/explosao_2.tscn" id="1_uwe27"]
 [ext_resource type="Script" uid="uid://dgcku7hl1wfxi" path="res://scripts/abilities/attacks/melee_base_attack.gd" id="1_ytex0"]
-[ext_resource type="Texture2D" uid="uid://goyodypv18al" path="res://assets/sprites/attack_sprites/punch.png" id="2_uwe27"]
+[ext_resource type="Texture2D" uid="uid://goyodypv18al" path="res://assets/sprites/attack_sprites/punch.png" id="2_dxjfd"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dxjfd"]
 
@@ -13,10 +13,10 @@ attack_range = 50.0
 knockback_force = 1000.0
 knockback_duration = 0.15
 hitbox_shape = SubResource("CircleShape2D_dxjfd")
-skill_name = "soco"
+skill_name = "Soco"
 cooldown = 3.0
 has_knockback = true
-skill_description = "teste"
-skill_icon = ExtResource("2_uwe27")
+skill_description = "Atinge um inimigo proximo com um golpe direto."
+skill_icon = ExtResource("2_dxjfd")
 attack_particle = ExtResource("1_uwe27")
-attack_texture = ExtResource("2_uwe27")
+attack_texture = ExtResource("2_dxjfd")
