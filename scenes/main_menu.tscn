@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dgtw6g5qo6uwi" path="res://scripts/scenes/main_menu.gd" id="1_l6cm7"]
 [ext_resource type="Texture2D" uid="uid://e0javlaxlqew" path="res://assets/sprites/backgrounds/mainBackground.jpg" id="2_bqqt6"]
-[ext_resource type="FontFile" uid="uid://cp0yxgg0at3gg" path="res://assets/sprites/effects/fonteff.png" id="2_ekxnf"]
+[ext_resource type="FontFile" uid="uid://b5b318tkv6t62" path="res://assets/sprites/effects/fonteff.png" id="2_ekxnf"]
 [ext_resource type="Texture2D" uid="uid://chj7knj3mqxrx" path="res://assets/sprites/hud/Sem título (1).png" id="4_wu84c"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7wgkq"]
@@ -77,19 +77,19 @@ offset_bottom = 97.0
 [node name="VBoxContainer" type="VBoxContainer" parent="Button_Manager" unique_id=401716768]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = -8.0
-anchor_top = -0.75000006
-anchor_right = -8.0
-anchor_bottom = -0.75000006
-offset_left = 340.0
-offset_top = 69.5
-offset_right = 448.0
-offset_bottom = 255.5
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 64.0
+offset_top = 46.0
+offset_right = 183.0
+offset_bottom = 166.0
 theme_override_constants/separation = 30
+alignment = 2
 
 [node name="Jogar" type="Button" parent="Button_Manager/VBoxContainer" unique_id=773909714]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
+theme_override_constants/align_to_largest_stylebox = 1
 theme_override_fonts/font = ExtResource("2_ekxnf")
 theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vf4ef")
@@ -99,6 +99,7 @@ text = "JOGAR"
 [node name="Creditos" type="Button" parent="Button_Manager/VBoxContainer" unique_id=456129629]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
+theme_override_constants/align_to_largest_stylebox = 1
 theme_override_fonts/font = ExtResource("2_ekxnf")
 theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_bqqt6")
@@ -108,7 +109,13 @@ text = "CREDITOS"
 [node name="Sair" type="Button" parent="Button_Manager/VBoxContainer" unique_id=1974948117]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9529412, 0.8784314, 1)
+theme_override_constants/outline_size = 0
+theme_override_constants/h_separation = 0
+theme_override_constants/icon_max_width = 0
+theme_override_constants/align_to_largest_stylebox = 1
+theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("2_ekxnf")
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_7wgkq")
 theme_override_styles/hover = SubResource("StyleBoxFlat_wu84c")
 text = "SAIR"

@@ -3,9 +3,9 @@ extends Node2D
 var test :int = 1
 
 func _ready():
-	MusicController.play_music()
+	#MusicController.play_music()
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	Engine.time_scale = 4
+	#Engine.time_scale = 4
 
 func _on_jogar_pressed() -> void:
 	# Cada clique em Jogar inicia uma partida nova, sem reaproveitar o save anterior.
