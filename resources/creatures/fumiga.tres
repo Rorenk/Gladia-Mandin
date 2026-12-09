@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://c8mso3l8u2xex" path="res://assets/sprites/creatures/fumiga.png" id="2_02k1o"]
 [ext_resource type="Resource" uid="uid://c3nep64qoxivf" path="res://resources/creatures/Cebolita.tres" id="3_owpc8"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_w4s0l"]
+[ext_resource type="Resource" uid="uid://d3n5cpio08xjv" path="res://resources/creatures/Micanga.tres" id="4_a3se6"]
 [ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_x1rox"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lpxht"]
@@ -65,6 +66,8 @@ creature_defense = 1
 creature_speed = 30
 creature_luck = 5
 creature_form = 1
-evolution_requirement_form_2 = 600
+evolution_requirement_form_2 = 100
 evolution_form_2 = ExtResource("3_owpc8")
+evolution_requirement_form_3 = 10
+evolution_form_3 = ExtResource("4_a3se6")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"
