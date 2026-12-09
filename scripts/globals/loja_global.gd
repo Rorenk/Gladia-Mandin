@@ -60,7 +60,7 @@ func comprar(card: CardResource, indice_descarte: int = -1) -> bool:
 func _pegar_lista_de_cartas_mandinhos() -> Array[CardResource]:
 	var cards: Array[CardResource] = []
 	for card in SHOP_RESOURCE_CATALOG.cartas_mandinhos():
-		if card.card_rarity <= card_rarity_sort:
+		if (GameState.batalhas_concluidas < 2 and card.card_rarity == 1) or (GameState.batalhas_concluidas >= 2 and GameState.batalhas_concluidas < 4 and card.card_rarity >= 1 and card.card_rarity <= 2) or (GameState.batalhas_concluidas >= 4 and card.card_rarity >= 2 and card.card_rarity <= 3):
 			cards.append(card)
 	return cards
 

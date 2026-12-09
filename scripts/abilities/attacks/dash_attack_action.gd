@@ -44,6 +44,7 @@ func _run() -> void:
 		var delta := 1.0 / float(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
 		caster.velocity = direction * attack.dash_speed
 		caster.move_and_slide()
+		_corrigir_posicao_fora_da_arena()
 		_check_targets()
 		elapsed += delta
 		if not attack is PiercingChargeAttack and not _hit_targets.is_empty():
@@ -54,6 +55,28 @@ func _run() -> void:
 		caster.collision_mask = _original_mask
 		caster.dash_attack_active = false
 	queue_free()
+
+func _corrigir_posicao_fora_da_arena() -> void:
+	if not is_instance_valid(caster):
+		return
+	var batalha := caster.get_parent()
+	if batalha == null:
+		return
+	for node in batalha.get_children():
+		var mapa := node as MapaBase
+		if mapa == null:
+			continue
+		var limites: Rect2 = mapa.global_transform * mapa.limites
+		var margem := 0.0
+		var colisao := caster.get_node_or_null("CreatureHitboxCollisionShape2D") as CollisionShape2D
+		if colisao != null and colisao.shape is CircleShape2D:
+			var escala := maxf(absf(caster.global_scale.x), absf(caster.global_scale.y))
+			margem = (colisao.shape as CircleShape2D).radius * escala
+		var limite_minimo := limites.position + Vector2.ONE * margem
+		var limite_maximo := limites.end - Vector2.ONE * margem
+		var posicao := caster.global_position
+		if posicao.x < limite_minimo.x or posicao.x > limite_maximo.x or posicao.y < limite_minimo.y or posicao.y > limite_maximo.y:
+			caster.global_position = posicao.clamp(limite_minimo, limite_maximo)
 
 func _target_is_alive() -> bool:
 	return is_instance_valid(target) and target.creature_dados != null and target.creature_dados.creature_current_hp > 0
