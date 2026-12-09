@@ -45,14 +45,14 @@ func _criar_interface() -> void:
 	_opcoes.add_child(_criar_botao("SIM", _ao_escolher_sim))
 	_opcoes.add_child(_criar_botao("NAO", _ao_escolher_nao))
 
-	_imagem = TextureRect.new()
-	_imagem.texture = IMAGEM_FLASH
-	_imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_imagem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_imagem.visible = false
-	add_child(_imagem)
+	#_imagem = TextureRect.new()
+	#_imagem.texture = IMAGEM_FLASH
+	#_imagem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	#_imagem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	#_imagem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	#_imagem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	#_imagem.visible = false
+	#add_child(_imagem)
 
 	_mensagem = Label.new()
 	_mensagem.text = ""
@@ -104,19 +104,4 @@ func _ao_escolher_nao() -> void:
 	GameState.tutorial_jornada_ativa = false
 	GameState.tutorial_colocacao_movel_pendente = false
 	GameState.tutorial_primeiro_movel = null
-	_titulo.visible = false
-	_opcoes.visible = false
-	_mensagem.text = "VOCE ESCOLHEU ISSO."
-	_mensagem.visible = true
-	_imagem.visible = true
-	_imagem.modulate.a = 0.0
-	_mensagem.modulate.a = 0.0
-	for indice in range(4):
-		var alpha := 1.0 if indice % 2 == 0 else 0.0
-		var tween := create_tween().set_parallel(true)
-		tween.tween_property(_imagem, "modulate:a", alpha, 0.1875)
-		tween.tween_property(_mensagem, "modulate:a", alpha, 0.1875)
-		await tween.finished
-	_imagem.visible = false
-	_mensagem.visible = false
 	get_tree().change_scene_to_file(PROXIMA_CENA)
