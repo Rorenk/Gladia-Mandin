@@ -42,6 +42,7 @@ var tooltip_atividade: Label
 var resumo: ResumoTreinoPanel
 var botao_passar_dia: Button
 var _tutorial_casa_ativo := false
+var _tutorial_colocacao_movel := false
 var _tutorial_casa_passo := 0
 var _tutorial_casa_mensagem := 0
 var _tutorial_casa_passos: Array[Dictionary] = []
@@ -79,7 +80,9 @@ func _ready() -> void:
 	$UI.add_child(resumo)
 	resumo.continuar.connect(_ir_para_batalha)
 	_atualizar_guias()
-	if GameState.tutorial_casa_pendente and not GameState.treinamento:
+	if GameState.tutorial_colocacao_movel_pendente and GameState.tutorial_primeiro_movel != null and GameState.inventario.has(GameState.tutorial_primeiro_movel) and not GameState.treinamento:
+		_iniciar_tutorial_colocacao_movel()
+	elif GameState.tutorial_casa_pendente and not GameState.treinamento:
 		_iniciar_tutorial_casa()
 	# Adicionado por último para ficar por cima dos outros painéis.
 
@@ -178,6 +181,10 @@ func _input(event: InputEvent) -> void:
 	if _tutorial_casa_ativo:
 		if event is InputEventKey:
 			get_viewport().set_input_as_handled()
+		elif _tutorial_colocacao_movel and event is InputEventMouseButton:
+			get_viewport().set_input_as_handled()
+			if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				_processar_clique_tutorial_movel()
 		return
 	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB):
 		return
@@ -291,11 +298,40 @@ func _iniciar_tutorial_casa() -> void:
 	_tutorial_casa_ativo = true
 	_tutorial_casa_passo = 0
 	_tutorial_casa_mensagem = 0
+	_criar_mascara_tutorial_casa()
+
+func _iniciar_tutorial_colocacao_movel() -> void:
+	var primeiro_alvo: SlotMobilia = _slot_valido_para_tutorial_movel()
+	if primeiro_alvo == null or inventario.obter_slot_mobilia(GameState.tutorial_primeiro_movel) == null:
+		return
+	_tutorial_colocacao_movel = true
+	_tutorial_casa_ativo = true
+	_tutorial_casa_passo = 0
+	_tutorial_casa_mensagem = 0
+	_tutorial_casa_passos = [
+		{
+			"alvo": botao_inventario,
+			"forma": "rounded",
+			"textos": ["ABRA O MENU DE MOVEIS PARA ENCONTRAR O MOVEL QUE VOCE COMPROU."]
+		},
+		{
+			"alvo": inventario.obter_slot_mobilia(GameState.tutorial_primeiro_movel),
+			"forma": "rounded",
+			"textos": ["SELECIONE O MOVEL QUE COMPROU. CLIQUE NELE PARA COMECAR A ARRASTAR."]
+		},
+		{
+			"alvo": primeiro_alvo,
+			"forma": "rounded",
+			"textos": ["SOLTE O MOVEL EM UM QUADRADO LIVRE DA CASA PARA POSICIONA-LO."]
+		}
+	]
+	_criar_mascara_tutorial_casa()
+
+func _criar_mascara_tutorial_casa() -> void:
 	_tutorial_spotlight_layer = CanvasLayer.new()
 	_tutorial_spotlight_layer.name = "TutorialCasaSpotlight"
 	_tutorial_spotlight_layer.layer = 40
 	add_child(_tutorial_spotlight_layer)
-
 	_tutorial_spotlight_mask = ColorRect.new()
 	_tutorial_spotlight_mask.name = "SpotlightMask"
 	_tutorial_spotlight_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -308,6 +344,39 @@ func _iniciar_tutorial_casa() -> void:
 	_criar_dialogo_tutorial_casa()
 	_atualizar_dialogo_tutorial_casa()
 	_atualizar_spotlight_casa(1.0)
+
+func _slot_valido_para_tutorial_movel() -> SlotMobilia:
+	var movel: mobiliaRS = GameState.tutorial_primeiro_movel
+	for slot in _slots():
+		if slot.aceita(movel):
+			return slot
+	return null
+
+func _processar_clique_tutorial_movel() -> void:
+	if _tutorial_casa_passo < 0 or _tutorial_casa_passo >= _tutorial_casa_passos.size():
+		return
+	var passo: Dictionary = _tutorial_casa_passos[_tutorial_casa_passo]
+	var alvo := passo.get("alvo") as CanvasItem
+	if not is_instance_valid(alvo) or not _retangulo_tela_tutorial(alvo).has_point(get_viewport().get_mouse_position()):
+		return
+	if _tutorial_casa_passo == 0:
+		if not inventario.visible:
+			_alternar_inventario()
+		var item_slot := inventario.obter_slot_mobilia(GameState.tutorial_primeiro_movel)
+		if item_slot == null:
+			return
+		_tutorial_casa_passos[1]["alvo"] = item_slot
+		_tutorial_casa_passo = 1
+		_atualizar_dialogo_tutorial_casa()
+		_atualizar_spotlight_casa(1.0)
+	elif _tutorial_casa_passo == 1:
+		if inventario.iniciar_arrasto_tutorial(GameState.tutorial_primeiro_movel):
+			var slot_destino := _slot_valido_para_tutorial_movel()
+			if slot_destino != null:
+				_tutorial_casa_passos[2]["alvo"] = slot_destino
+				_tutorial_casa_passo = 2
+				_atualizar_dialogo_tutorial_casa()
+				_atualizar_spotlight_casa(1.0)
 
 func _criar_dialogo_tutorial_casa() -> void:
 	var caixa := PanelContainer.new()
@@ -349,6 +418,7 @@ func _criar_dialogo_tutorial_casa() -> void:
 	_tutorial_botao_avancar.add_theme_stylebox_override("hover", _estilo_botao_tutorial_casa(Color("#5f446b"), Color("#ffc944")))
 	_tutorial_botao_avancar.pressed.connect(_avancar_tutorial_casa)
 	rodape.add_child(_tutorial_botao_avancar)
+	_tutorial_botao_avancar.visible = not _tutorial_colocacao_movel
 
 func _atualizar_dialogo_tutorial_casa() -> void:
 	if _tutorial_casa_passo < 0 or _tutorial_casa_passo >= _tutorial_casa_passos.size():
@@ -357,10 +427,11 @@ func _atualizar_dialogo_tutorial_casa() -> void:
 	var textos: Array = passo["textos"]
 	_tutorial_mensagem.text = GameState.texto_sem_acentos(str(textos[_tutorial_casa_mensagem]))
 	var ultima_mensagem := _tutorial_casa_passo == _tutorial_casa_passos.size() - 1 and _tutorial_casa_mensagem == textos.size() - 1
+	_tutorial_botao_avancar.visible = not _tutorial_colocacao_movel
 	_tutorial_botao_avancar.text = GameState.texto_sem_acentos("CONCLUIR" if ultima_mensagem else "CONTINUAR")
 
 func _avancar_tutorial_casa() -> void:
-	if not _tutorial_casa_ativo:
+	if not _tutorial_casa_ativo or _tutorial_colocacao_movel:
 		return
 	var passo_atual: Dictionary = _tutorial_casa_passos[_tutorial_casa_passo]
 	var textos: Array = passo_atual["textos"]
@@ -583,13 +654,33 @@ func _ao_soltar_mobilia(m: mobiliaRS) -> void:
 		slot.limpar_destaque()
 
 	var ponto := get_global_mouse_position()
+	var colocado := false
 	for slot in _slots():
 		if slot.contem_ponto(ponto) and slot.colocar(m):
+			colocado = true
 			break
 
 	inventario.show()
 	_atualizar_atributos_cena()
 	_atualizar_guias()
+	if _tutorial_colocacao_movel:
+		if colocado and m == GameState.tutorial_primeiro_movel and GameState.mobilias_colocadas.values().has(m):
+			_finalizar_tutorial_colocacao_movel()
+		else:
+			_tutorial_casa_passo = 1
+			_tutorial_casa_mensagem = 0
+			_tutorial_casa_passos[1]["alvo"] = inventario.obter_slot_mobilia(GameState.tutorial_primeiro_movel)
+			_atualizar_dialogo_tutorial_casa()
+			_atualizar_spotlight_casa(1.0)
+
+func _finalizar_tutorial_colocacao_movel() -> void:
+	_tutorial_casa_ativo = false
+	_tutorial_colocacao_movel = false
+	GameState.tutorial_colocacao_movel_pendente = false
+	GameState.tutorial_jornada_ativa = false
+	GameState.tutorial_primeiro_movel = null
+	if is_instance_valid(_tutorial_spotlight_layer):
+		_tutorial_spotlight_layer.queue_free()
 
 func _atualizar_guias() -> void:
 	for slot in _slots():

@@ -168,6 +168,7 @@ func _avancar_tutorial() -> void:
 		_avanco_tutorial_em_andamento = false
 		return
 	GameState.tutorial_pendente = false
+	GameState.tutorial_jornada_ativa = true
 	GameState.tutorial_casa_pendente = true
 	_camada_tutorial.queue_free()
 	for criatura in [$CreatureUm, $CreatureDois, $CreatureTres]:

@@ -54,6 +54,11 @@ func comprar(card: CardResource, indice_descarte: int = -1) -> bool:
 	cartas_compradas.append(card)
 	if card.card_type == "item":
 		GameState.adicionar_item(card)
+	elif card.card_type == "mobilia" and GameState.tutorial_jornada_ativa and not GameState.tutorial_colocacao_movel_pendente:
+		var mobilia_comprada := GameState.mobilia_da_carta(card)
+		if mobilia_comprada != null:
+			GameState.tutorial_primeiro_movel = mobilia_comprada
+			GameState.tutorial_colocacao_movel_pendente = true
 	return true
 
 

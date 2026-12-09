@@ -111,6 +111,7 @@ func atualizar() -> void:
 
 func _criar_slot(m: mobiliaRS) -> Button:
 	var b := Button.new()
+	b.set_meta("mobilia_recurso", m)
 	b.custom_minimum_size = TAM_SLOT
 	b.icon = m.icone if m.icone else m.textura
 	b.expand_icon = true
@@ -127,6 +128,20 @@ func _criar_slot(m: mobiliaRS) -> Button:
 	b.button_down.connect(_iniciar_arrasto.bind(m))
 	b.gui_input.connect(_ao_input_item.bind(m))
 	return b
+
+func obter_slot_mobilia(m: mobiliaRS) -> Button:
+	if m == null or _grade == null:
+		return null
+	for filho in _grade.get_children():
+		if filho is Button and filho.get_meta("mobilia_recurso", null) == m:
+			return filho as Button
+	return null
+
+func iniciar_arrasto_tutorial(m: mobiliaRS) -> bool:
+	if not visible or m == null or not GameState.inventario.has(m) or obter_slot_mobilia(m) == null:
+		return false
+	_iniciar_arrasto(m)
+	return true
 
 func _ao_input_item(event: InputEvent, m: mobiliaRS) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:

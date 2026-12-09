@@ -5,6 +5,7 @@ class_name InventarioMandinhosUI
 ## itens possuídos; um clique em um deles o equipa.
 
 const TAM_SLOT := Vector2(40, 40)
+const TAM_SLOT_MANDINHO := Vector2(78, 40)
 const COLUNAS_MINI := 4
 const TAM_ITEM_MINI := Vector2(35, 35)
 const TEXTO_PADRAO := "PASSE O MOUSE SOBRE UM SLOT"
@@ -142,9 +143,56 @@ func _criar_slot_mandinho(indice: int) -> Panel:
 		return _novo_slot(false)
 	var m := GameState.mandinhos[indice]
 	var slot := _novo_slot(true)
-	_adicionar_icone(slot, m.get_icone())
-	_ligar_hover(slot, m.get_resumo())
+	slot.custom_minimum_size = TAM_SLOT_MANDINHO
+	var linha := HBoxContainer.new()
+	linha.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
+	linha.add_theme_constant_override("separation", 2)
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(linha)
+	_adicionar_icone_linha(linha, m.get_icone())
+	var ataque: AttackBase = m.basic_attack
+	_adicionar_icone_linha(linha, ataque.get_icon() if ataque != null else null)
+	slot.mouse_default_cursor_shape = Control.CURSOR_HELP
+	_ligar_hover(slot, _resumo_mandinho_com_ataque(m))
 	return slot
+
+func _adicionar_icone_linha(linha: HBoxContainer, textura: Texture2D) -> void:
+	var icone := TextureRect.new()
+	icone.custom_minimum_size = Vector2(32, 32)
+	icone.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	icone.texture = textura
+	icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	linha.add_child(icone)
+
+func _resumo_mandinho_com_ataque(mandinho: CreatureResource) -> String:
+	var resumo := mandinho.get_resumo()
+	var ataque: AttackBase = mandinho.basic_attack
+	if ataque == null:
+		return GameState.texto_sem_acentos("%s\nHABILIDADE: NENHUMA EQUIPADA" % resumo)
+
+	var base_dano: Variant = ataque.get("damage")
+	var dano_texto := "--"
+	if base_dano is int or base_dano is float:
+		var dano_final := roundi(float(base_dano) + float(maxi(mandinho.creature_attack, 0)) * ataque.strength_scaling)
+		dano_texto = str(maxi(dano_final, 0))
+	var cooldown_texto := "%.1F S" % maxf(ataque.cooldown, 0.0)
+	var alcance_texto := "LONGO (RANGED)"
+	if ataque is MeleeBaseAttack or ataque is DashAttackBase:
+		alcance_texto = "CURTO (MELEE)"
+	var descricao := ataque.get_description()
+	if descricao.is_empty():
+		descricao = "SEM DESCRICAO DISPONIVEL"
+	return GameState.texto_sem_acentos("%s\nHABILIDADE: %s\nDANO: %s  COOLDOWN: %s\nALCANCE: %s\n%s" % [
+		resumo,
+		ataque.get_attack_name(),
+		dano_texto,
+		cooldown_texto,
+		alcance_texto,
+		descricao
+	])
 
 func _criar_slot_item(indice: int) -> Panel:
 	# Sem mandinho nesta posição, não há onde equipar item.

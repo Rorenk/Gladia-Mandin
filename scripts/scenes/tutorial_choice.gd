@@ -92,6 +92,9 @@ func _ao_escolher_sim() -> void:
 		return
 	_escolha_em_andamento = true
 	GameState.tutorial_pendente = true
+	GameState.tutorial_jornada_ativa = true
+	GameState.tutorial_colocacao_movel_pendente = false
+	GameState.tutorial_primeiro_movel = null
 	get_tree().change_scene_to_file(PROXIMA_CENA)
 
 func _ao_escolher_nao() -> void:
@@ -99,6 +102,9 @@ func _ao_escolher_nao() -> void:
 		return
 	_escolha_em_andamento = true
 	GameState.tutorial_pendente = false
+	GameState.tutorial_jornada_ativa = false
+	GameState.tutorial_colocacao_movel_pendente = false
+	GameState.tutorial_primeiro_movel = null
 	_titulo.visible = false
 	_opcoes.visible = false
 	_mensagem.text = "VOCE ESCOLHEU ISSO."
