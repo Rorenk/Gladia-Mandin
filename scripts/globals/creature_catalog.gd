@@ -11,6 +11,8 @@ const CREATURE_RESOURCES := [
 	preload("res://resources/creatures/Petit.tres"),
 	preload("res://resources/creatures/Querubim.tres"),
 	preload("res://resources/creatures/Seraphin.tres"),
+	preload("res://resources/creatures/gadanha.tres"),
+	preload("res://resources/creatures/anjoformatres.tres"),
 ]
 
 static func todos() -> Array[CreatureResource]:

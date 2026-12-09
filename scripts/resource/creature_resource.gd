@@ -54,7 +54,7 @@ func get_summary() -> String:
 	return get_resumo()
 
 func soma_atributos_treinados() -> int:
-	return maxi(creature_max_hp, 0) + maxi(creature_attack, 0) + maxi(creature_defense, 0) + maxi(creature_speed, 0) + maxi(creature_luck, 0)
+	return maxi(creature_max_hp, 0) * 0.1 + maxi(creature_attack, 0) + maxi(creature_defense, 0) + maxi(creature_speed, 0) + maxi(creature_luck, 0)
 
 func multiplicador_evolucao() -> float:
 	match creature_form:

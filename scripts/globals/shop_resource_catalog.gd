@@ -11,6 +11,7 @@ const CARDS_MANDINHOS := [
 	preload("res://resources/cards/cards_mandinhos/card_petit.tres"),
 	preload("res://resources/cards/cards_mandinhos/card_querubim.tres"),
 	preload("res://resources/cards/cards_mandinhos/card_serafim.tres"),
+	preload("res://resources/cards/cards_mandinhos/card_gadanha.tres"),
 ]
 
 const CARDS_MOBILIAS := [
