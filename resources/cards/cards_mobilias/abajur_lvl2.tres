@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="CardResource" format=3]
-[ext_resource type="Script" path="res://scripts/resource/card_resource.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/furniture/abajurLVL2.png" id="2_art"]
-[ext_resource type="Texture2D" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="3_frame"]
-[ext_resource type="Resource" path="res://resources/furnitune/abajurLVL2.tres" id="4_furniture"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://cfuahr1iwos3q"]
+
+[ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://yn0l4a2puvk0" path="res://assets/sprites/furniture/abajurLVL2.png" id="2_art"]
+[ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="3_frame"]
+[ext_resource type="Resource" uid="uid://bdmbjqs48nink" path="res://resources/furnitune/abajurLVL2.tres" id="4_furniture"]
+
 [resource]
 script = ExtResource("1_script")
 card_art = ExtResource("2_art")
 card_frame = ExtResource("3_frame")
 card_name = "Abajur Rústico"
-card_description = "Um abajur para a casa."
+card_description = "Um abajur para a casa. Aumenta a chance de acerto critico."
 card_rarity = 1
 card_price = 100
 card_type = "mobilia"
