@@ -8,7 +8,7 @@
 script = ExtResource("1")
 damage = 15
 attack_range = 145.0
-dash_speed = 520.0
+dash_speed = 300.0
 dash_duration = 0.36
 charge_time = 0.2
 knockback_force = 130.0

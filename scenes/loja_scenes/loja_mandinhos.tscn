@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://0sv8ryphwaid"]
 
 [ext_resource type="Script" uid="uid://m38cnulxkinc" path="res://scripts/scenes/loja_mandinhos.gd" id="1_61eif"]
-[ext_resource type="Texture2D" path="res://assets/sprites/backgrounds/background final.jpeg" id="2_61eif"]
+[ext_resource type="Texture2D" uid="uid://bvwalctqqsyty" path="res://assets/sprites/backgrounds/background final.jpeg" id="2_61eif"]
 [ext_resource type="Script" uid="uid://3ji41cx6a8mb" path="res://scripts/scenes/card.gd" id="3_vo52g"]
 [ext_resource type="Resource" uid="uid://l56l266p286y" path="res://resources/cards/cards_mandinhos/card_cebolita.tres" id="4_61eif"]
-[ext_resource type="Texture2D" uid="uid://c3vujxhq7ocvx" path="res://assets/icons/icone_casa.png" id="5_0gdub"]
+[ext_resource type="Texture2D" uid="uid://bmiqjteiga6tr" path="res://assets/icons/icone_seta_voltar.png" id="5_0gdub"]
 
 [node name="Loja" type="Node2D" unique_id=1088900610]
 script = ExtResource("1_61eif")
@@ -57,10 +57,10 @@ mouse_default_cursor_shape = 2
 text = "MOBILIA"
 
 [node name="Label_dinheiro" type="Label" parent="." unique_id=1350897732]
-offset_left = 17.0
+offset_left = 4.0
 offset_top = 279.0
-offset_right = 57.0
-offset_bottom = 302.0
+offset_right = 42.0
+offset_bottom = 300.0
 
 [node name="botao_casa" type="Button" parent="." unique_id=1986603070]
 offset_right = 40.0

@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://djs87r2kqk4yi"]
 
 [ext_resource type="Resource" uid="uid://be0hjkdbmfkbl" path="res://resources/abilities/attack/homing_projectile.tres" id="1_eu6fs"]
-[ext_resource type="Resource" uid="uid://womjr1kvo0wp" path="res://resources/abilities/attack/lightning_attack.tres" id="2_lightning"]
 [ext_resource type="Texture2D" uid="uid://dlsadqy018w17" path="res://assets/sprites/creatures/anjotruemon.png" id="2_kho1m"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_he665"]
+[ext_resource type="Resource" uid="uid://b2lnhsbwvtku3" path="res://resources/creatures/serafiel.tres" id="3_kho1m"]
 [ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_eu6fs"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jep20"]
@@ -52,10 +52,13 @@ basic_attack = ExtResource("1_eu6fs")
 special_attack = SubResource("Resource_j8amj")
 creature_sprite_sheet = SubResource("SpriteFrames_bl21q")
 creature_name = "Seraphin"
-creature_max_hp = 500
-creature_attack = 10
-creature_defense = 10
+creature_max_hp = 200
+creature_attack = 45
+creature_defense = 45
 creature_speed = 30
+creature_luck = 12
 creature_form = 2
-evolution_requirement_form_2 = 600
+evolution_requirement_form_2 = 200
+evolution_form_2 = ExtResource("3_kho1m")
+evolution_requirement_form_3 = 210
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"
