@@ -8,6 +8,7 @@
 
 [resource]
 script = ExtResource("1_script")
+damage = 8
 attack_range = 700.0
 beam_width = 30.0
 skill_name = "Olho - Raio devastador"

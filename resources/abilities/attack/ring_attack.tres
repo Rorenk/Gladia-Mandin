@@ -8,13 +8,13 @@
 
 [resource]
 script = ExtResource("3_io35c")
-damage = 60
-attack_range = 250.0
+damage = 9
+attack_range = 90.0
 knockback_force = 1.0
 knockback_duration = 1.0
 hitbox_shape = SubResource("CircleShape2D_pffbo")
 skill_name = "Aneis de energia"
-cooldown = 5.0
+cooldown = 3.8
 skill_description = "Dispara aneis de energia em linha reta."
 skill_icon = ExtResource("2_bdrxj")
 attack_particle = ExtResource("1_k3xcj")

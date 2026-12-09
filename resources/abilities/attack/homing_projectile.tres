@@ -9,12 +9,12 @@ radius = 7.0
 
 [resource]
 script = ExtResource("1")
-damage = 24
+damage = 13
 attack_range = 240.0
 speed = 90.0
 hitbox_shape = SubResource("HitShape")
 skill_name = "Projétil perseguidor"
-cooldown = 2.8
+cooldown = 3.5
 skill_description = "Dispara um projetil que curva a trajetoria para perseguir o alvo."
 skill_icon = ExtResource("2")
 attack_particle = ExtResource("3")

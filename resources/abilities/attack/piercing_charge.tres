@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-damage = 42
+damage = 15
 attack_range = 145.0
 dash_speed = 520.0
 dash_duration = 0.36

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://cjarlg8atu333"]
 
-[ext_resource type="Resource" uid="uid://c1xnuscs6slns" path="res://resources/abilities/attack/land_mine.tres" id="1_x1rox"]
+[ext_resource type="Resource" uid="uid://brmnofvbx1k72" path="res://resources/abilities/attack/ring_attack.tres" id="1_a3se6"]
 [ext_resource type="Texture2D" uid="uid://c8mso3l8u2xex" path="res://assets/sprites/creatures/fumiga.png" id="2_02k1o"]
 [ext_resource type="Resource" uid="uid://c3nep64qoxivf" path="res://resources/creatures/Cebolita.tres" id="3_owpc8"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_w4s0l"]
@@ -56,18 +56,18 @@ metadata/_custom_type_script = "uid://v81nwg04ug3d"
 
 [resource]
 script = ExtResource("3_w4s0l")
-basic_attack = ExtResource("1_x1rox")
+basic_attack = ExtResource("1_a3se6")
 special_attack = SubResource("Resource_iv26p")
 creature_sprite_sheet = SubResource("SpriteFrames_7sr5u")
 creature_name = "Fumiga"
-creature_max_hp = 500
-creature_attack = 1
-creature_defense = 1
-creature_speed = 30
-creature_luck = 5
+creature_max_hp = 80
+creature_attack = 22
+creature_defense = 12
+creature_speed = 32
+creature_luck = 8
 creature_form = 1
-evolution_requirement_form_2 = 100
+evolution_requirement_form_2 = 110
 evolution_form_2 = ExtResource("3_owpc8")
-evolution_requirement_form_3 = 100
+evolution_requirement_form_3 = 210
 evolution_form_3 = ExtResource("4_a3se6")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"

@@ -6,13 +6,15 @@
 
 [resource]
 script = ExtResource("1")
-path_ahead_distance = 120.0
+damage = 12
+path_ahead_distance = 140.0
+placement_spread = 18.0
 arm_delay = 0.55
 explosion_radius = 56.0
 knockback_force = 180.0
 knockback_duration = 0.18
 skill_name = "Mina terrestre"
-cooldown = 5.5
+cooldown = 5.3
 has_knockback = true
 skill_description = "Coloca minas no caminho do inimigo; elas explodem ao contato."
 skill_icon = ExtResource("2")

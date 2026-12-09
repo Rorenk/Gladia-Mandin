@@ -11,8 +11,9 @@ radius = 9.0
 
 [resource]
 script = ExtResource("1_script")
-damage = 18
-attack_range = 100.0
+damage = 4
+attack_range = 80.0
+eye_count = 2
 rush_speed = 360.0
 rush_distance = 720.0
 hitbox_shape = SubResource("CircleShape2D_eye")

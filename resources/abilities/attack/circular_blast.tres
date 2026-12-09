@@ -9,7 +9,7 @@ radius = 72.0
 
 [resource]
 script = ExtResource("1")
-damage = 38
+damage = 13
 attack_range = 88.0
 knockback_force = 140.0
 knockback_duration = 0.16

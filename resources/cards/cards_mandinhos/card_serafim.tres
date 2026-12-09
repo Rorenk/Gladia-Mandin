@@ -11,6 +11,6 @@ card_frame = ExtResource("2_lo8nb")
 card_name = "SERAFIM"
 card_description = "UM MANDINHO COM ATAQUES EM AREA A LONGA DISTANCIA"
 card_rarity = 3
-card_price = 20
+card_price = 200
 card_type = "mandinho"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

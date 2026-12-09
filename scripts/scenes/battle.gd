@@ -181,6 +181,7 @@ func _preparar_time(nos: Array, dados: Array[CreatureResource], spawns: Array, m
 		c._carregar_creature_data(dados_batalha)
 		c.definir_efeitos(efeitos)
 		c.definir_time(meu_time, [time_inimigo])
+		c.multiplicador_dano = 1.2 if meu_time == time_player else 1.0
 		c.critical_hit_confirmed.connect(_ao_acerto_critico)
 		c.creature_defeated.connect(_on_creature_defeated)
 		time.append(c)

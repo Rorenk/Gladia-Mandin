@@ -54,12 +54,13 @@ func create_visuals() -> void:
 	
 	card_price.text = "DINHEIRO: " + str(card_stats.card_price)
 	card_price.add_theme_color_override("font_color", Color("#ffc944"))
-	card_price.add_theme_font_size_override("font_size", 5)
+	card_price.add_theme_font_size_override("font_size", 12)
 	card_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	
 	
 	add_child(card_price)
 	
-	card_price.position = Vector2(110, 126)
+	card_price.position = Vector2(110, 118)
 	card_price.size = Vector2(164, 14)
 	
 	add_child(card_button)

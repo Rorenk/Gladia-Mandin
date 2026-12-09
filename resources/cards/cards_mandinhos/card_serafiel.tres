@@ -9,6 +9,6 @@ card_art = ExtResource("1_f06it")
 card_name = "SERAFIEL"
 card_description = "UM MANDINHO COMATAQUES A LONGA DISTANCIA"
 card_rarity = 3
-card_price = 100
+card_price = 300
 card_type = "mandinho"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

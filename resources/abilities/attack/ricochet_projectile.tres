@@ -10,7 +10,7 @@ radius = 8.0
 [resource]
 script = ExtResource("1")
 ricochet_count = 3
-damage = 28
+damage = 9
 attack_range = 220.0
 speed = 125.0
 hitbox_shape = SubResource("HitShape")

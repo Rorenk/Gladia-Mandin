@@ -6,7 +6,7 @@
 
 [resource]
 script = ExtResource("1")
-damage = 70
+damage = 14
 attack_range = 115.0
 dash_speed = 430.0
 dash_duration = 0.28
@@ -19,4 +19,3 @@ skill_description = "Carrega por um instante e avança com um soco poderoso."
 skill_icon = ExtResource("3")
 attack_particle = ExtResource("2")
 attack_texture = ExtResource("3")
-strength_scaling = 0.2

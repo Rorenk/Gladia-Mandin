@@ -13,7 +13,7 @@ extends Resource
 @export var hitbox_duration: float = 0.15
 @export var attack_texture: Texture2D
 ## Fração do ataque da criatura somada ao dano base (0.10 = 10%).
-@export_range(0.0, 1.0, 0.01) var strength_scaling: float = 0.10
+@export_range(0.0, 1.0, 0.01) var strength_scaling: float = 0.2
 @export_range(0.0, 0.05, 0.001) var critical_chance_per_luck: float = 0.01
 @export_range(0.0, 1.0, 0.01) var critical_chance_cap: float = 1.0
 @export_range(1.0, 4.0, 0.05) var critical_damage_multiplier: float = 1.75

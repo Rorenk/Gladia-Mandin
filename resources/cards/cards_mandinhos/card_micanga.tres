@@ -11,6 +11,6 @@ card_frame = ExtResource("2_cjg5s")
 card_name = "MIÇANGA"
 card_description = "UM MANDINHO COM DANO EM AREA A LONGA DISTANCIA"
 card_rarity = 3
-card_price = 20
+card_price = 300
 card_type = "mandinho"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

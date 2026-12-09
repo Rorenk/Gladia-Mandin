@@ -11,6 +11,6 @@ card_frame = ExtResource("2_x0ifi")
 card_name = "CHAPINHO"
 card_description = "UM MANDINHO COM ATAQUES A CURTA DISTANCIA"
 card_rarity = 1
-card_price = 40
+card_price = 100
 card_type = "mandinho"
 metadata/_custom_type_script = "uid://b81n3pv4uiqcp"

@@ -1,9 +1,10 @@
 [gd_resource type="Resource" script_class="CreatureResource" format=3 uid="uid://ywyfxk3d5p0"]
 
-[ext_resource type="Resource" uid="uid://be0hjkdbmfkbl" path="res://resources/abilities/attack/homing_projectile.tres" id="1_y7hq6"]
+[ext_resource type="Resource" uid="uid://du078j2j7m51r" path="res://resources/abilities/attack/creeping_eyes.tres" id="1_mre0p"]
 [ext_resource type="Texture2D" uid="uid://d3hvmb7tyhh4d" path="res://assets/sprites/creatures/anjoformaum.png" id="2_mre0p"]
 [ext_resource type="Script" uid="uid://cq26uefm0qhsr" path="res://scripts/resource/creature_resource.gd" id="3_8o1o4"]
 [ext_resource type="Resource" uid="uid://djs87r2kqk4yi" path="res://resources/creatures/Seraphin.tres" id="3_mre0p"]
+[ext_resource type="Resource" uid="uid://b2lnhsbwvtku3" path="res://resources/creatures/serafiel.tres" id="4_8o1o4"]
 [ext_resource type="Script" uid="uid://v81nwg04ug3d" path="res://scripts/abilities/skills/skilltest.gd" id="4_y7hq6"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fiawy"]
@@ -55,16 +56,18 @@ metadata/_custom_type_script = "uid://v81nwg04ug3d"
 
 [resource]
 script = ExtResource("3_8o1o4")
-basic_attack = ExtResource("1_y7hq6")
+basic_attack = ExtResource("1_mre0p")
 special_attack = SubResource("Resource_5uppj")
 creature_sprite_sheet = SubResource("SpriteFrames_vwr3l")
 creature_name = "Querubim"
-creature_max_hp = 500
-creature_attack = 1
-creature_defense = 1
-creature_speed = 40
-creature_luck = 1
+creature_max_hp = 100
+creature_attack = 22
+creature_defense = 12
+creature_speed = 32
+creature_luck = 8
 creature_form = 1
-evolution_requirement_form_2 = 600
+evolution_requirement_form_2 = 110
 evolution_form_2 = ExtResource("3_mre0p")
+evolution_requirement_form_3 = 210
+evolution_form_3 = ExtResource("4_8o1o4")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"

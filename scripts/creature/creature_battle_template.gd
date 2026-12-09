@@ -27,6 +27,7 @@ const DAMAGE_NUMBER_SCENE: PackedScene = preload("res://scenes/damage_number.tsc
 @export var fuga_troca_min := 0.6     # tempo mínimo até escolher outro destino
 @export var fuga_troca_max := 1.4
 
+var multiplicador_dano: float = 1.0
 
 # ---- animação por estados ----
 enum EstadoAnim { IDLE, VICTORY, ATTACK, DAMAGE, DEFEAT }
