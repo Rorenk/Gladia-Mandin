@@ -28,6 +28,7 @@ offset_right = 645.0
 offset_bottom = 360.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="Button" type="Button" parent="." unique_id=663756655]
 visible = false
