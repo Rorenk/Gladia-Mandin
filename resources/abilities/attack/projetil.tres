@@ -19,6 +19,6 @@ cooldown = 2.0
 skill_description = "Dispara um projetil em linha reta contra o alvo."
 skill_icon = ExtResource("2_t7pkp")
 attack_particle = ExtResource("1_t7pkp")
-attack_texture = ExtResource("2_t7pkp")
 hitbox_duration = 5.0
+attack_texture = ExtResource("2_t7pkp")
 metadata/_custom_type_script = "uid://cm7b8hknvil8"

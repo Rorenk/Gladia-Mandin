@@ -68,7 +68,7 @@ func _check_targets() -> void:
 		if collided_creature != null and _process_target(collided_creature):
 			return
 		if collided_creature == null:
-		_process_environment(collider, collision.get_collider_rid(), collision.get_position())
+			_process_environment(collider, collision.get_collider_rid(), collision.get_position())
 
 	var query := PhysicsShapeQueryParameters2D.new()
 	var collision := caster.get_node("CreatureHitboxCollisionShape2D") as CollisionShape2D

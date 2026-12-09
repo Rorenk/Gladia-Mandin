@@ -1,21 +1,15 @@
-[gd_resource type="Resource" script_class="EyeBeamAttack" format=3]
+[gd_resource type="Resource" script_class="EyeBeamAttack" format=3 uid="uid://q4kphcyjft4"]
 
-[ext_resource type="Script" path="res://scripts/abilities/attacks/eye_beam_attack.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/attack_sprites/eye_energy.png" id="2_eye"]
-[ext_resource type="PackedScene" path="res://scenes/particle_scenes/explosao_raios.tscn" id="3_particles"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/eye_charge.wav" id="4_charge"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/eye_blast.wav" id="5_blast"]
+[ext_resource type="Script" uid="uid://urbwqvmpabik" path="res://scripts/abilities/attacks/eye_beam_attack.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://xw7rwfnmxqgd" path="res://assets/sprites/attack_sprites/eye_energy.png" id="2_eye"]
+[ext_resource type="PackedScene" uid="uid://bdt0g07u6e4i8" path="res://scenes/particle_scenes/explosao_raios.tscn" id="3_particles"]
+[ext_resource type="AudioStream" uid="uid://b7s05a6obilg6" path="res://assets/audio/sfx/eye_charge.wav" id="4_charge"]
+[ext_resource type="AudioStream" uid="uid://detro531rajxf" path="res://assets/audio/sfx/eye_blast.wav" id="5_blast"]
 
 [resource]
 script = ExtResource("1_script")
-damage = 68
 attack_range = 700.0
-cast_time = 0.9
-beam_speed = 140.0
 beam_width = 30.0
-eye_height = 48.0
-knockback_force = 145.0
-knockback_duration = 0.22
 skill_name = "Olho - Raio devastador"
 cooldown = 5.6
 has_knockback = true
@@ -26,3 +20,4 @@ cast_sound = ExtResource("4_charge")
 fire_sound = ExtResource("5_blast")
 attack_texture = ExtResource("2_eye")
 strength_scaling = 0.18
+metadata/_custom_type_script = "uid://c8xyjabmjh6we"

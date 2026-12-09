@@ -68,6 +68,6 @@ creature_luck = 5
 creature_form = 1
 evolution_requirement_form_2 = 100
 evolution_form_2 = ExtResource("3_owpc8")
-evolution_requirement_form_3 = 10
+evolution_requirement_form_3 = 100
 evolution_form_3 = ExtResource("4_a3se6")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"

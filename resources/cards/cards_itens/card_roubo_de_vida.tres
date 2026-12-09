@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://brrilvf7pwc7h"]
 
+[ext_resource type="Texture2D" uid="uid://m4mk0006qkyc" path="res://assets/sprites/card_sprites/card_sprites_itens/roubo_de_vida.png" id="1_lxwr0"]
 [ext_resource type="Script" uid="uid://b81n3pv4uiqcp" path="res://scripts/resource/card_resource.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bvxt24uc05ei2" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_vida.png" id="2_art"]
 [ext_resource type="Texture2D" uid="uid://84h2q6beg1wy" path="res://assets/sprites/card_sprites/cartao_grande1.png" id="3_frame"]
 
 [resource]
 script = ExtResource("1_script")
-card_art = ExtResource("2_art")
+card_art = ExtResource("1_lxwr0")
 card_frame = ExtResource("3_frame")
 card_name = "ROUBO DE VIDA"
 card_description = "RECUPERA 5% DO DANO EFETIVO CAUSADO."

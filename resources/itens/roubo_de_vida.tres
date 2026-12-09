@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemResource" format=3 uid="uid://bshc25b1sbnbk"]
 
 [ext_resource type="Script" uid="uid://c4haer8eq40bj" path="res://scripts/resource/item_resource.gd" id="1_item"]
-[ext_resource type="Texture2D" uid="uid://bvxt24uc05ei2" path="res://assets/sprites/card_sprites/card_sprites_itens/pocao_vida.png" id="2_art"]
+[ext_resource type="Texture2D" uid="uid://m4mk0006qkyc" path="res://assets/sprites/card_sprites/card_sprites_itens/roubo_de_vida.png" id="3_70154"]
 [ext_resource type="Script" uid="uid://dp7ngh8ushqw0" path="res://scripts/resource/item_effect.gd" id="3_base"]
 [ext_resource type="Script" uid="uid://0xb0t2fcgqje" path="res://scripts/item_effects/efeito_roubo_de_vida.gd" id="4_effect"]
 
@@ -11,6 +11,6 @@ percentual = 0.05
 
 [resource]
 script = ExtResource("1_item")
-item_art = ExtResource("2_art")
+item_art = ExtResource("3_70154")
 item_name = "ROUBO DE VIDA"
 efeitos = Array[ExtResource("3_base")]([SubResource("Effect")])
