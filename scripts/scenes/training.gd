@@ -1112,6 +1112,16 @@ func _criar_hud_dias() -> void:
 	botao_passar_dia.pressed.connect(_passar_dia)
 	coluna.add_child(botao_passar_dia)
 
+	var dica_treino := Label.new()
+	dica_treino.text = GameState.texto_sem_acentos("Arraste um mandinho para a mobília e passe o dia para treinar")
+	dica_treino.custom_minimum_size = Vector2(122, 0)
+	dica_treino.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dica_treino.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dica_treino.add_theme_font_size_override("font_size", 8)
+	dica_treino.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.68))
+	dica_treino.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coluna.add_child(dica_treino)
+
 	$UI.add_child(coluna)
 	coluna.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 	coluna.grow_horizontal = Control.GROW_DIRECTION_BEGIN

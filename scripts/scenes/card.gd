@@ -96,7 +96,7 @@ func create_visuals() -> void:
 	card_description.position = Vector2(18, 55)
 	card_description.size = Vector2(252, 58)
 	
-	card_price.text = "DINHEIRO: " + str(card_stats.card_price)
+	card_price.text = "PREÇO: " + str(card_stats.card_price)
 	card_price.add_theme_color_override("font_color", Color("#ffc944"))
 	card_price.add_theme_color_override("font_outline_color", Color("#24192d"))
 	card_price.add_theme_constant_override("outline_size", 2)
