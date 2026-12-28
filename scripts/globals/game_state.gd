@@ -34,9 +34,9 @@ const TOTAL_BATALHAS_CAMPANHA := 5
 const PLANO_BATALHAS := [
 	{"formas": [1], "bonus_status": 0.0},        # 1a: 1 mandinho de forma 1, status base
 	{"formas": [1, 1], "bonus_status": 0.15},    # 2a: 2 de forma 1, status +15%
-	{"formas": [2, 1], "bonus_status": -0.10},     # 3a: 1 evoluido (forma 2) e 1 de forma 1
+	{"formas": [2, 1], "bonus_status": -0.20},     # 3a: 1 evoluido (forma 2) e 1 de forma 1
 	{"formas": [2, 2], "bonus_status": 0.0},     # 4a: 2 de forma 2
-	{"formas": [3, 3], "bonus_status": -0.15},     # 5a: 2 de forma 3
+	{"formas": [3, 3], "bonus_status": -0.25},     # 5a: 2 de forma 3
 ]
 const CENA_MAPA_CAMPANHA := "res://scenes/campaign_map.tscn"
 const CENA_CASA := "res://scenes/training.tscn"
@@ -141,19 +141,17 @@ func plano_batalha_atual() -> Dictionary:
 		return {}
 	return PLANO_BATALHAS[batalhas_concluidas] as Dictionary
 
-## Copia do mandinho com todos os atributos aumentados em `bonus_percentual` (0.15 = +15%).
-## Atributos positivos sempre sobem pelo menos 1, mesmo quando 15% arredonda para 0.
+## Copia do mandinho com os atributos ajustados por `bonus_percentual` (0.15 = +15%, -0.10 = -10%).
 func escalar_atributos(dados: CreatureResource, bonus_percentual: float) -> CreatureResource:
 	if dados == null:
 		return null
 	var resultado := dados.duplicate(true) as CreatureResource
-	if bonus_percentual <= 0.0:
-		return resultado
 	resultado.creature_max_hp = maxi(1, _aplicar_bonus_percentual(resultado.creature_max_hp, bonus_percentual))
 	resultado.creature_attack = _aplicar_bonus_percentual(resultado.creature_attack, bonus_percentual)
 	resultado.creature_defense = _aplicar_bonus_percentual(resultado.creature_defense, bonus_percentual)
 	resultado.creature_speed = _aplicar_bonus_percentual(resultado.creature_speed, bonus_percentual)
 	resultado.creature_luck = _aplicar_bonus_percentual(resultado.creature_luck, bonus_percentual)
+	resultado.creature_current_hp = clampi(resultado.creature_current_hp, 0, resultado.creature_max_hp)
 	return resultado
 
 func registrar_vitoria_campanha() -> void:
@@ -294,9 +292,12 @@ func evoluir_mandinho(indice: int) -> Dictionary:
 	return {"antes": antes, "depois": alvo, "criatura": criatura}
 
 func _aplicar_bonus_percentual(valor: int, percentual: float) -> int:
-	if percentual <= 0.0 or valor <= 0:
+	if valor <= 0:
 		return maxi(0, valor)
-	return maxi(valor + 1, roundi(valor * (1.0 + percentual)))
+	var valor_ajustado := roundi(valor * (1.0 + percentual))
+	if percentual > 0.0:
+		return maxi(valor + 1, valor_ajustado)
+	return maxi(1, valor_ajustado)
 
 func registrar_atividade_do_dia(indice_criatura: int, atividade: String) -> bool:
 	if indice_criatura < 0 or indice_criatura >= mandinhos.size() or atividade.is_empty() or dia_atual >= 5:

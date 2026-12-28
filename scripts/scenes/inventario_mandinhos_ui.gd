@@ -43,12 +43,27 @@ func _ready() -> void:
 	vbox.add_theme_constant_override("separation", 8)
 	add_child(vbox)
 
+	var cabecalho := HBoxContainer.new()
+	cabecalho.add_theme_constant_override("separation", 4)
+	vbox.add_child(cabecalho)
+
 	var titulo := Label.new()
 	titulo.text = "MEUS MANDINHOS"
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titulo.add_theme_color_override("font_color", PAL_CREME)
 	titulo.add_theme_font_size_override("font_size", 14)
-	vbox.add_child(titulo)
+	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecalho.add_child(titulo)
+	var botao_fechar := Button.new()
+	botao_fechar.text = "X"
+	botao_fechar.custom_minimum_size = Vector2(22, 22)
+	botao_fechar.add_theme_font_size_override("font_size", 11)
+	botao_fechar.add_theme_color_override("font_color", PAL_CREME)
+	botao_fechar.add_theme_color_override("font_hover_color", PAL_DOURADO)
+	botao_fechar.add_theme_stylebox_override("normal", _estilo(PAL_ROXO_ESC, PAL_LILAS, 4, 1))
+	botao_fechar.add_theme_stylebox_override("hover", _estilo(PAL_ROXO_MED, PAL_DOURADO, 4, 1))
+	botao_fechar.pressed.connect(hide)
+	cabecalho.add_child(botao_fechar)
 
 	var sep := HSeparator.new()
 	sep.add_theme_stylebox_override("separator", _estilo(PAL_ROXO_MED, PAL_ROXO_MED, 0, 0))

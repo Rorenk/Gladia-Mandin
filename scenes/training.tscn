@@ -129,10 +129,11 @@ offset_bottom = 28.0
 script = ExtResource("9_c03ob")
 
 [node name="PanelInventoryMandinhos" type="PanelContainer" parent="UI" unique_id=717689073]
-offset_left = 234.0
+anchor_left = 0.5
 offset_top = 28.0
-offset_right = 234.0
+anchor_right = 0.5
 offset_bottom = 28.0
+grow_horizontal = 2
 script = ExtResource("11_8ihin")
 
 [node name="SlotMobilia" type="Node2D" parent="." unique_id=50838019]
