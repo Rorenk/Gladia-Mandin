@@ -11,5 +11,5 @@ script = ExtResource("4_effect")
 [resource]
 script = ExtResource("1_item")
 item_art = ExtResource("3_ycg04")
-item_name = "PROJETEIS PERSEGUIDORES"
+item_name = "TIRO PERSEGUIDOR"
 efeitos = Array[ExtResource("3_base")]([SubResource("Effect")])

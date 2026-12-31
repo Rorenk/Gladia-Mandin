@@ -59,6 +59,6 @@ creature_defense = 40
 creature_speed = 30
 creature_luck = 12
 creature_form = 2
-evolution_requirement_form_2 = 220
+evolution_requirement_form_2 = 200
 evolution_form_2 = ExtResource("3_hqpqp")
 metadata/_custom_type_script = "uid://cq26uefm0qhsr"

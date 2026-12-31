@@ -11,5 +11,5 @@ script = ExtResource("4_effect")
 [resource]
 script = ExtResource("1_item")
 item_art = ExtResource("3_2go1v")
-item_name = "SACRIFICIO DA MOBILIDADE"
+item_name = "SEM MOBILIDADE"
 efeitos = Array[ExtResource("3_base")]([SubResource("Effect")])

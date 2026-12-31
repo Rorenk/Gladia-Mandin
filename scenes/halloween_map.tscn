@@ -441,13 +441,13 @@ tile_map_data = PackedByteArray("AAAgABABAAAAAAEAAAABABEBAAAAAAEAAAAHAIIAAAACAAE
 tile_set = SubResource("TileSet_pwc62")
 
 [node name="SpawnCpu" type="Marker2D" parent="." unique_id=1141335503]
-position = Vector2(539, 236)
+position = Vector2(424, 220)
 
 [node name="SpawnPlayer" type="Marker2D" parent="." unique_id=1718016782]
-position = Vector2(190, 180)
+position = Vector2(173, 139)
 
 [node name="SpawnCpuDois" type="Marker2D" parent="." unique_id=627499779]
-position = Vector2(539, 180)
+position = Vector2(423, 134)
 
 [node name="SpawnPlayerDois" type="Marker2D" parent="." unique_id=341852921]
-position = Vector2(190, 236)
+position = Vector2(171, 216)
